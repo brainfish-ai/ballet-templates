@@ -9,7 +9,8 @@
   "trigger": "Manual run (pasted list or CSV of renewals); schedule it weekly",
   "integrations": ["google-calendar", "gmail"],
   "primaryKeyword": "renewal risk alert template",
-  "seoTitle": "Renewal Risk Scoring with Calendar Brief via AI",
+  "seoTitle": "Score renewal risk and brief customer calls",
+  "metaDescription": "Paste your upcoming renewals. Ballet scores each account's risk, matches calls from Google Calendar in the next 7 days and emails you the list with briefs.",
   "answer": "This template takes a CSV of upcoming customer renewals, scores each account's churn risk using an AI agent that considers renewal date, ARR, your notes, and whether a customer call is scheduled, then matches any calls in the next 7 days from your Google Calendar and generates a pre-call brief for each. The complete renewal radar with risk scores and call briefs is emailed to you or your team.",
   "faq": [
     {
@@ -37,7 +38,7 @@
   "setupMinutes": 5,
   "whatYouNeed": "Google Calendar connected, Gmail connected, CSV of renewals (account, renewal_date required; domain, arr, notes optional)",
   "failureHandling": "The template does not retry on failure since it is a manual or scheduled run. If Calendar or Gmail API calls fail, the error appears in run history. Missing domains skip calendar matching but still score risk and appear in the radar.",
-  "nativeVsTemplate": "Use a spreadsheet if you only need to manually track renewals. Use this template when you want automated risk scoring, AI-generated call briefs, and calendar integration so your CS team knows exactly which accounts need attention and what to say on upcoming calls.",
+  "nativeVsTemplate": "If your CRM's built-in renewal reports already show what you need, use those. Use this template when you want pasted renewals scored for risk, with a pre-call brief for each customer call this week emailed to you.",
   "related": ["account-icp-scoring", "meeting-prep-brief"],
   "secrets": [],
   "setup": [

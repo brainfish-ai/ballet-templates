@@ -8,6 +8,7 @@ import {
   formatIntegration,
   getAllTemplates,
   type TemplateDetail,
+  getPlaybookLink,
 } from '../lib/templates';
 import { abs, path } from '../lib/paths';
 
@@ -51,8 +52,12 @@ const triggerSubtitle = primaryIntegration && template.triggerKind === 'webhook'
 
 const hasNeeds = template.secretSpecs.length > 0 || template.mcpServerSpecs.length > 0;
 
+// <title> and og:title use the SEO title; the h1, breadcrumb and structured
+// data use the short template name.
+const displayTitle = template.title;
 const pageTitle = template.seoTitle || template.title;
-const pageDescription = template.answer || template.summary;
+const pageDescription = template.metaDescription || template.summary;
+const playbookLink = getPlaybookLink(template.id);
 
 function deriveWhatYouNeed(): string[] {
   if (template.whatYouNeed) return [template.whatYouNeed];
@@ -98,7 +103,7 @@ const jsonLd = {
       {
         "@type": "ListItem",
         "position": 3,
-        "name": pageTitle,
+        "name": displayTitle,
         "item": shareUrl
       }
     ]
@@ -118,7 +123,7 @@ const jsonLd = {
   howTo: {
     "@context": "https://schema.org",
     "@type": "HowTo",
-    "name": pageTitle,
+    "name": displayTitle,
     "description": pageDescription,
     "step": template.workflowSteps.map((step, idx) => ({
       "@type": "HowToStep",
@@ -132,7 +137,7 @@ const jsonLd = {
     "@type": "SoftwareSourceCode",
     "codeRepository": "https://github.com/brainfish-ai/ballet-templates",
     "programmingLanguage": "TypeScript",
-    "name": pageTitle,
+    "name": displayTitle,
     "description": pageDescription,
     "dateModified": template.lastValidated || new Date().toISOString().split('T')[0]
   },
@@ -141,28 +146,18 @@ const jsonLd = {
     "@type": "SoftwareApplication",
     "name": "Ballet",
     "applicationCategory": "BusinessApplication",
-    "offers": {
-      "@type": "Offer",
-      "price": "0",
-      "priceCurrency": "USD"
-    }
+    "url": "https://ballet.dev/"
   }
 };
 ---
 
 <Base
-  title={`${pageTitle} | Ballet Templates`}
+  title={`${pageTitle} | Ballet workflow template`}
   description={pageDescription}
+  ogType="article"
+  markdownPath={`/${template.id}.md`}
 >
   <Fragment slot="head">
-    <meta property="og:title" content={`${pageTitle} | Ballet Templates`} />
-    <meta property="og:description" content={pageDescription} />
-    <meta property="og:url" content={shareUrl} />
-    <meta property="og:type" content="article" />
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content={`${pageTitle} | Ballet Templates`} />
-    <meta name="twitter:description" content={pageDescription} />
-    
     <script type="application/ld+json" set:html={JSON.stringify(jsonLd.breadcrumb)} />
     {jsonLd.faq && <script type="application/ld+json" set:html={JSON.stringify(jsonLd.faq)} />}
     <script type="application/ld+json" set:html={JSON.stringify(jsonLd.howTo)} />
@@ -183,7 +178,7 @@ const jsonLd = {
           <span>Import template</span>
         </p>
 
-        <h1 class="detail-h1">{pageTitle}</h1>
+        <h1 class="detail-h1">{displayTitle}</h1>
         
         {template.answer && (
           <p class="answer-paragraph">{template.answer}</p>
@@ -262,51 +257,25 @@ const jsonLd = {
       )}
 
       <section class="comparison-table-section">
-        <h2 class="section-h2">Ballet vs. alternatives for this workflow</h2>
-        <div class="comparison-table-wrap">
-          <table class="comparison-table">
-            <thead>
-              <tr>
-                <th>Feature</th>
-                <th>Ballet</th>
-                <th>Zapier</th>
-                <th>n8n</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td>Versioned code steps</td>
-                <td><Icon name="check" size={16} /></td>
-                <td><Icon name="x" size={16} /></td>
-                <td><Icon name="check" size={16} /></td>
-              </tr>
-              <tr>
-                <td>Deterministic vs AI steps labelled</td>
-                <td><Icon name="check" size={16} /></td>
-                <td><Icon name="x" size={16} /></td>
-                <td><Icon name="x" size={16} /></td>
-              </tr>
-              <tr>
-                <td>Human approval step</td>
-                <td><Icon name="check" size={16} /></td>
-                <td><Icon name="minus" size={16} /></td>
-                <td><Icon name="check" size={16} /></td>
-              </tr>
-              <tr>
-                <td>Run history and rollback</td>
-                <td><Icon name="check" size={16} /></td>
-                <td><Icon name="check" size={16} /></td>
-                <td><Icon name="check" size={16} /></td>
-              </tr>
-              <tr>
-                <td>Test before deploy</td>
-                <td><Icon name="check" size={16} /></td>
-                <td><Icon name="minus" size={16} /></td>
-                <td><Icon name="check" size={16} /></td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+        <h2 class="section-h2">What you get when you import this template</h2>
+        <ul class="related-list">
+          <li class="related-item">
+            <strong class="related-title">Readable steps</strong>
+            <p class="related-summary">Every step is TypeScript code you can read and edit before you publish.</p>
+          </li>
+          <li class="related-item">
+            <strong class="related-title">Labelled steps</strong>
+            <p class="related-summary">Each step is marked as an AI agent or deterministic code, so you can see where a model is involved.</p>
+          </li>
+          <li class="related-item">
+            <strong class="related-title">Run history</strong>
+            <p class="related-summary">Every run is recorded in run history, so you can see what ran and what failed.</p>
+          </li>
+          <li class="related-item">
+            <strong class="related-title">Safe by default</strong>
+            <p class="related-summary">Imported playbooks start unpublished with triggers off, and secrets are never carried in a template.</p>
+          </li>
+        </ul>
       </section>
 
       {template.faq && template.faq.length > 0 && (
@@ -320,6 +289,17 @@ const jsonLd = {
               </div>
             ))}
           </dl>
+        </section>
+      )}
+
+      {playbookLink && (
+        <section class="native-vs-section">
+          <h2 class="section-h2">Go deeper</h2>
+          <p class="native-vs-text">
+            This template is the quick start for the{' '}
+            <a href={playbookLink.url}>{playbookLink.name} playbook</a> on ballet.dev, which covers when
+            and why teams run it.
+          </p>
         </section>
       )}
 
@@ -361,7 +341,7 @@ const jsonLd = {
       {template.lastValidated && 
         <footer class="template-footer" data-astro-cid-lxz2y7y6>
           <p class="validation-note" data-astro-cid-lxz2y7y6>
-            Last validated {template.lastValidated} by the Brainfish team
+            Last validated {template.lastValidated}
           </p>
         </footer>
       }
@@ -370,7 +350,7 @@ const jsonLd = {
         <!-- Left Column: How it works -->
         <section class="detail-left">
           <div class="section-head">
-            <h2>How it works</h2>
+            <h2>Setup and integrations</h2>
           </div>
 
           <div class="flow-canvas">

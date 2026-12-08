@@ -6,12 +6,18 @@ interface Props {
   title: string;
   description?: string;
   ogImagePath?: string;
+  /** og:type. Detail pages pass 'article'. */
+  ogType?: 'website' | 'article';
+  /** Path (under the base) of the markdown mirror, for rel=alternate. */
+  markdownPath?: string;
 }
 
 const {
   title,
   description = 'Search, preview, and remix production-ready Ballet playbook templates for support, sales, RevOps, and MCP workflows.',
   ogImagePath = '/apple-touch-icon-v2.png',
+  ogType = 'website',
+  markdownPath,
 } = Astro.props;
 
 const canonicalPath = Astro.url.pathname.startsWith('/')
@@ -34,6 +40,7 @@ const geistFontFace = `@font-face{font-family:"Geist Variable";font-style:normal
     <meta name="description" content={description} />
     <meta name="theme-color" content="#1B1631" />
     <link rel="canonical" href={canonical} />
+    {markdownPath && <link rel="alternate" type="text/markdown" href={abs(markdownPath)} />}
     <link rel="icon" href={path('/favicon.ico')} sizes="any" />
     <link rel="icon" href={path('/assets/ballet-mark-v2.svg')} type="image/svg+xml" />
     <link rel="apple-touch-icon" href={path('/apple-touch-icon-v2.png')} />
@@ -41,7 +48,7 @@ const geistFontFace = `@font-face{font-family:"Geist Variable";font-style:normal
     <meta property="og:locale" content="en_US" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={ogType} />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={ogImage} />
     <meta name="twitter:card" content="summary_large_image" />

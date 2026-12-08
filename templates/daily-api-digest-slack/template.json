@@ -8,12 +8,13 @@
   "trigger": "Manual run, or attach a daily schedule in Studio",
   "integrations": ["slack_bot"],
   "primaryKeyword": "api digest slack automation",
-  "seoTitle": "Daily API Digest to Slack with AI Summaries",
+  "seoTitle": "Post a daily API digest to Slack",
+  "metaDescription": "Pull records from any JSON API, summarise what changed with an AI agent and post the digest to Slack. Attach a daily schedule in Studio to run it each day.",
   "answer": "This template fetches records from any JSON API endpoint with bearer authentication, uses an AI agent to summarize counts and key changes into a short written digest, then posts the digest to a Slack channel. The workflow retries API calls up to 5 times with exponential backoff, and you can attach a daily schedule in Studio to automate morning digests for your team.",
   "faq": [
     {
-      "q": "Can Slack or workflow tools do this natively?",
-      "a": "Slack can receive webhook posts and Zapier or Make can pull API data on a schedule, but they do not include AI summarization that turns raw JSON into a readable digest. This template combines API fetching, LLM summarization and Slack posting in one workflow."
+      "q": "Does my API vendor already send digests to Slack?",
+      "a": "Your API vendor's own Slack integration or alerts may already cover your case, so check what your plan includes first. This template fetches records from a JSON API you choose, summarises what changed and posts the digest to Slack."
     },
     {
       "q": "What JSON APIs does this work with?",
@@ -36,11 +37,17 @@
   "setupMinutes": 5,
   "whatYouNeed": "JSON API endpoint URL and bearer token for that API, Slack Bot integration connected and invited to digest channel",
   "failureHandling": "The HTTP fetch step retries up to 5 times with exponential backoff starting at 500ms. If it fails after all retries, the workflow stops and logs the error. Scheduling continues on the next trigger.",
-  "nativeVsTemplate": "Use a no-code automation tool like Zapier when you only need to post raw API data to Slack without transformation. Use this template when you want AI-powered summarization that turns JSON records into readable insights, with built-in retries and scheduling.",
+  "nativeVsTemplate": "If your API vendor's own Slack integration or alerts already cover this, use that. Use this template when you want a digest of any JSON API that you define, summarised by an AI agent and posted to Slack on your schedule.",
   "related": ["generic-webhook-relay"],
   "secrets": [
-    { "name": "DIGEST_API_URL", "description": "Full URL of the JSON endpoint to read, without the query string." },
-    { "name": "DIGEST_API_TOKEN", "description": "Bearer token for that API." }
+    {
+      "name": "DIGEST_API_URL",
+      "description": "Full URL of the JSON endpoint to read, without the query string."
+    },
+    {
+      "name": "DIGEST_API_TOKEN",
+      "description": "Bearer token for that API."
+    }
   ],
   "setup": [
     "Connect the Slack Bot integration in Ballet once and invite the bot to your digest channel.",

@@ -9,12 +9,13 @@
   "trigger": "Manual run (list of competitors); schedule it weekly",
   "integrations": ["google-calendar", "gmail"],
   "primaryKeyword": "competitor watch battlecard digest",
-  "seoTitle": "Weekly Competitor News & Meeting Battlecards via AI",
+  "seoTitle": "Email competitor news and battlecards",
+  "metaDescription": "Ballet searches the web for competitor news, matches your Google Calendar meetings and emails a weekly digest with a battlecard for each matched meeting.",
   "answer": "This template searches the web for news about up to 5 competitors from the last 7 days, matches your Google Calendar meetings in the next 7 days where a competitor is mentioned (by attendee domain or meeting title), then generates a weekly digest email with competitor updates and a battlecard for each matched meeting. Battlecards include positioning, differentiation points and objection handling tailored to that competitor.",
   "faq": [
     {
-      "q": "Can competitive intelligence tools create meeting battlecards natively?",
-      "a": "Most competitive intelligence platforms deliver weekly digests, but they do not connect to your calendar to generate context-specific battlecards for upcoming sales calls. This template links intelligence gathering to meeting prep in one workflow."
+      "q": "Can a competitive intelligence tool create meeting battlecards?",
+      "a": "A competitive intelligence tool you already use may already cover your case, so check what your plan includes first. This template searches the web for news on up to 5 competitors, matches your upcoming Google Calendar meetings and emails a digest with a battlecard per matched meeting."
     },
     {
       "q": "How are meetings matched to competitors?",
@@ -37,7 +38,7 @@
   "setupMinutes": 5,
   "whatYouNeed": "Google Calendar connected, Gmail connected, list of up to 5 competitor names or websites",
   "failureHandling": "The workflow does not retry on failure since it is a manual or scheduled run. If web search, calendar or Gmail API calls fail, the error appears in run history and the digest is not sent. Competitors with no news in the last 7 days appear with a note in the digest.",
-  "nativeVsTemplate": "Use a competitive intelligence platform when you only need news monitoring. Use this template when you want automated digest emails plus meeting-specific battlecards that connect competitor intelligence to your calendar, saving your sales and marketing teams prep time before every competitive call.",
+  "nativeVsTemplate": "If a competitive intelligence tool you already use already covers this, use that. Use this template when you want a weekly competitor digest by email plus a battlecard for each upcoming meeting where a competitor comes up.",
   "related": ["competitor-teardown", "win-loss-by-competitor", "meeting-prep-brief"],
   "secrets": [],
   "setup": [

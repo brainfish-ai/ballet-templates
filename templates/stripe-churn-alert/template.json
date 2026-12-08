@@ -8,12 +8,13 @@
   "trigger": "Stripe webhook (subscription updated with cancel_at_period_end)",
   "integrations": ["stripe", "hubspot", "slack_bot"],
   "primaryKeyword": "stripe subscription cancelled churn alert",
-  "seoTitle": "Stripe Subscription Churn Alert to Slack and HubSpot",
+  "seoTitle": "Alert Slack on Stripe cancellations",
+  "metaDescription": "When a Stripe subscription is set to cancel, Ballet finds the customer in HubSpot, classifies the churn reason with AI and posts to Slack and HubSpot.",
   "answer": "This template listens for Stripe subscription webhooks indicating a cancellation (when cancel_at_period_end is set), looks up the customer and company in HubSpot by email or Stripe customer ID, uses an AI agent to classify the likely churn reason from subscription metadata and customer notes, posts a Slack alert to a designated channel with per-run deduplication, and logs the churn event as a note in HubSpot so your CS team can see the full context in one place.",
   "faq": [
     {
-      "q": "Can Stripe or HubSpot send churn alerts natively?",
-      "a": "Stripe can email billing events, and HubSpot offers workflow notifications, but neither combines subscription cancellation detection, AI-powered churn reason classification, Slack alerts to account owners, and automatic CRM note logging in one workflow. This template delivers instant, context-rich churn alerts."
+      "q": "Can Stripe notify my team about cancellations?",
+      "a": "Stripe's own email notifications and Dashboard reports may already cover your case, so check what your plan includes first. This template listens for Stripe webhooks that mark a subscription to cancel at period end, looks up the customer in HubSpot, classifies the likely churn reason with an AI agent, posts to Slack and logs a HubSpot note."
     },
     {
       "q": "How does the AI classify churn reasons?",
@@ -35,8 +36,8 @@
   "sampleOutput": "Slack message: Churn Alert: Acme Corp cancelled Pro plan ($299/mo). Reason: Price sensitivity. Subscription ends Dec 31. HubSpot note posted. View in HubSpot.",
   "setupMinutes": 12,
   "whatYouNeed": "Stripe integration connected in Ballet, HubSpot integration connected, Slack Bot integration connected, and invite the Slack bot to your churn alert channel",
-  "failureHandling": "The Stripe webhook responds immediately to avoid timeouts. If HubSpot or Slack API calls fail, the workflow retries automatically. Failed runs appear in history with error details.",
-  "nativeVsTemplate": "Use Stripe's built-in email notifications if you only need simple cancellation alerts. Use this template when you want AI-powered churn reason classification, Slack alerts, and automatic HubSpot logging so your CS team has full context without switching tools.",
+  "failureHandling": "The Stripe webhook responds immediately to avoid timeouts. If HubSpot or Slack API calls fail, the error appears in run history. This template has no built-in retry for those calls, so run it again after fixing the cause. Failed runs appear in history with error details.",
+  "nativeVsTemplate": "If Stripe's own email notifications and Dashboard reports already cover this, use that. Use this template when you want an AI-classified churn reason, a Slack alert and a HubSpot note each time a subscription is set to cancel.",
   "related": ["stripe-failed-payment-dunning", "renewal-radar"],
   "secrets": [],
   "setup": [

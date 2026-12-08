@@ -9,12 +9,13 @@
   "trigger": "Manual run; schedule it every hour or at the start of each shift",
   "integrations": ["zendesk"],
   "primaryKeyword": "zendesk l1 triage automation",
-  "seoTitle": "L1 Zendesk Triage with AI Draft Replies",
+  "seoTitle": "Triage Zendesk tickets and draft L1 replies",
+  "metaDescription": "Ballet scans new unassigned Zendesk tickets, classifies each one, suggests a group and drafts a reply as an internal note. Nothing is sent to customers.",
   "answer": "This template scans your most recent new and open Zendesk tickets with no assignee (up to 20 per run, configurable), classifies each ticket by category, priority and sentiment, suggests the best group to assign it to, and drafts a first reply. All triage output is written as an internal note that only agents see. The workflow adds the l1_triaged tag to prevent reprocessing and skips tickets already tagged, making scheduled runs safe.",
   "faq": [
     {
-      "q": "Can Zendesk triage tickets natively?",
-      "a": "Zendesk offers triggers and automations for routing and tagging, but it does not include AI that reads ticket content, classifies by topic and sentiment, and drafts a first reply in one step. This template delivers complete L1 triage with draft responses for agent review."
+      "q": "Can Zendesk triage tickets on its own?",
+      "a": "Zendesk triggers, automations and intelligent triage may already cover your case, so check what your plan includes first. This template scans recent unassigned tickets, classifies each one, suggests a group and drafts a first reply as an internal note."
     },
     {
       "q": "Does the template send replies to customers?",
@@ -33,11 +34,11 @@
       "a": "Edit the l1-triage-agent instructions to match your support team's category taxonomy, priority rules, group names, and tone. The AI agent will follow your custom triage logic."
     }
   ],
-  "sampleOutput": "Internal note on ticket #1234: Category: billing, Priority: normal, Sentiment: frustrated, Suggested group: Finance Support. Draft reply: Thanks for reaching out about your billing question. I can see your account was charged twice on Nov 15. I've escalated this to our billing team and you'll receive a refund within 3 business days. Built by the Brainfish team.",
+  "sampleOutput": "Internal note on ticket #1234: Category: billing, Priority: normal, Sentiment: frustrated, Suggested group: Finance Support. Draft reply: Thanks for reaching out about your billing question. I can see your account was charged twice on Nov 15. I've escalated this to our billing team and you'll receive a refund within 3 business days.",
   "setupMinutes": 5,
   "whatYouNeed": "Zendesk account with admin access, Zendesk connected to Ballet, l1_triaged tag created in Zendesk",
   "failureHandling": "If Zendesk API calls fail, the workflow logs the error and stops. No retries since this is a manual or scheduled run. Dry run mode previews triage without writing notes. Tickets already tagged l1_triaged are skipped to prevent duplicate processing.",
-  "nativeVsTemplate": "Use Zendesk triggers and automations when you only need simple keyword-based routing. Use this template when you want AI-powered L1 triage that reads ticket content, classifies by topic and sentiment, suggests assignment groups, and drafts first replies for agents to review before sending.",
+  "nativeVsTemplate": "If Zendesk triggers, automations and intelligent triage already cover this, use that. Use this template when you want a sweep of unassigned tickets with a category, priority, sentiment, suggested group and draft reply written as an internal note.",
   "related": ["zendesk-ticket-triage", "support-reply-drafter", "help-centre-audit"],
   "secrets": [],
   "setup": [

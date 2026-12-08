@@ -8,12 +8,13 @@
   "trigger": "Zendesk webhook (satisfaction rating received)",
   "integrations": ["zendesk", "hubspot", "slack_bot"],
   "primaryKeyword": "zendesk bad satisfaction rating slack alert",
-  "seoTitle": "Zendesk Negative CSAT Alerts to Slack with HubSpot Context",
+  "seoTitle": "Alert Slack on bad Zendesk CSAT ratings",
+  "metaDescription": "When a customer leaves a bad CSAT rating, Ballet finds the account owner in HubSpot, summarises the ticket and posts a Slack alert that mentions them.",
   "answer": "This template listens for Zendesk satisfaction rating webhooks, filters for bad ratings only (truly negative feedback, not offered or good ratings), looks up the requester in HubSpot to find the account owner and recent context, uses an AI agent to summarize the ticket and the customer's frustration, posts a Slack alert @mentioning the account owner if found (or posts to a fallback channel), and provides per-run deduplication so the same webhook event does not trigger duplicate alerts within one run.",
   "faq": [
     {
-      "q": "Can Zendesk send CSAT alerts to Slack natively?",
-      "a": "Zendesk's Slack app posts general ticket updates but does not filter for negative satisfaction ratings, look up account context in your CRM, or deduplicate alerts. This template combines CSAT detection, HubSpot enrichment, AI summarization, and controlled Slack notifications in one workflow."
+      "q": "Can Zendesk alert my team on bad CSAT ratings?",
+      "a": "Zendesk's built-in CSAT views and notifications may already cover your case, so check what your plan includes first. This template listens for Zendesk satisfaction webhooks, ignores everything except bad ratings, finds the HubSpot account owner and posts a Slack alert."
     },
     {
       "q": "What counts as a bad satisfaction rating?",
@@ -35,8 +36,8 @@
   "sampleOutput": "Slack message: Negative CSAT Alert: Ticket #5678 from Sarah at Acme Corp (owned by @jane). Rating: Bad. Summary: Customer frustrated by slow response time (48 hours) and incomplete answer to API integration question. Resolution: Escalate to engineering. View ticket.",
   "setupMinutes": 12,
   "whatYouNeed": "Zendesk integration connected in Ballet with CSAT enabled, HubSpot integration connected, Slack Bot integration connected and invited to CSAT alerts channel",
-  "failureHandling": "The Zendesk webhook responds immediately to avoid timeouts. If HubSpot or Slack API calls fail, the workflow includes retry logic with exponential backoff. Failed runs appear in history with error details. Per-run deduplication by webhook event prevents duplicate alerts within one run, but the same ticket can trigger alerts on multiple runs if needed for persistent deduplication across runs.",
-  "nativeVsTemplate": "Use Zendesk's built-in CSAT notifications if you only need basic email alerts. Use this template when you want Slack alerts with HubSpot account context, AI-generated ticket summaries, account owner tagging, and deduplication so your CS team sees negative feedback instantly without noise.",
+  "failureHandling": "The Zendesk webhook responds immediately to avoid timeouts. If HubSpot or Slack API calls fail, the error appears in run history. This template has no built-in retry, so a failed alert is not re-sent automatically. Failed runs appear in history with error details. Per-run deduplication by webhook event prevents duplicate alerts within one run, but the same ticket can trigger alerts on multiple runs if needed for persistent deduplication across runs.",
+  "nativeVsTemplate": "If Zendesk's built-in CSAT views and notifications already cover this, use that. Use this template when you want a Slack alert that mentions the HubSpot account owner and summarises the ticket behind a bad rating.",
   "related": ["zendesk-ticket-triage", "freshdesk-ticket-summary", "support-reply-drafter"],
   "secrets": [],
   "setup": [

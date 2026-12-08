@@ -64,6 +64,7 @@ export interface CatalogItem {
   path: string;
   primaryKeyword?: string;
   seoTitle?: string;
+  metaDescription?: string;
   answer?: string;
   faq?: Array<{ q: string; a: string }>;
   sampleOutput?: string;
@@ -557,12 +558,44 @@ export function getAllTemplates(): TemplateDetail[] {
 
   cachedTemplates = catalog.templates.map(entry => {
     const folder = join(REPO_ROOT, entry.path);
-    const meta = readJson<{
-      setup?: string[];
-      notes?: string[];
-      secrets?: SecretSpec[];
-      mcpServers?: McpServerSpec[];
-    }>(join(folder, 'template.json'), {});
+    const meta = readJson<
+      {
+        setup?: string[];
+        notes?: string[];
+        secrets?: SecretSpec[];
+        mcpServers?: McpServerSpec[];
+      } & Pick<
+        CatalogItem,
+        | 'primaryKeyword'
+        | 'seoTitle'
+        | 'metaDescription'
+        | 'answer'
+        | 'faq'
+        | 'sampleOutput'
+        | 'setupMinutes'
+        | 'whatYouNeed'
+        | 'failureHandling'
+        | 'nativeVsTemplate'
+        | 'related'
+        | 'lastValidated'
+      >
+    >(join(folder, 'template.json'), {});
+    // The SEO and answer-engine fields live in template.json. catalog.json only
+    // carries the import metadata, so read them here instead of from `entry`.
+    const content = {
+      primaryKeyword: meta.primaryKeyword ?? entry.primaryKeyword,
+      seoTitle: meta.seoTitle ?? entry.seoTitle,
+      metaDescription: meta.metaDescription ?? entry.metaDescription,
+      answer: meta.answer ?? entry.answer,
+      faq: meta.faq ?? entry.faq,
+      sampleOutput: meta.sampleOutput ?? entry.sampleOutput,
+      setupMinutes: meta.setupMinutes ?? entry.setupMinutes,
+      whatYouNeed: meta.whatYouNeed ?? entry.whatYouNeed,
+      failureHandling: meta.failureHandling ?? entry.failureHandling,
+      nativeVsTemplate: meta.nativeVsTemplate ?? entry.nativeVsTemplate,
+      related: meta.related ?? entry.related,
+      lastValidated: meta.lastValidated ?? entry.lastValidated,
+    };
 
     const yamlPath = join(folder, 'playbook.yaml');
     const playbookYaml = existsSync(yamlPath) ? readFileSync(yamlPath, 'utf8') : '';
@@ -621,6 +654,7 @@ export function getAllTemplates(): TemplateDetail[] {
 
     return {
       ...entry,
+      ...content,
       useCase,
       useCaseLabel: formatUseCase(useCase),
       scene: TEMPLATE_SCENES[entry.id] ?? fallbackScene(entry),
@@ -660,4 +694,29 @@ export function getCatalogFacets(templates: TemplateDetail[]) {
     templates.some(t => t.difficulty === d),
   );
   return { categories, personas, integrations, difficulties };
+}
+
+/**
+ * The playbook on ballet.dev that covers the same workflow in more depth.
+ * Links the template page back to the marketing site (and the playbook page
+ * links here with "Import the template").
+ */
+const PLAYBOOK_LINKS: Record<string, { slug: string; name: string }> = {
+  'account-icp-scoring': { slug: 'account-list-research-icp-scoring', name: 'Account List Research & ICP Scoring' },
+  'closed-won-cs-handoff': { slug: 'sales-to-service-handoff', name: 'Sales-to-Service Handoff' },
+  'competitor-teardown': { slug: 'competitor-pricing-positioning', name: 'Competitor Pricing & Positioning Teardown' },
+  'competitor-watch': { slug: 'competitor-watch-meeting-prep', name: 'Competitor Watch & Meeting Prep' },
+  'crm-hygiene': { slug: 'crm-hygiene', name: 'CRM Hygiene & Continuous Cleanup' },
+  'help-centre-audit': { slug: 'contact-driver-help-center-audit', name: 'Contact Driver & Help Center Audit' },
+  'l1-ticket-triage': { slug: 'support-triage-draft-reply', name: 'L1 Support Triage & Draft Reply' },
+  'meeting-prep-brief': { slug: 'automated-meeting-prep-brief', name: 'Automated Meeting Prep Brief' },
+  'renewal-radar': { slug: 'renewal-radar', name: 'Renewal Radar' },
+  'salesforce-lead-enrichment': { slug: 'lead-enrichment', name: 'Lead Enrichment' },
+  'weekly-pipeline-report': { slug: 'weekly-reports', name: 'Weekly Reports' },
+  'win-loss-by-competitor': { slug: 'win-loss-safe-crm-writeback', name: 'Win/Loss Analysis & Safe CRM Write-Back' },
+};
+
+export function getPlaybookLink(templateId: string): { url: string; name: string } | null {
+  const link = PLAYBOOK_LINKS[templateId];
+  return link ? { url: `https://ballet.dev/playbooks/${link.slug}/`, name: link.name } : null;
 }

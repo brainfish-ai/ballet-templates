@@ -9,12 +9,13 @@
   "trigger": "Manual run; schedule it daily before your first meeting",
   "integrations": ["google-calendar"],
   "primaryKeyword": "meeting prep brief automation",
-  "seoTitle": "Meeting Prep Briefs with Google Calendar & AI",
+  "seoTitle": "Write meeting prep briefs with AI",
+  "metaDescription": "Ballet reads tomorrow's Google Calendar, researches each company you meet and writes a one page brief per external meeting with talking points.",
   "answer": "This template reads your Google Calendar for tomorrow's events, filters for external meetings (where at least one attendee email domain differs from yours), researches each company's website and recent news, then writes a one-page brief per meeting with attendee context, company background, and suggested talking points. You can provide optional context about what you sell to make talking points more relevant. The workflow processes up to 8 meetings per run.",
   "faq": [
     {
-      "q": "Can CRMs or calendar tools prep meetings natively?",
-      "a": "Most CRMs show account records when you click a meeting, but they do not automatically research the company's website, read recent news, and write talking points for every external meeting. This template delivers complete prep briefs without manual lookup."
+      "q": "Can my calendar or CRM prepare me for meetings?",
+      "a": "Your calendar and CRM views may already cover your case, so check what your plan includes first. This template reads tomorrow's Google Calendar events, filters for external meetings, researches each company and writes a one page brief per meeting."
     },
     {
       "q": "How are external meetings identified?",
@@ -33,11 +34,11 @@
       "a": "Yes. Add a daily schedule trigger to the playbook (for example, every day at 7am). Briefs for tomorrow's meetings will be ready before your first call. You can email them by adding a final email step."
     }
   ],
-  "sampleOutput": "Brief for Nov 20 10am with Acme Corp: Attendees: Jane Doe (CEO), john@acme.com (CTO). Company: B2B SaaS, AI-powered project management, 50 employees, raised $10M Series A in Q3 2026. Talking points: They recently launched Gantt charts; highlight our real-time collaboration features. Questions: Ask about their AI roadmap and integration priorities. Built by the Brainfish team.",
+  "sampleOutput": "Brief for Nov 20 10am with Acme Corp: Attendees: Jane Doe (CEO), john@acme.com (CTO). Company: B2B SaaS, AI-powered project management, 50 employees, raised $10M Series A in Q3 2026. Talking points: They recently launched Gantt charts; highlight our real-time collaboration features. Questions: Ask about their AI roadmap and integration priorities.",
   "setupMinutes": 3,
   "whatYouNeed": "Google Calendar connected, optional one or two sentences describing what you sell",
   "failureHandling": "If Google Calendar API calls fail, the workflow logs the error and stops. If a company website cannot be reached or web search fails, the brief notes this and continues with available information. No retries since this is a manual or scheduled run. Up to 8 meetings per run.",
-  "nativeVsTemplate": "Use your CRM's calendar integration when you only need to see account records for scheduled meetings. Use this template when you want automated research briefs that read company websites, recent news, and generate talking points for every external meeting without manual lookup.",
+  "nativeVsTemplate": "If your calendar and CRM views already cover this, use that. Use this template when you want a researched one page brief for each external meeting you have tomorrow, with talking points.",
   "related": ["account-icp-scoring", "renewal-radar", "competitor-watch"],
   "secrets": [],
   "setup": [

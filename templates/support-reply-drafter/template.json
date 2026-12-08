@@ -8,12 +8,13 @@
   "trigger": "Manual run",
   "integrations": [],
   "primaryKeyword": "support reply drafter ai",
-  "seoTitle": "AI Support Reply Drafter with Public Docs",
+  "seoTitle": "Draft support replies with AI",
+  "metaDescription": "Paste a customer message. Ballet drafts a polite reply, searching public documentation when it needs more context, for you to review and send.",
   "answer": "This template takes a customer message (from a ticket, email, or chat), optionally searches public documentation when the AI agent decides it needs more context, then drafts a polite, accurate reply you can review and send. You can provide optional product context (plan, known issues, account notes) and set the tone (friendly, formal, concise). The workflow never sends the reply automatically and always lets you review before posting.",
   "faq": [
     {
-      "q": "Can help desk platforms draft replies natively?",
-      "a": "Most help desk platforms offer canned responses and macros, but they do not include AI that reads the customer's message, searches documentation when needed, and writes a contextual draft reply. This template delivers personalized drafts with source-aware answers."
+      "q": "Does my helpdesk already suggest replies?",
+      "a": "Your helpdesk's built-in AI reply suggestions or macros may already cover your case, so check what your plan includes first. This template takes a pasted customer message, searches public documentation when the agent needs context and drafts a reply for you to review. It never sends the reply."
     },
     {
       "q": "Does the template search my internal knowledge base?",
@@ -32,11 +33,11 @@
       "a": "Include the customer's plan, known issues affecting them, recent account activity, or anything the AI agent should consider when drafting. More context improves accuracy and personalization."
     }
   ],
-  "sampleOutput": "Draft reply: Hi Alex, thanks for reaching out about the billing issue. I can see your account was charged twice on Nov 15. I've escalated this to our billing team and you'll receive a refund within 3 business days. Let me know if you have any questions in the meantime. Sources: Help Centre article on refunds. Built by the Brainfish team.",
+  "sampleOutput": "Draft reply: Hi Alex, thanks for reaching out about the billing issue. I can see your account was charged twice on Nov 15. I've escalated this to our billing team and you'll receive a refund within 3 business days. Let me know if you have any questions in the meantime. Sources: Help Centre article on refunds.",
   "setupMinutes": 2,
   "whatYouNeed": "Customer message text, optional product context, optional tone preference",
   "failureHandling": "If web search or documentation lookup fails, the AI agent drafts a reply based on available information and notes that sources were unavailable. The workflow does not retry since this is a manual run. Review the draft before sending.",
-  "nativeVsTemplate": "Use help desk macros when you have simple, repetitive responses. Use this template when you want AI to read the customer's question, search relevant documentation, and draft a personalized reply that addresses their specific issue with accurate, source-aware answers.",
+  "nativeVsTemplate": "If your helpdesk's built-in AI reply suggestions or macros already cover this, use that. Use this template when you want a draft reply from a pasted customer message, using public documentation for context, that you review before sending.",
   "related": ["l1-ticket-triage", "help-centre-audit", "zendesk-ticket-triage"],
   "secrets": [],
   "setup": [
