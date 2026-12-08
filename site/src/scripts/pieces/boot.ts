@@ -2,7 +2,8 @@
 // still, a canvas, and optionally one [data-piece-label] per step. The still
 // is the default: the live scene only loads on a desktop-class screen that
 // allows motion, starts once it's near the viewport, and rests whenever it
-// scrolls away. Phones keep the still.
+// scrolls away. Phones and reduced-motion users keep the still and never
+// download the scene.
 import type { BlockState, PieceStep, Variant } from "./scene";
 
 /**
@@ -22,6 +23,9 @@ export function mountPieces(root: ParentNode = document) {
   const capable = matchMedia("(pointer: fine) and (min-width: 900px)").matches;
   const els = [...root.querySelectorAll<HTMLElement>("[data-pieces]")];
   if (!els.length) return;
+  // Phones, tablets and anyone who asked for less motion keep the still: the
+  // scene bundle (three.js and the pieces) is never downloaded or run for them.
+  if (reduced || !capable) return;
   // fetched once, as soon as the page has painted, whether or not a scene is in view yet
   const sceneModule = painted.then(() => import("./scene"));
 
@@ -59,7 +63,7 @@ export function mountPieces(root: ParentNode = document) {
               canvas,
               variant,
               steps,
-              reduced: reduced || !capable,
+              reduced: false,
               settle,
               greyPieces,
               onFrame,
