@@ -13,4 +13,4 @@ Allow: /
 User-agent: Google-Extended
 Allow: /
 
-Sitemap: https://templates.ballet.dev/sitemap.xml
+Sitemap: https://ballet.dev/templates/sitemap.xml

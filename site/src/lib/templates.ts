@@ -1,6 +1,7 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { parse as parseYaml } from 'yaml';
+import { path } from './paths';
 
 export interface SecretSpec {
   name: string;
@@ -244,7 +245,7 @@ const SOURCE_LABELS: Record<string, string> = {
 };
 
 export function appLogo(id: string): string | null {
-  return APP_LOGOS[id] ? `/assets/apps/${APP_LOGOS[id]}` : null;
+  return APP_LOGOS[id] ? path(`/assets/apps/${APP_LOGOS[id]}`) : null;
 }
 
 export function appLabel(id: string): string {

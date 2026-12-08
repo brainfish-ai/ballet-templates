@@ -1,4 +1,5 @@
 ---
+import { path } from '../lib/paths';
 import Icon from './Icon.astro';
 
 interface Props {
@@ -11,13 +12,13 @@ const { showBackToCatalog = false } = Astro.props;
 <header class="shd">
   <div class="shd-inner">
     <div style="display:flex;align-items:center;gap:12px;">
-      <a class="shd-logo" href="/">
-        <img src="/assets/ballet-logo-ink.svg" alt="Ballet" width="112" height="21" />
+      <a class="shd-logo" href={path('/')}>
+        <img src={path('/assets/ballet-logo-ink.svg')} alt="Ballet" width="112" height="21" />
         <span class="shd-logo-badge">Templates</span>
       </a>
       {showBackToCatalog && (
         <a
-          href="/"
+          href={path('/')}
           class="btn-outline btn-sm"
           style="height:30px;padding:0 11px;font-size:12.5px;"
         >
@@ -28,11 +29,11 @@ const { showBackToCatalog = false } = Astro.props;
     </div>
 
     <nav class="shd-nav" aria-label="Main">
-      <a href="/#catalog">Browse</a>
-      <a href="/?category=lead-management#catalog">Leads</a>
-      <a href="/?category=sales-pipeline#catalog">Sales</a>
-      <a href="/?category=customer-support#catalog">Support</a>
-      <a href="/?category=tickets-incidents#catalog">Tickets</a>
+      <a href={path('/#catalog')}>Browse</a>
+      <a href={path('/?category=lead-management#catalog')}>Leads</a>
+      <a href={path('/?category=sales-pipeline#catalog')}>Sales</a>
+      <a href={path('/?category=customer-support#catalog')}>Support</a>
+      <a href={path('/?category=tickets-incidents#catalog')}>Tickets</a>
       <a href="https://ballet.dev/playbooks" target="_blank" rel="noopener">Use cases</a>
     </nav>
 

@@ -1,5 +1,6 @@
 ---
 import '../styles/theme.css';
+import { path, abs, SITE_ORIGIN } from '../lib/paths';
 
 interface Props {
   title: string;
@@ -16,9 +17,13 @@ const {
 const canonicalPath = Astro.url.pathname.startsWith('/')
   ? Astro.url.pathname
   : `/${Astro.url.pathname}`;
-const siteOrigin = Astro.site?.href ?? 'https://templates.ballet.dev';
-const canonical = new URL(canonicalPath, siteOrigin).href;
-const ogImage = new URL(ogImagePath, siteOrigin).href;
+// Astro.url.pathname already includes the /templates base.
+const canonical = new URL(canonicalPath, SITE_ORIGIN).href;
+const ogImage = abs(ogImagePath);
+
+// The font URL has to carry the /templates base, so this one @font-face is
+// emitted from a string instead of the global stylesheet below.
+const geistFontFace = `@font-face{font-family:"Geist Variable";font-style:normal;font-display:swap;font-weight:100 900;src:url("${path('/fonts/geist-variable-latin.woff2')}") format("woff2")}`;
 ---
 
 <!doctype html>
@@ -29,9 +34,9 @@ const ogImage = new URL(ogImagePath, siteOrigin).href;
     <meta name="description" content={description} />
     <meta name="theme-color" content="#1B1631" />
     <link rel="canonical" href={canonical} />
-    <link rel="icon" href="/favicon.ico" sizes="any" />
-    <link rel="icon" href="/assets/ballet-mark-v2.svg" type="image/svg+xml" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon-v2.png" />
+    <link rel="icon" href={path('/favicon.ico')} sizes="any" />
+    <link rel="icon" href={path('/assets/ballet-mark-v2.svg')} type="image/svg+xml" />
+    <link rel="apple-touch-icon" href={path('/apple-touch-icon-v2.png')} />
     <meta property="og:site_name" content="Ballet Templates" />
     <meta property="og:locale" content="en_US" />
     <meta property="og:title" content={title} />
@@ -46,19 +51,13 @@ const ogImage = new URL(ogImagePath, siteOrigin).href;
     <title>{title}</title>
     <link
       rel="preload"
-      href="/fonts/geist-variable-latin.woff2"
+      href={path('/fonts/geist-variable-latin.woff2')}
       as="font"
       type="font/woff2"
       crossorigin
     />
+    <style is:inline set:html={geistFontFace}></style>
     <style is:global>
-      @font-face {
-        font-family: "Geist Variable";
-        font-style: normal;
-        font-display: swap;
-        font-weight: 100 900;
-        src: url("/fonts/geist-variable-latin.woff2") format("woff2");
-      }
       @font-face {
         font-family: "Geist Fallback";
         src: local("Arial"), local("ArialMT");

@@ -1,4 +1,5 @@
 ---
+import { path } from '../lib/paths';
 interface Props {
   compact?: boolean;
 }
@@ -23,7 +24,7 @@ const USE_CASES = [
 <footer class:list={['ft', { 'ft-compact': compact }]}>
   <div class="ft-wrap ft-info">
     <div class="ft-meta">
-      <img class="ft-logo" src="/assets/brainfish-logo-sm.svg" alt="Brainfish" width="109" height="17" />
+      <img class="ft-logo" src={path('/assets/brainfish-logo-sm.svg')} alt="Brainfish" width="109" height="17" />
       <p class="ft-tag">Built by the team behind Brainfish</p>
       <p class="ft-fine">
         Sydney | San Francisco | Bengaluru | © 2026 Brainfish Pty Ltd

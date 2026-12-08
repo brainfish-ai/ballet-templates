@@ -1,14 +1,15 @@
 ---
-import Base from '../../layouts/Base.astro';
-import SiteHeader from '../../components/SiteHeader.astro';
-import SiteFooter from '../../components/SiteFooter.astro';
-import Icon from '../../components/Icon.astro';
-import AppGlyph from '../../components/AppGlyph.astro';
+import Base from '../layouts/Base.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import Icon from '../components/Icon.astro';
+import AppGlyph from '../components/AppGlyph.astro';
 import {
   formatIntegration,
   getAllTemplates,
   type TemplateDetail,
-} from '../../lib/templates';
+} from '../lib/templates';
+import { abs, path } from '../lib/paths';
 
 export function getStaticPaths() {
   return getAllTemplates().map(t => ({
@@ -22,7 +23,7 @@ interface Props {
 }
 
 const { template } = Astro.props;
-const shareUrl = `https://templates.ballet.dev/templates/${template.id}/`;
+const shareUrl = abs(`/${template.id}/`);
 
 function humanizeStepId(id: string): string {
   return id
@@ -86,13 +87,13 @@ const jsonLd = {
         "@type": "ListItem",
         "position": 1,
         "name": "Templates",
-        "item": "https://templates.ballet.dev/"
+        "item": abs("/")
       },
       {
         "@type": "ListItem",
         "position": 2,
         "name": template.useCaseLabel,
-        "item": `https://templates.ballet.dev/?category=${template.useCase}`
+        "item": abs(`/?category=${template.useCase}`)
       },
       {
         "@type": "ListItem",
@@ -175,7 +176,7 @@ const jsonLd = {
     <div class="wrap detail-wrap">
       <header class="detail-header">
         <p class="detail-eyebrow">
-          <a href={`/?category=${template.useCase}#catalog`} class="eyebrow-link">
+          <a href={path(`/?category=${template.useCase}#catalog`)} class="eyebrow-link">
             {template.useCaseLabel}
           </a>
           <span class="eyebrow-sep">/</span>
@@ -346,7 +347,7 @@ const jsonLd = {
               const related = getAllTemplates().find(t => t.id === relatedId);
               return related ? (
                 <li class="related-item">
-                  <a href={`/templates/${related.id}/`} class="related-link">
+                  <a href={path(`/${related.id}/`)} class="related-link">
                     <strong class="related-title">{related.title}</strong>
                     <p class="related-summary">{related.summary}</p>
                   </a>
@@ -466,7 +467,7 @@ const jsonLd = {
                 <li class="spec-chip">
                   {template.modelProvider ? (
                     <img
-                      src={`/assets/models/${template.modelProvider}.avif`}
+                      src={path(`/assets/models/${template.modelProvider}.avif`)}
                       alt=""
                       width="14"
                       height="14"

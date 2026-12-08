@@ -1,6 +1,7 @@
 import type { APIRoute } from 'astro';
 import { execSync } from 'node:child_process';
 import { getAllTemplates } from '@/lib/templates';
+import { abs } from '@/lib/paths';
 
 export const prerender = true;
 
@@ -32,13 +33,13 @@ export const GET: APIRoute = () => {
   const urls: Array<{ loc: string; lastmod: string; priority: string }> = [];
   
   urls.push({
-    loc: 'https://templates.ballet.dev/',
+    loc: abs('/'),
     lastmod: buildTime,
     priority: '1.0',
   });
-  
+
   urls.push({
-    loc: 'https://templates.ballet.dev/templates/',
+    loc: abs('/browse/'),
     lastmod: buildTime,
     priority: '0.9',
   });
@@ -48,7 +49,7 @@ export const GET: APIRoute = () => {
     const lastmod = gitLastMod || template.lastValidated || buildTime;
     
     urls.push({
-      loc: `https://templates.ballet.dev/templates/${template.id}/`,
+      loc: abs(`/${template.id}/`),
       lastmod,
       priority: '0.8',
     });

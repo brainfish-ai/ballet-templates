@@ -1,5 +1,6 @@
 import type { APIRoute, GetStaticPaths } from 'astro';
 import { getAllTemplates, formatIntegration } from '@/lib/templates';
+import { abs } from '@/lib/paths';
 
 export const prerender = true;
 
@@ -91,7 +92,7 @@ export const GET: APIRoute = ({ props }) => {
     template.related.forEach(relatedId => {
       const related = allTemplates.find(t => t.id === relatedId);
       if (related) {
-        lines.push(`- [${related.title}](https://templates.ballet.dev/templates/${related.id}/)`);
+        lines.push(`- [${related.title}](${abs(`/${related.id}/`)})`);
       }
     });
     lines.push('');
@@ -101,7 +102,7 @@ export const GET: APIRoute = ({ props }) => {
   lines.push('');
   lines.push(`Import URL: ${template.importUrl}`);
   lines.push('');
-  lines.push(`View online: https://templates.ballet.dev/templates/${template.id}/`);
+  lines.push(`View online: ${abs(`/${template.id}/`)}`);
   
   if (template.lastValidated) {
     lines.push('');
