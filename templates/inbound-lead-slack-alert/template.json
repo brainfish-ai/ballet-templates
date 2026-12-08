@@ -8,8 +8,9 @@
   "trigger": "Generic HMAC webhook",
   "integrations": ["slack_bot"],
   "primaryKeyword": "inbound lead scoring slack automation",
-  "seoTitle": "Auto-Score Inbound Leads and Alert Sales via Slack",
-  "answer": "This template receives form submissions via an HMAC-authenticated webhook, scores each lead using an AI agent that evaluates name, email, company, and message content, then posts the lead to a designated Slack channel with a hot lead flag for scores of 7 or higher. Sales reps see every inbound lead instantly with AI-generated context about why it matters.",
+  "seoTitle": "Score inbound leads and alert Slack",
+  "metaDescription": "When a form submission hits your webhook, Ballet scores the lead with an AI agent and posts it to Slack, flagging hot leads so reps know who to call first.",
+  "answer": "This template receives form submissions via an HMAC-authenticated webhook, scores each lead using an AI agent that evaluates name, email, company, and message content, then posts the lead to a designated Slack channel with a hot lead flag for scores of 7 or higher. Sales reps see each inbound lead in Slack with AI-generated context about why it matters.",
   "faq": [
     {
       "q": "How does the AI score leads?",
@@ -36,7 +37,7 @@
   "setupMinutes": 10,
   "whatYouNeed": "Form tool that sends HMAC-SHA256 signed webhooks, Slack Bot integration connected and invited to lead alerts channel",
   "failureHandling": "If lead scoring or Slack posting fails, the run appears in history with error details. The webhook responds immediately to avoid form tool timeouts.",
-  "nativeVsTemplate": "Use your form tool's native Slack integration if you only need raw form submissions posted to Slack. Use this template when you want AI-powered lead scoring, hot lead prioritization, and intelligent context so your sales team knows which leads to contact first.",
+  "nativeVsTemplate": "If your form tool's built-in Slack notification already tells reps what they need, use that. Use this template when you want each lead scored by an AI agent you instruct, with the reason in the Slack message.",
   "related": ["salesforce-lead-enrichment", "meeting-prep-brief"],
   "secrets": [],
   "setup": [

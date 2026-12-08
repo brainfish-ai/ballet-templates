@@ -9,12 +9,13 @@
   "trigger": "Manual run (help centre URL)",
   "integrations": [],
   "primaryKeyword": "help centre audit deflection",
-  "seoTitle": "Help Centre Audit with Contact Deflection Gaps",
+  "seoTitle": "Audit your help centre for contact drivers",
+  "metaDescription": "Ballet reads your help centre, finds likely reasons customers contact support and unanswered questions, then lists the top 3 fixes to make first.",
   "answer": "This template reads your help centre homepage and searches for the most visible articles, then uses an AI agent to identify likely reasons customers contact support, coverage gaps where key questions are not answered, and the top 3 fixes to improve ticket deflection. You can optionally provide a list of the questions customers ask most to improve the gap analysis and get more actionable recommendations.",
   "faq": [
     {
-      "q": "Can help desk platforms audit content natively?",
-      "a": "Most help desk platforms show article view counts and search terms, but they do not analyze which common customer questions are missing from your help centre or recommend which articles to write next. This template delivers a strategic content audit with prioritized fixes."
+      "q": "Does my help centre platform report on article gaps?",
+      "a": "Your help centre platform's built-in analytics may already cover your case, so check what your plan includes first. This template reads your help centre homepage, compares it with the questions customers ask and lists the top 3 fixes."
     },
     {
       "q": "What articles does the template analyze?",
@@ -33,11 +34,11 @@
       "a": "Yes, but the template is designed for manual runs. To automate it, add a schedule trigger and set your help centre URL as the default input. The audit will appear in run history each time."
     }
   ],
-  "sampleOutput": "Audit: Likely contact drivers: password reset (no article), billing questions (article outdated), API errors (article too technical). Top 3 fixes: 1. Write a step-by-step password reset guide for non-technical users. 2. Update billing FAQ with 2024 pricing changes. 3. Simplify API error article with screenshots. Built by the Brainfish team.",
+  "sampleOutput": "Audit: Likely contact drivers: password reset (no article), billing questions (article outdated), API errors (article too technical). Top 3 fixes: 1. Write a step-by-step password reset guide for non-technical users. 2. Update billing FAQ with 2024 pricing changes. 3. Simplify API error article with screenshots.",
   "setupMinutes": 2,
   "whatYouNeed": "Help centre or documentation homepage URL, optional list of top customer questions",
   "failureHandling": "If the help centre URL cannot be reached or parsed, the workflow logs the error and stops. No retries since this is a manual run. The audit continues with available articles even if some linked pages fail to load.",
-  "nativeVsTemplate": "Use your help desk's analytics when you only need to see which articles are viewed most. Use this template when you want a strategic audit that identifies content gaps, estimates deflection impact, and recommends what to write or fix next based on likely customer contact drivers.",
+  "nativeVsTemplate": "If your help centre platform's built-in analytics already covers this, use that. Use this template when you want a gap analysis of your help centre against the questions customers ask, with the top fixes ranked.",
   "related": ["l1-ticket-triage", "support-reply-drafter"],
   "secrets": [],
   "setup": [

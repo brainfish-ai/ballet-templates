@@ -8,12 +8,13 @@
   "trigger": "HubSpot webhook (deal stage changed to closed won)",
   "integrations": ["hubspot", "slack_bot", "google_drive"],
   "primaryKeyword": "closed won handoff to customer success automation",
-  "seoTitle": "Automate Closed Won to CS Handoff with Slack and AI",
+  "seoTitle": "Hand off closed won HubSpot deals to CS",
+  "metaDescription": "When a HubSpot deal hits closed won, Ballet checks handoff fields, writes a CS summary, creates a Slack channel and waits for approval to invite people.",
   "answer": "This template triggers when a HubSpot deal moves to closed won, fetches the deal details and validates required handoff fields are complete, uses an AI agent to write a customer success handoff summary with key context and 90-day success criteria, creates a dedicated Slack channel and posts the summary, then requires human approval before inviting the CS team so you can review the handoff before customer-facing people join.",
   "faq": [
     {
-      "q": "Can HubSpot hand off deals to customer success automatically?",
-      "a": "HubSpot can send deal stage change notifications and create tasks, but it does not auto-generate handoff summaries, create Slack channels, or require approval gates. This template adds AI-written context, Slack workspace integration, and a review step to ensure clean handoffs."
+      "q": "Can HubSpot hand off closed won deals to customer success?",
+      "a": "HubSpot's own deal notifications and tasks may already cover your case, so check what your plan includes first. This template checks the required deal fields, writes a handoff summary with an AI agent, creates a Slack channel and waits for approval before the CS team is invited."
     },
     {
       "q": "Why is approval required before inviting the CS team?",
@@ -36,7 +37,7 @@
   "setupMinutes": 20,
   "whatYouNeed": "HubSpot integration connected in Ballet, Slack Bot integration connected with channels:manage, conversations:write, users:read.email scopes, Google Drive integration connected",
   "failureHandling": "The workflow stops with an error if required fields are missing or API calls fail. Errors appear in run history for review and manual retry.",
-  "nativeVsTemplate": "Use HubSpot's built-in workflows if you only need to send email notifications or create tasks when a deal closes. Use this template when you want AI-generated handoff context, Slack channel automation, Google Drive documentation, and a human-in-the-loop approval gate to ensure quality handoffs from sales to customer success.",
+  "nativeVsTemplate": "If HubSpot's own deal notifications and tasks already cover this, use that. Use this template when you want an AI-written handoff summary, a dedicated Slack channel and an approval step before customer-facing people are invited.",
   "related": ["salesforce-lead-enrichment", "renewal-radar", "account-icp-scoring"],
   "secrets": [],
   "setup": [

@@ -8,12 +8,13 @@
   "trigger": "Salesforce webhook (Lead created)",
   "integrations": ["salesforce"],
   "primaryKeyword": "salesforce lead enrichment automation",
-  "seoTitle": "Salesforce Lead Enrichment with AI Research",
-  "answer": "This template receives a webhook when a Lead is created in Salesforce (via a Salesforce Flow you configure), searches the web to research the company's business model, recent news and market position, uses an AI agent to write a short brief and fit score, then writes the brief to the Lead's Description field and the rating to the Rating field via the Salesforce API. The workflow retries updates up to 3 times and authenticates the webhook with a bearer token.",
+  "seoTitle": "Enrich Salesforce leads with AI research",
+  "metaDescription": "When a Salesforce Lead is created, Ballet researches the company on the web and writes a short brief and a rating back to the Lead record in Salesforce.",
+  "answer": "This template receives a webhook when a Lead is created in Salesforce (via a Salesforce Flow you configure), searches the web to research the company's business model, recent news and market position, uses an AI agent to write a short brief and fit score, then writes the brief to the Lead's Description field and the rating to the Rating field via the Salesforce API. The webhook is authenticated with a bearer token.",
   "faq": [
     {
-      "q": "Can Salesforce enrich leads natively?",
-      "a": "Salesforce offers Data.com (deprecated) and third-party enrichment apps that add firmographic data, but they do not include AI research that reads a company's website and writes a custom brief and fit score. This template delivers contextual enrichment with your own scoring logic."
+      "q": "Can Salesforce enrich leads on its own?",
+      "a": "Your Salesforce enrichment tools may already cover your case, so check what your plan includes first. This template receives a webhook for each new Lead, researches the company on the web and writes a brief and rating back to the Lead in Salesforce."
     },
     {
       "q": "How do I set up the Salesforce webhook?",
@@ -29,14 +30,14 @@
     },
     {
       "q": "What happens if web search or Salesforce API fails?",
-      "a": "If company research fails, the brief notes that research was unavailable and the rating defaults to Cold. The Salesforce update step retries up to 3 times with exponential backoff. If all retries fail, the error is logged and the Lead remains unenriched."
+      "a": "This template has no built-in retry. If the Salesforce update fails, the error appears in run history and the Lead stays unenriched."
     }
   ],
-  "sampleOutput": "Lead Description updated: Acme Corp is a B2B SaaS platform for project management, serving mid-market teams. Raised $10M Series A in Q3 2026. Good fit for collaboration features. Rating: Warm. Built by the Brainfish team.",
+  "sampleOutput": "Lead Description updated: Acme Corp is a B2B SaaS platform for project management, serving mid-market teams. Raised $10M Series A in Q3 2026. Good fit for collaboration features. Rating: Warm.",
   "setupMinutes": 15,
   "whatYouNeed": "Salesforce integration connected in Ballet, Salesforce Flow configured to send Lead data on creation via webhook",
-  "failureHandling": "If web search or company research fails, the brief notes this and the rating defaults to Cold. If the Salesforce update fails, the workflow retries automatically. If all retries fail, the workflow logs the error and the Lead remains unenriched. Check run history for failures.",
-  "nativeVsTemplate": "Use Salesforce enrichment apps when you only need firmographic data (employee count, industry, revenue). Use this template when you want AI-powered research that reads a company's website, understands their business, and writes a custom brief and fit score based on your own criteria.",
+  "failureHandling": "If the Salesforce update fails, the error appears in run history and the Lead stays unenriched. This template has no built-in retry, so run it again after fixing the cause.",
+  "nativeVsTemplate": "If your Salesforce enrichment tools already cover this, use that. Use this template when you want web research on each new Lead, with a short brief and a rating written back to the record.",
   "related": ["account-icp-scoring", "crm-hygiene"],
   "secrets": [],
   "setup": [

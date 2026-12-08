@@ -8,12 +8,13 @@
   "trigger": "Manual (attach a schedule in Studio, for example every 15 minutes)",
   "integrations": ["freshdesk", "slack_bot"],
   "primaryKeyword": "freshdesk sla breach slack notification",
-  "seoTitle": "Freshdesk SLA Breach Alerts to Slack in Real Time",
-  "answer": "This template queries Freshdesk for open tickets within 2 hours of their SLA due date or already overdue, with per-run deduplication to prevent duplicate alerts within one run, then posts Slack notifications to a designated channel with breach countdown or overdue hours. Attach a schedule in Studio (for example every 15 minutes) so support managers see which tickets need immediate attention to avoid SLA violations and maintain service commitments.",
+  "seoTitle": "Alert Slack before Freshdesk SLA breaches",
+  "metaDescription": "Ballet checks Freshdesk for open tickets close to their SLA due date or already overdue and posts a Slack alert with the countdown or hours overdue.",
+  "answer": "This template queries Freshdesk for open tickets within 2 hours of their SLA due date or already overdue, with per-run deduplication to prevent duplicate alerts within one run, then posts Slack notifications to a designated channel with breach countdown or overdue hours. Attach a schedule in Studio so support managers see which tickets need immediate attention to avoid SLA violations and maintain service commitments.",
   "faq": [
     {
-      "q": "Can Freshdesk send SLA breach alerts to Slack natively?",
-      "a": "Freshdesk's native Slack app does not include SLA breach alerts. It posts ticket updates but does not proactively monitor SLA timers or send countdown warnings. This template fills that gap with scheduled checks and deduplication."
+      "q": "How is this different from Freshdesk's SLA reminders?",
+      "a": "Freshdesk's SLA reminders and escalation emails may already cover your case, so check what your plan includes first. This template queries Freshdesk on the schedule you attach and posts a Slack alert for open tickets near or past their SLA due date. Freshdesk's own SLA reminders and escalation emails are the first thing to check, and Freshdesk's docs say its Slack app does not send SLA violation notifications."
     },
     {
       "q": "How does deduplication work?",
@@ -25,7 +26,7 @@
     },
     {
       "q": "What happens if the Freshdesk API is slow or fails?",
-      "a": "The fetch call will retry automatically. If the API is down, the scheduled run logs the error and the next run tries again in 15 minutes. No alerts are sent for that interval."
+      "a": "The error appears in run history and no alert is posted for that run. This template has no built-in retry, so the next run you schedule checks again."
     },
     {
       "q": "Can I route alerts to different Slack channels by priority?",
@@ -35,8 +36,8 @@
   "sampleOutput": "Slack message: Warning: SLA Warning: Ticket #1234 breaches in 1h (High priority). Customer login issue after migration. View ticket.",
   "setupMinutes": 15,
   "whatYouNeed": "Freshdesk integration connected in Ballet, Slack Bot integration connected and invited to alerts channel",
-  "failureHandling": "If the Freshdesk API call fails, the error is logged and you can retry manually or via scheduler. Deduplication is in-memory per run, so if you need persistent deduplication across restarts, connect a Ballet data table.",
-  "nativeVsTemplate": "Use Freshdesk's built-in automations if you only need basic ticket-created or status-change Slack posts. Use this template when you need proactive SLA monitoring with breach countdown alerts, deduplication, and custom thresholds that Freshdesk's native Slack integration cannot provide.",
+  "failureHandling": "If the Freshdesk API call fails, the error appears in run history. This template has no built-in retry, so the next scheduled run or a manual run picks the tickets up again.",
+  "nativeVsTemplate": "If Freshdesk's SLA reminders and escalation emails already cover this, use that. Use this template when you want SLA alerts posted to a Slack channel on a schedule you set, with a configurable alert threshold.",
   "related": ["freshdesk-ticket-summary", "zendesk-ticket-triage", "l1-ticket-triage"],
   "secrets": [],
   "setup": [

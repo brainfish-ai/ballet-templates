@@ -8,24 +8,25 @@
   "trigger": "Zendesk webhook (ticket created)",
   "integrations": ["zendesk"],
   "primaryKeyword": "zendesk ai ticket triage template",
-  "seoTitle": "Auto-Triage Zendesk Tickets with AI Priority Tags",
-  "answer": "This template automatically classifies new Zendesk support tickets using an AI agent that reads the subject and description, assigns a priority level (low, normal, high, urgent), and tags the ticket based on topic, then posts the classification as an internal note. The workflow runs via Zendesk webhook the moment a ticket is created, ensuring instant triage without manual review.",
+  "seoTitle": "Set Zendesk priority and tags with AI",
+  "metaDescription": "When a Zendesk ticket is created, Ballet classifies it with AI, sets the priority, adds topic tags and posts the result as an internal note.",
+  "answer": "This template automatically classifies new Zendesk support tickets using an AI agent that reads the subject and description, assigns a priority level (low, normal, high, urgent), and tags the ticket based on topic, then posts the classification as an internal note. The playbook runs from a Zendesk webhook when a ticket is created, so tickets are triaged without manual review.",
   "faq": [
     {
-      "q": "Can Zendesk do AI ticket triage natively?",
-      "a": "Zendesk offers basic automation triggers and macros, but it does not include built-in AI classification that reads ticket content and assigns priority and tags in one step. This template uses a custom LLM agent to deliver instant, context-aware triage."
+      "q": "Can Zendesk triage tickets on its own?",
+      "a": "Zendesk triggers, macros and intelligent triage may already cover your case, so check what your plan includes first. This template receives a webhook when a ticket is created, classifies it with an AI agent, updates the priority and tags and posts the result as an internal note."
     },
     {
       "q": "What information does the AI use to classify tickets?",
       "a": "The AI agent reads the ticket subject and description sent via webhook. You can customize the classification instructions in the agent config to match your support categories and priority rules."
     },
     {
-      "q": "How fast does the triage run after a ticket is created?",
-      "a": "The Zendesk webhook triggers the workflow within seconds of ticket creation. The AI classification typically completes in 1 to 3 seconds, and the priority and tags are written back immediately."
+      "q": "When does triage run?",
+      "a": "The playbook runs when Zendesk sends the ticket created webhook. The AI agent classifies the ticket, then the priority and tags are written back and an internal note is added. Each run appears in run history."
     },
     {
       "q": "What happens if the AI cannot classify a ticket?",
-      "a": "The workflow includes retry logic with exponential backoff. If classification fails after 3 attempts, the ticket remains untagged and you will see the error in the run history. You can configure fallback rules or alerts."
+      "a": "The failed run appears in run history with the error and the ticket is left as it was. This template has no built-in retry, so add a fallback rule or an alert in the playbook if you need one."
     },
     {
       "q": "Can I customize the priority levels and tags?",
@@ -36,7 +37,7 @@
   "setupMinutes": 10,
   "whatYouNeed": "Zendesk integration connected in Ballet",
   "failureHandling": "If webhook registration fails, Ballet logs the error and you can republish the playbook. Failed classification runs appear in run history with error details.",
-  "nativeVsTemplate": "Use Zendesk's built-in triggers if you only need simple keyword-based routing or priority rules. Use this template when you want AI-powered classification that understands ticket context, learns from your custom instructions, and adapts to complex triage logic that cannot be expressed in Zendesk's rule builder.",
+  "nativeVsTemplate": "If Zendesk triggers, macros and intelligent triage already cover this, use that. Use this template when you want each new ticket classified by an AI agent you instruct, with priority and tags written back and an internal note added.",
   "related": ["freshdesk-ticket-summary", "support-reply-drafter", "l1-ticket-triage"],
   "secrets": [],
   "setup": [

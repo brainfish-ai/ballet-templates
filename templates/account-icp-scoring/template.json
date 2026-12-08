@@ -9,12 +9,13 @@
   "trigger": "Manual run (list of company URLs)",
   "integrations": [],
   "primaryKeyword": "account icp scoring template",
-  "seoTitle": "Score Accounts Against ICP with AI Research",
+  "seoTitle": "Score accounts against your ICP with AI",
+  "metaDescription": "Paste up to 10 company websites. Ballet reads each site, scores the account against your ICP, ranks the list and writes an opening line for each one.",
   "answer": "This template takes a list of up to 10 company websites, reads each company's public site to understand their business model, size, target market and positioning, then scores every account against your ideal customer profile and ranks them by fit. The AI agent produces an opening line for each prospect that references their specific business context, ready to paste into outreach.",
   "faq": [
     {
-      "q": "Can my CRM score accounts against ICP natively?",
-      "a": "Most CRMs offer lead scoring based on property values like industry or employee count, but they do not research a company's website to understand what they do and how they fit your ICP. This template reads public information and applies custom scoring logic you define."
+      "q": "Can my CRM score accounts against an ICP?",
+      "a": "Your CRM's built-in account scoring may already cover your case, so check what your plan includes first. This template reads each company's public website, scores it against the ICP you describe, ranks the list and writes an opening line."
     },
     {
       "q": "Where does the company research come from?",
@@ -37,7 +38,7 @@
   "setupMinutes": 2,
   "whatYouNeed": "List of company website URLs (up to 10 per run), optional ICP description",
   "failureHandling": "If a company website cannot be reached or parsed, that account is skipped and appears in the output with a note. The workflow continues with remaining accounts. No retries are built in since this is a manual run.",
-  "nativeVsTemplate": "Use built-in CRM lead scoring when you have structured fields (industry, size, location) and simple rules. Use this template when you need AI-powered research that reads a company's website, understands what they do, and applies nuanced ICP fit logic that cannot be captured in property-based scoring rules.",
+  "nativeVsTemplate": "If your CRM's built-in account scoring already covers this, use that. Use this template when you want each account researched from its public website and scored against an ICP you describe, with a ranked list and an opening line per account.",
   "related": ["renewal-radar", "meeting-prep-brief", "salesforce-lead-enrichment"],
   "secrets": [],
   "setup": [

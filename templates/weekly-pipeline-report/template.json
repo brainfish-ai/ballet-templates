@@ -8,12 +8,13 @@
   "trigger": "Manual (set up weekly schedule with external scheduler or cron)",
   "integrations": ["hubspot", "google_sheets", "slack_bot"],
   "primaryKeyword": "weekly pipeline report slack google sheets",
-  "seoTitle": "Weekly Pipeline Report from HubSpot to Slack and Google Sheets",
+  "seoTitle": "Send a weekly HubSpot pipeline report",
+  "metaDescription": "Ballet pulls open HubSpot deals, computes stage totals and week over week change, logs them to Google Sheets and posts a short AI summary to Slack.",
   "answer": "This template fetches all open deals from HubSpot on a schedule you attach in Studio (for example weekly on Monday at 9 AM), computes stage-by-stage totals (count and value), calculates week-over-week change by comparing to the previous week's totals stored in Google Sheets, appends the new week's data to a Google Sheets tracking log, uses an AI agent to write a 3-line executive summary with key insights and trends, and posts the commentary plus stage breakdown to a designated Slack channel so your sales team starts the week aligned on pipeline health.",
   "faq": [
     {
-      "q": "Can HubSpot or Salesforce generate pipeline reports natively?",
-      "a": "Both CRMs offer pipeline dashboards and reports, but they do not combine week-over-week trend analysis, Google Sheets logging for historical tracking, AI-generated commentary, and automated Slack delivery in one workflow. This template delivers a complete, repeatable weekly pipeline ritual."
+      "q": "Can HubSpot report on pipeline changes on its own?",
+      "a": "HubSpot's built-in reports and dashboards may already cover your case, so check what your plan includes first. This template pulls open deals from HubSpot on the schedule you attach, computes stage totals and week over week change, logs them to Google Sheets and posts a short summary to Slack."
     },
     {
       "q": "How is week-over-week change calculated?",
@@ -32,11 +33,11 @@
       "a": "Set the slack_channel input when running the playbook. You can configure this in Studio or pass it via the trigger payload."
     }
   ],
-  "sampleOutput": "Slack message: Weekly Pipeline Report (Nov 18). Pipeline: $1.2M across 47 deals (up 12% from last week). Discovery: 15 deals / $320K (up 25%). Proposal: 18 deals / $580K (down 5%). Closed-Won: 8 deals / $240K (steady). AI insight: Strong top-of-funnel growth, but proposal stage needs attention. Built by the Brainfish team.",
+  "sampleOutput": "Slack message: Weekly Pipeline Report (Nov 18). Pipeline: $1.2M across 47 deals (up 12% from last week). Discovery: 15 deals / $320K (up 25%). Proposal: 18 deals / $580K (down 5%). Closed-Won: 8 deals / $240K (steady). AI insight: Strong top-of-funnel growth, but proposal stage needs attention.",
   "setupMinutes": 20,
   "whatYouNeed": "HubSpot integration connected, Google Sheets integration connected with a tracking sheet created, Slack Bot integration connected and invited to pipeline reports channel",
-  "failureHandling": "If HubSpot, Google Sheets, or Slack API calls fail, the workflow retries automatically. Failed runs appear in history with error details. If Google Sheets is unavailable, the report posts to Slack without historical comparison.",
-  "nativeVsTemplate": "Use HubSpot or Salesforce dashboards if you only need static pipeline views. Use this template when you want automated weekly reports with AI-generated insights, historical tracking in Google Sheets for trend analysis, and Slack delivery so your team sees pipeline health without logging into the CRM.",
+  "failureHandling": "If HubSpot, Google Sheets, or Slack API calls fail, the error appears in run history. This template has no built-in retry for those calls, so run it again after fixing the cause. Failed runs appear in history with error details. If Google Sheets is unavailable, the report posts to Slack without historical comparison.",
+  "nativeVsTemplate": "If HubSpot's built-in reports and dashboards already cover this, use that. Use this template when you want stage totals with week over week change logged to Google Sheets, plus a 3-line AI summary posted to Slack.",
   "related": ["crm-hygiene", "win-loss-by-competitor"],
   "secrets": [],
   "setup": [
