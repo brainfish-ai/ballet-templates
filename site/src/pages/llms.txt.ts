@@ -1,4 +1,5 @@
 import type { APIRoute } from 'astro';
+import { abs } from '@/lib/paths';
 import { getAllTemplates } from '@/lib/templates';
 
 export const prerender = true;
@@ -8,7 +9,7 @@ export const GET: APIRoute = () => {
   
   const lines: string[] = [
     '# Ballet Workflow Templates',
-    '> https://templates.ballet.dev/',
+    `> ${abs('/')}`,
     '',
     'Ballet workflow templates: pre-built automation playbooks for lead management, customer support, sales pipeline, marketing campaigns, data management, project management, and tickets & incidents. Import to Ballet and run instantly.',
     '',
@@ -16,7 +17,7 @@ export const GET: APIRoute = () => {
 
   for (const template of templates) {
     lines.push(`# ${template.seoTitle || template.title}`);
-    lines.push(`> https://templates.ballet.dev/templates/${template.id}/`);
+    lines.push(`> ${abs(`/${template.id}/`)}`);
     lines.push(template.answer || template.summary);
     lines.push('');
   }

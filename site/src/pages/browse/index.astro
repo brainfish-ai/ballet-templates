@@ -10,6 +10,7 @@ import {
   formatIntegration,
   type TemplateDetail,
 } from '../../lib/templates';
+import { abs, path } from '../../lib/paths';
 
 const templates = getAllTemplates();
 
@@ -39,7 +40,7 @@ const pageDescription = 'Pre-built automation playbooks for lead management, cus
   <Fragment slot="head">
     <meta property="og:title" content={`${pageTitle} | Ballet`} />
     <meta property="og:description" content={pageDescription} />
-    <meta property="og:url" content="https://templates.ballet.dev/templates/" />
+    <meta property="og:url" content={abs('/browse/')} />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={`${pageTitle} | Ballet`} />
@@ -72,7 +73,7 @@ const pageDescription = 'Pre-built automation playbooks for lead management, cus
             
             <div class="template-grid">
               {group.map(template => (
-                <a href={`/templates/${template.id}/`} class="template-card">
+                <a href={path(`/${template.id}/`)} class="template-card">
                   <div class="card-header">
                     <h3 class="card-title">{template.title}</h3>
                     {template.integrations.length > 0 && (

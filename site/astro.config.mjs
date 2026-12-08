@@ -4,7 +4,8 @@ import sitemap from '@astrojs/sitemap';
 import vercel from '@astrojs/vercel';
 
 export default defineConfig({
-  site: 'https://templates.ballet.dev',
+  site: 'https://ballet.dev',
+  base: '/templates',
   trailingSlash: 'always',
   output: 'static',
   adapter: vercel(),

@@ -12,6 +12,7 @@ import {
   getAllTemplates,
   getCatalogFacets,
 } from '../lib/templates';
+import { abs, path } from '../lib/paths';
 
 const templates = getAllTemplates();
 const facets = getCatalogFacets(templates);
@@ -34,7 +35,7 @@ const AGENT_PROMPT = {
   lead: 'Set up the Ballet plugin by following the steps in',
 };
 const AGENT_MARKS: { name: string; src?: string; icon?: string }[] = [
-  { name: 'Claude Code', src: '/assets/claude-mark.svg' },
+  { name: 'Claude Code', src: path('/assets/claude-mark.svg') },
   { name: 'Codex', icon: 'open-ai-logo' },
   {
     name: 'Cursor',
@@ -199,7 +200,7 @@ const accentOf = (useCase: string) => USE_CASES.find(u => u.id === useCase)?.acc
               data-group={[t.useCaseLabel, t.category, t.persona ?? '', t.difficulty].join(' ')}
               data-extra={[t.trigger, ...t.agents, ...t.workflowSteps.map(s => s.id)].join(' ')}
             >
-              <a href={`/templates/${t.id}/`} class="tc-link">
+              <a href={path(`/${t.id}/`)} class="tc-link">
                 <div class="tc-cover" data-source={t.scene.source} style={`--accent:${accentOf(t.useCase)}`} aria-hidden="true">
                   <span class="tc-cat-pill">{t.useCaseLabel}</span>
                   <div class="sc-flow">
@@ -230,7 +231,7 @@ const accentOf = (useCase: string) => USE_CASES.find(u => u.id === useCase)?.acc
                       <span class="sc-node">
                         {t.modelLabel ? (
                           <>
-                            <img src="/assets/ballet-mark-v2.svg" alt="" width="13" height="13" />
+                            <img src={path('/assets/ballet-mark-v2.svg')} alt="" width="13" height="13" />
                             <span>Ballet AI</span>
                           </>
                         ) : (
@@ -280,7 +281,7 @@ const accentOf = (useCase: string) => USE_CASES.find(u => u.id === useCase)?.acc
                     <span class="tc-model" title={`Model: ${t.modelLabel}`}>
                       {t.modelProvider ? (
                         <img
-                          src={`/assets/models/${t.modelProvider}.avif`}
+                          src={path(`/assets/models/${t.modelProvider}.avif`)}
                           alt=""
                           width="15"
                           height="15"
@@ -302,7 +303,7 @@ const accentOf = (useCase: string) => USE_CASES.find(u => u.id === useCase)?.acc
                   <button
                     type="button"
                     class="icon-btn js-copy-link"
-                    data-share-path={`/templates/${t.id}/`}
+                    data-share-path={path(`/${t.id}/`)}
                     aria-label={`Copy share link for ${t.title}`}
                     title="Copy share link"
                   >
@@ -354,7 +355,14 @@ const accentOf = (useCase: string) => USE_CASES.find(u => u.id === useCase)?.acc
 
   <SiteFooter />
 
-  <div id="page-config" data-signup={signupUrl} data-total={templates.length} hidden></div>
+  <div
+    id="page-config"
+    data-signup={signupUrl}
+    data-total={templates.length}
+    data-api-prompt={path('/api/prompt/')}
+    data-api-ask={path('/api/ask/')}
+    hidden
+  ></div>
 </Base>
 
 <style is:global>
@@ -1778,6 +1786,8 @@ const accentOf = (useCase: string) => USE_CASES.find(u => u.id === useCase)?.acc
     var config = document.getElementById('page-config');
     var signupUrl = config.getAttribute('data-signup');
     var total = Number(config.getAttribute('data-total'));
+    var apiPrompt = config.getAttribute('data-api-prompt');
+    var apiAsk = config.getAttribute('data-api-ask');
     var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     var grid = document.getElementById('tpl-grid');
@@ -2181,7 +2191,7 @@ const accentOf = (useCase: string) => USE_CASES.find(u => u.id === useCase)?.acc
       var controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
       var timer = controller ? setTimeout(function () { controller.abort(); }, 20000) : null;
 
-      fetch('/api/prompt/', {
+      fetch(apiPrompt, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ query: ask, nearestId: nearestId || undefined }),
@@ -2322,7 +2332,7 @@ const accentOf = (useCase: string) => USE_CASES.find(u => u.id === useCase)?.acc
       var controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
       var timer = controller ? setTimeout(function () { controller.abort(); }, 4500) : null;
 
-      fetch('/api/ask/', {
+      fetch(apiAsk, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ query: ask }),

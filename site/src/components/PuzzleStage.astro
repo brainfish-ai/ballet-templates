@@ -1,4 +1,5 @@
 ---
+import { path } from '../lib/paths';
 import { HERO_PHONE_SRCSET, PUZZLE_STEPS } from '../lib/puzzle';
 
 interface Props {
@@ -22,7 +23,7 @@ const CROP = { x: 520, y: 60, w: 960, h: 800 };
 >
   <picture>
     <source media="(max-width: 640px)" srcset={HERO_PHONE_SRCSET} sizes="100vw" width={CROP.w} height={CROP.h} />
-    <img class="cx-still" src="/assets/pieces-puzzle-v15.webp" alt="" width={STILL.w} height={STILL.h} fetchpriority="high" />
+    <img class="cx-still" src={path('/assets/pieces-puzzle-v15.webp')} alt="" width={STILL.w} height={STILL.h} fetchpriority="high" />
   </picture>
   <canvas aria-hidden="true"></canvas>
   <noscript><style>.cx-stage-puzzle .cx-still { opacity: 1 !important; }</style></noscript>
