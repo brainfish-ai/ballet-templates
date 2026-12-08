@@ -169,6 +169,7 @@ const jsonLd = {
 
   <main id="main" class="detail-main">
     <div class="wrap detail-wrap">
+      <div class="detail-layout">
       <header class="detail-header">
         <p class="detail-eyebrow">
           <a href={path(`/?category=${template.useCase}#catalog`)} class="eyebrow-link">
@@ -199,42 +200,78 @@ const jsonLd = {
         )}
       </header>
 
-      {template.workflowSteps.length > 0 && (
-        <section class="numbered-steps-section">
-          <h2 class="section-h2">How it works</h2>
-          <ol class="numbered-steps-list">
-            {template.workflowSteps.map((step) => (
-              <li class="numbered-step">
-                <div class="step-header">
-                  <h3 class="step-title">{humanizeStepId(step.id)}</h3>
-                  <span class="step-label">{getStepLabel(step)}</span>
-                </div>
-                <p class="step-description">{step.description}</p>
-                {step.calls.filter(c => c.kind !== 'http' && c.kind !== 'secret').length > 0 && (
-                  <div class="step-calls">
-                    {step.calls.filter(c => c.kind !== 'http' && c.kind !== 'secret').map(call => (
-                      <span class="step-call-chip">
-                        <Icon
-                          name={
-                            call.kind === 'agents'
-                              ? 'sparkle'
-                              : call.kind === 'mcp'
-                                ? 'plugs-connected'
-                                : 'wrench'
-                          }
-                          size={11}
-                        />
-                        {formatCallTitle(call)}
-                      </span>
-                    ))}
-                  </div>
+      <section class="flow-section" aria-labelledby="how-it-works">
+        <h2 class="section-h2" id="how-it-works">How it works</h2>
+        <ol class="flow-canvas">
+          <li class="flow-node trigger-node">
+            <div class="node-head">
+              <span class="node-icon" aria-hidden="true">
+                {primaryIntegration ? (
+                  <AppGlyph app={primaryIntegration} size={16} />
+                ) : (
+                  <Icon
+                    name={
+                      template.triggerKind === 'webhook'
+                        ? 'webhooks-logo'
+                        : template.triggerKind === 'schedule'
+                          ? 'clock'
+                          : 'play'
+                    }
+                    size={15}
+                  />
                 )}
-              </li>
-            ))}
-          </ol>
-        </section>
-      )}
+              </span>
+              <div class="node-copy">
+                <div class="node-title-row">
+                  <strong class="node-title">{triggerTitle}</strong>
+                  <span class="node-kind-tag">Trigger</span>
+                </div>
+                <p class="node-desc">{triggerSubtitle}</p>
+              </div>
+            </div>
+          </li>
 
+          {template.workflowSteps.map((step, index) => {
+            const visibleCalls = step.calls.filter(c => c.kind !== 'http' && c.kind !== 'secret');
+            const isAgent = step.calls.some(c => c.kind === 'agents');
+            return (
+              <li class="flow-node">
+                <div class="node-head">
+                  <span class="node-num" aria-hidden="true">{index + 1}</span>
+                  <div class="node-copy">
+                    <div class="node-title-row">
+                      <h3 class="node-title">{humanizeStepId(step.id)}</h3>
+                      <span class:list={['node-kind-tag', isAgent && 'is-agent']}>{getStepLabel(step)}</span>
+                    </div>
+                    <p class="node-desc">{step.description}</p>
+                    {visibleCalls.length > 0 && (
+                      <div class="node-chips">
+                        {visibleCalls.map(call => (
+                          <span class="node-chip">
+                            <Icon
+                              name={
+                                call.kind === 'agents'
+                                  ? 'sparkle'
+                                  : call.kind === 'mcp'
+                                    ? 'plugs-connected'
+                                    : 'wrench'
+                              }
+                              size={12}
+                            />
+                            {formatCallTitle(call)}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </li>
+            );
+          })}
+        </ol>
+      </section>
+
+      <div class="detail-rest">
       {template.sampleOutput && (
         <section class="sample-output-section">
           <h2 class="section-h2">Sample output</h2>
@@ -346,86 +383,38 @@ const jsonLd = {
         </footer>
       }
 
-      <div class="detail-grid" data-astro-cid-lxz2y7y6>
-        <!-- Left Column: How it works -->
-        <section class="detail-left">
-          <div class="section-head">
-            <h2>Setup and integrations</h2>
-          </div>
+      </div>
 
-          <div class="flow-canvas">
-            <div class="flow-node trigger-node">
-              <div class="node-head">
-                <span class="node-icon" aria-hidden="true">
-                  {primaryIntegration ? (
-                    <AppGlyph app={primaryIntegration} size={16} />
-                  ) : (
-                    <Icon
-                      name={
-                        template.triggerKind === 'webhook'
-                          ? 'webhooks-logo'
-                          : template.triggerKind === 'schedule'
-                            ? 'clock'
-                            : 'play'
-                      }
-                      size={15}
-                    />
-                  )}
-                </span>
-                <div class="node-copy">
-                  <div class="node-title-row">
-                    <strong class="node-title">{triggerTitle}</strong>
-                  </div>
-                  <p class="node-desc">{triggerSubtitle}</p>
-                </div>
-              </div>
-            </div>
-
-            {template.workflowSteps.map(step => {
-              const visibleCalls = step.calls.filter(c => c.kind !== 'http' && c.kind !== 'secret');
-              return (
-                <div class="node-connector-wrap">
-                  <div class="node-connector" aria-hidden="true">
-                    <span class="node-dot"></span>
-                  </div>
-                  <article class="flow-node">
-                    <div class="node-head">
-                      <span class="node-circle" aria-hidden="true"></span>
-                      <div class="node-copy">
-                        <div class="node-title-row">
-                          <strong class="node-title">{humanizeStepId(step.id)}</strong>
-                        </div>
-                        <p class="node-desc">{step.description}</p>
-                        {visibleCalls.length > 0 && (
-                          <div class="node-chips">
-                            {visibleCalls.map(call => (
-                              <span class="node-chip">
-                                <Icon
-                                  name={
-                                    call.kind === 'agents'
-                                      ? 'sparkle'
-                                      : call.kind === 'mcp'
-                                        ? 'plugs-connected'
-                                        : 'wrench'
-                                  }
-                                  size={12}
-                                />
-                                {formatCallTitle(call)}
-                              </span>
-                            ))}
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                  </article>
-                </div>
-              );
-            })}
+      <aside class="detail-aside" aria-label="Import this template">
+        <section class="import-card">
+          <h2 class="import-title">Import to your workspace</h2>
+          <p class="import-sub">
+            Adds a copy of this playbook to your Ballet workspace. Importing does not publish it or turn on any webhook.
+          </p>
+          <a href={template.primaryCtaUrl} target="_blank" rel="noopener" class="btn-ink btn-import">
+            <Icon name="download-simple" size={16} />
+            Import template
+          </a>
+          <div class="import-secondary">
+            <button
+              type="button"
+              class="btn-outline btn-sm js-copy-current"
+              data-copy={shareUrl}
+              data-toast="Share link copied"
+            >
+              <Icon name="link" size={14} />
+              Copy link
+            </button>
+            <a href={template.githubUrl} target="_blank" rel="noopener" class="btn-outline btn-sm">
+              <Icon name="github-logo" size={14} />
+              View source
+            </a>
           </div>
+          <p class="import-foot">
+            New to Ballet? <a href="https://app.ballet.dev/signup" target="_blank" rel="noopener">Start a free trial</a>. No credit card required.
+          </p>
         </section>
 
-        <!-- Right Column: Integrations, Models, What you will need, Setup -->
-        <aside class="detail-aside">
           {template.integrations.length > 0 && (
             <section class="aside-section">
               <h2 class="aside-heading">Integrations required</h2>
@@ -464,7 +453,7 @@ const jsonLd = {
 
           {hasNeeds && (
             <section class="aside-section">
-              <h2 class="aside-heading">What you will need</h2>
+              <h2 class="aside-heading">After you import</h2>
               <ul class="grouped-list">
                 {template.secretSpecs.map(secret => (
                   <li class="req-row">
@@ -533,37 +522,27 @@ const jsonLd = {
               </ul>
             </section>
           )}
-        </aside>
+      </aside>
       </div>
     </div>
   </main>
 
-  <!-- Sticky Bottom Action Bar matching app.ballet.dev/import -->
+  <!-- Mobile action bar. On desktop the import card in the sidebar stays in view instead. -->
   <div class="sticky-bar">
     <div class="wrap sticky-bar-inner">
-      <p class="sticky-note">
-        Create a free account to add this to your workspace.
-        <a href={template.githubUrl} target="_blank" rel="noopener" class="sticky-source-link">
-          <Icon name="github-logo" size={14} />
-          <span>View source (brainfish-ai/ballet-templates)</span>
-        </a>
-      </p>
-
-      <div class="sticky-actions">
-        <button
-          type="button"
-          class="btn-outline js-copy-current"
-          data-copy={shareUrl}
-          data-toast="Share link copied"
-        >
-          <Icon name="link" size={15} />
-          Copy link
-        </button>
-        <a href={template.primaryCtaUrl} target="_blank" rel="noopener" class="btn-ink">
-          <Icon name="download-simple" size={15} />
-          Import this template
-        </a>
-      </div>
+      <button
+        type="button"
+        class="btn-outline btn-icon js-copy-current"
+        data-copy={shareUrl}
+        data-toast="Share link copied"
+        aria-label="Copy link to this template"
+      >
+        <Icon name="link" size={16} />
+      </button>
+      <a href={template.primaryCtaUrl} target="_blank" rel="noopener" class="btn-ink btn-import-bar">
+        <Icon name="download-simple" size={16} />
+        Import template
+      </a>
     </div>
   </div>
 
@@ -661,99 +640,6 @@ const jsonLd = {
     font-weight: 600;
     letter-spacing: -0.02em;
     line-height: 1.25;
-    color: var(--ink);
-  }
-
-  .numbered-steps-section {
-    margin-bottom: 40px;
-    max-width: 820px;
-  }
-
-  .numbered-steps-list {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    counter-reset: step-counter;
-    display: grid;
-    gap: 16px;
-  }
-
-  .numbered-step {
-    position: relative;
-    padding-left: 48px;
-    counter-increment: step-counter;
-  }
-
-  .numbered-step::before {
-    content: counter(step-counter);
-    position: absolute;
-    left: 0;
-    top: 2px;
-    width: 32px;
-    height: 32px;
-    border-radius: 999px;
-    border: 2px solid var(--brand-soft);
-    background: var(--surface);
-    color: var(--brand-soft);
-    font-size: 15px;
-    font-weight: 700;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  .step-header {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin-bottom: 6px;
-  }
-
-  .step-title {
-    margin: 0;
-    font-size: 16px;
-    font-weight: 600;
-    color: var(--ink);
-  }
-
-  .step-label {
-    display: inline-flex;
-    align-items: center;
-    padding: 3px 9px;
-    border-radius: 6px;
-    border: 1px solid var(--line);
-    background: var(--paper-2);
-    font-size: 11px;
-    font-weight: 600;
-    color: var(--muted-2);
-    text-transform: uppercase;
-    letter-spacing: 0.03em;
-  }
-
-  .step-description {
-    margin: 0 0 8px;
-    font-size: 14.5px;
-    line-height: 1.5;
-    color: var(--muted);
-  }
-
-  .step-calls {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    margin-top: 10px;
-  }
-
-  .step-call-chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    padding: 3px 8px;
-    border-radius: 5px;
-    border: 1px solid var(--line);
-    background: var(--surface);
-    font-size: 11.5px;
-    font-weight: 500;
     color: var(--ink);
   }
 
@@ -1010,20 +896,6 @@ const jsonLd = {
     color: var(--muted-2);
   }
 
-  /* Two-column layout matching app.ballet.dev/import */
-  .detail-grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1.15fr) minmax(320px, 0.85fr);
-    gap: 24px;
-    align-items: start;
-  }
-
-  @media (max-width: 960px) {
-    .detail-grid {
-      grid-template-columns: 1fr;
-    }
-  }
-
   .section-head {
     display: flex;
     align-items: center;
@@ -1067,9 +939,74 @@ const jsonLd = {
     color: #ffffff;
   }
 
-  /* Dot-grid flow canvas */
+  /* Layout: content column plus a sticky import sidebar (matches app.ballet.dev/import) */
+  .detail-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'head'
+      'flow'
+      'aside'
+      'rest';
+    column-gap: 56px;
+    align-items: start;
+  }
+
+  .detail-header {
+    grid-area: head;
+  }
+
+  .flow-section {
+    grid-area: flow;
+    margin-bottom: 40px;
+    min-width: 0;
+    max-width: 820px;
+  }
+
+  .detail-rest {
+    grid-area: rest;
+    min-width: 0;
+  }
+
+  .detail-aside {
+    grid-area: aside;
+    min-width: 0;
+    margin-bottom: 40px;
+  }
+
+  @media (min-width: 961px) {
+    .detail-layout {
+      grid-template-columns: minmax(0, 1fr) 360px;
+      grid-template-rows: auto auto 1fr;
+      grid-template-areas:
+        'head aside'
+        'flow aside'
+        'rest aside';
+    }
+
+    .detail-aside {
+      position: sticky;
+      top: 96px;
+      margin-bottom: 0;
+      max-height: calc(100vh - 112px);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding-bottom: 4px;
+    }
+
+    /* The import card is always in view on desktop, so the closing CTA is redundant. */
+    .cta-section {
+      display: none;
+    }
+  }
+
+  /* Flow: trigger plus numbered steps */
   .flow-canvas {
+    margin: 0;
     padding: 16px;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
     border-radius: 12px;
     border: 1px solid var(--line);
     background-color: var(--paper-2);
@@ -1078,11 +1015,26 @@ const jsonLd = {
   }
 
   .flow-node {
+    position: relative;
     border-radius: 10px;
     border: 1px solid var(--line);
     background: var(--surface);
     padding: 16px 18px;
     box-shadow: 0 1px 2px rgba(27, 22, 49, 0.03);
+  }
+
+  .flow-node + .flow-node {
+    margin-top: 26px;
+  }
+
+  /* Dashed connector between nodes */
+  .flow-node + .flow-node::before {
+    content: '';
+    position: absolute;
+    left: 29px;
+    top: -26px;
+    height: 26px;
+    border-left: 1.5px dashed var(--line-strong);
   }
 
   .node-head {
@@ -1091,27 +1043,32 @@ const jsonLd = {
     gap: 12px;
   }
 
-  .node-icon {
-    width: 22px;
-    height: 22px;
-    border-radius: 6px;
-    background: var(--paper-2);
-    border: 1px solid var(--line);
+  .node-icon,
+  .node-num {
+    width: 24px;
+    height: 24px;
+    border-radius: 999px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
-    margin-top: 2px;
+    margin-top: 0;
+  }
+
+  .node-icon {
+    border-radius: 7px;
+    background: var(--paper-2);
+    border: 1px solid var(--line);
     color: var(--ink);
   }
 
-  .node-circle {
-    width: 14px;
-    height: 14px;
-    border-radius: 999px;
-    border: 1.5px solid var(--muted-2);
-    flex-shrink: 0;
-    margin-top: 4px;
+  .node-num {
+    border: 1.5px solid var(--brand-soft);
+    color: var(--brand-soft);
+    background: var(--surface);
+    font-size: 12.5px;
+    font-weight: 700;
+    line-height: 1;
   }
 
   .node-copy {
@@ -1121,32 +1078,42 @@ const jsonLd = {
 
   .node-title-row {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 8px;
-    margin-bottom: 3px;
+    gap: 4px 8px;
+    min-height: 24px;
+    margin-bottom: 4px;
   }
 
   .node-title {
-    font-size: 15px;
+    margin: 0;
+    font-size: 15.5px;
     font-weight: 600;
     color: var(--ink);
   }
 
   .node-kind-tag {
     font-size: 11px;
-    font-weight: 500;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
     color: var(--muted-2);
     background: var(--paper-2);
     border: 1px solid var(--line);
-    border-radius: 4px;
-    padding: 1px 6px;
-    text-transform: lowercase;
+    border-radius: 6px;
+    padding: 2px 8px;
+  }
+
+  .node-kind-tag.is-agent {
+    color: var(--brand-soft);
+    background: var(--brand-wash);
+    border-color: var(--brand-border);
   }
 
   .node-desc {
     margin: 0;
-    font-size: 13.5px;
-    line-height: 1.5;
+    font-size: 14px;
+    line-height: 1.55;
     color: var(--muted);
   }
 
@@ -1168,37 +1135,8 @@ const jsonLd = {
     font-size: 12.5px;
     font-weight: 500;
     color: var(--ink);
-  }
-
-  .node-connector-wrap {
-    display: flex;
-    flex-direction: column;
-  }
-
-  .node-connector {
-    position: relative;
-    height: 22px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  .node-connector::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    left: 50%;
-    border-left: 1.5px dashed var(--line-strong);
-  }
-
-  .node-dot {
-    position: relative;
-    width: 8px;
-    height: 8px;
-    border-radius: 999px;
-    background: var(--muted-2);
-    border: 2px solid var(--paper-2);
+    max-width: 100%;
+    overflow-wrap: anywhere;
   }
 
   .step-code-details {
@@ -1267,10 +1205,79 @@ const jsonLd = {
     color: #ffffff;
   }
 
-  /* Right Column */
+  /* Right column */
   .detail-aside {
     display: grid;
-    gap: 20px;
+    gap: 22px;
+    align-content: start;
+  }
+
+  .import-card {
+    display: grid;
+    gap: 12px;
+    padding: 20px;
+    border-radius: 14px;
+    border: 1px solid var(--brand-border);
+    background: var(--surface);
+    box-shadow: 0 18px 40px -28px rgba(27, 22, 49, 0.45);
+  }
+
+  .import-title {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+  }
+
+  .import-sub {
+    margin: 0;
+    font-size: 13.5px;
+    line-height: 1.5;
+    color: var(--muted);
+  }
+
+  .btn-import {
+    height: 46px;
+    width: 100%;
+    font-size: 15px;
+    text-decoration: none;
+  }
+
+  .import-secondary {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .import-secondary .btn-outline {
+    text-decoration: none;
+  }
+
+  .import-foot {
+    margin: 0;
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: var(--muted-2);
+  }
+
+  .import-foot a {
+    color: var(--ink);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  .btn-ink:focus-visible,
+  .btn-outline:focus-visible,
+  .import-foot a:focus-visible,
+  .req-status:focus-visible {
+    outline: 2px solid var(--brand-soft);
+    outline-offset: 2px;
+  }
+
+  .btn-import:active,
+  .btn-import-bar:active {
+    transform: translateY(0);
   }
 
   .aside-section {
@@ -1323,10 +1330,16 @@ const jsonLd = {
   }
 
   .req-row {
-    display: flex;
-    align-items: center;
-    gap: 12px;
+    display: grid;
+    grid-template-columns: 28px minmax(0, 1fr);
+    align-items: start;
+    gap: 4px 12px;
     padding: 10px 12px;
+  }
+
+  .req-row .req-status {
+    grid-column: 2;
+    justify-self: start;
   }
 
   .req-icon {
@@ -1351,9 +1364,7 @@ const jsonLd = {
     font-size: 13px;
     font-weight: 600;
     color: var(--ink);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    overflow-wrap: anywhere;
   }
 
   .req-name.is-mono {
@@ -1364,10 +1375,8 @@ const jsonLd = {
   .req-detail {
     margin: 1px 0 0;
     font-size: 12.5px;
+    line-height: 1.45;
     color: var(--muted);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
   }
 
   .req-status {
@@ -1432,55 +1441,41 @@ const jsonLd = {
     gap: 4px;
   }
 
-  /* Sticky Bottom Bar */
+  /* Mobile action bar */
   .sticky-bar {
     position: sticky;
     bottom: 0;
     z-index: 40;
     border-top: 1px solid var(--line);
-    background: rgba(247, 244, 239, 0.94);
+    background: rgba(247, 244, 239, 0.98);
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
-    padding: 12px 0;
+    padding: 10px 0 calc(10px + env(safe-area-inset-bottom));
   }
 
   .sticky-bar-inner {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 16px;
+    gap: 10px;
   }
 
-  .sticky-note {
-    margin: 0;
-    font-size: 13px;
-    color: var(--muted);
-  }
-
-  .sticky-source-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    margin-left: 8px;
-    color: var(--ink);
-    text-decoration: underline;
-    text-underline-offset: 2px;
-    vertical-align: -2px;
-  }
-
-  .sticky-actions {
-    display: flex;
-    align-items: center;
-    gap: 8px;
+  .btn-icon {
+    width: 46px;
+    height: 46px;
+    padding: 0;
     flex-shrink: 0;
   }
 
-  @media (max-width: 720px) {
-    .sticky-note {
+  .btn-import-bar {
+    flex: 1;
+    height: 46px;
+    font-size: 15px;
+    text-decoration: none;
+  }
+
+  @media (min-width: 961px) {
+    .sticky-bar {
       display: none;
-    }
-    .sticky-bar-inner {
-      justify-content: flex-end;
     }
   }
 </style>
