@@ -27,14 +27,14 @@
       "permanent": true
     },
     {
-      "source": "/templates/:path+",
+      "source": "/templates/(.+)",
       "has": [
         {
           "type": "host",
           "value": "templates.ballet.dev"
         }
       ],
-      "destination": "https://ballet.dev/templates/:path+",
+      "destination": "https://ballet.dev/templates/$1",
       "permanent": true
     },
     {
@@ -51,16 +51,8 @@
   ],
   "rewrites": [
     {
-      "source": "/templates",
-      "destination": "/"
-    },
-    {
-      "source": "/templates/",
-      "destination": "/"
-    },
-    {
-      "source": "/templates/:path+",
-      "destination": "/:path+"
+      "source": "/templates/(.*)",
+      "destination": "/$1"
     }
   ],
   "headers": [
