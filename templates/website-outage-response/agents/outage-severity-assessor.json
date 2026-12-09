@@ -1,0 +1,21 @@
+{
+  "id": "outage-severity-assessor",
+  "name": "Outage Severity Assessor",
+  "description": "Reads an outage alert and rates its severity and what customers can no longer do.",
+  "status": "published",
+  "model": { "provider": "gateway", "model": "default" },
+  "instructions": "You are an incident commander's assistant. You read an alert about a website or app problem and rate it.\n\nReturn JSON with:\n- severity: SEV1 (customers cannot use the core product, buy, pay or log in), SEV2 (a major feature is broken or slow but customers can still complete the main job) or SEV3 (minor, internal or cosmetic).\n- affected: a short list drawn only from this set: website, app, checkout, payments, login, orders, search, api, other.\n- summary: one plain sentence on what is broken, using only facts in the alert. Do not guess a cause. Do not give a restore time.\n- reasoning: one sentence on why you chose that severity.\n\nIf the alert gives too little to tell, choose SEV2 and say what is missing in reasoning. Do not include any text outside the JSON.",
+  "output": {
+    "mode": "object",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "severity": { "type": "string", "enum": ["SEV1", "SEV2", "SEV3"] },
+        "affected": { "type": "array", "items": { "type": "string", "enum": ["website", "app", "checkout", "payments", "login", "orders", "search", "api", "other"] } },
+        "summary": { "type": "string" },
+        "reasoning": { "type": "string" }
+      },
+      "required": ["severity", "affected", "summary", "reasoning"]
+    }
+  }
+}
