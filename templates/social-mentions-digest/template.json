@@ -1,0 +1,73 @@
+{
+  "id": "social-mentions-digest",
+  "title": "Weekly social mentions vs competitors",
+  "summary": "Count last week's Reddit, YouTube and TikTok mentions of your brand and competitors, judge sentiment and flag the threads worth a reply.",
+  "category": "ops",
+  "persona": "marketing-ops",
+  "tags": [
+    "marketing-ops",
+    "social-listening",
+    "competitive-intel",
+    "reddit",
+    "youtube",
+    "tiktok",
+    "monid",
+    "manual",
+    "llm"
+  ],
+  "difficulty": "beginner",
+  "trigger": "Manual run (brand and competitors); schedule it weekly",
+  "integrations": [
+    "slack_bot"
+  ],
+  "primaryKeyword": "social mentions tracking automation",
+  "seoTitle": "Track Reddit, YouTube and TikTok mentions vs competitors",
+  "metaDescription": "Search Reddit, YouTube and TikTok for your brand and competitors each week with Monid's free social API, count mentions, judge sentiment and flag threads worth a reply.",
+  "answer": "This template searches Reddit, YouTube and TikTok for your brand and each competitor through Monid's free social API, drops duplicates, off-topic posts and posts outside the time window, and counts mentions per brand and platform with plain code. An AI agent then judges sentiment and picks up to five threads worth a reply. The digest comes back as markdown in the run output, and is posted to Slack when you set a channel.",
+  "faq": [
+    {
+      "q": "Do I need to pay for the social data?",
+      "a": "Monid's free social API covers Reddit, YouTube and TikTok search with daily free call limits. One run makes one call per brand per platform, so the default four brands use 12 calls. Check Monid's current limits before you add more brands."
+    },
+    {
+      "q": "What if my brand name is a common word?",
+      "a": "Give it a search query with Name=query, for example Ballet=ballet.dev or Make=make.com. Plain code drops any post whose title or text doesn't contain every word of the query, so a precise query keeps out dance classes and the verb make."
+    },
+    {
+      "q": "Which parts use AI?",
+      "a": "Only the sentiment and reply picks. Searching, de-duplicating, filtering by date and counting are plain code, so the counts are the same every time for the same results."
+    },
+    {
+      "q": "Does it reply to anyone?",
+      "a": "No. It only reads public posts and suggests threads. You decide whether to reply."
+    }
+  ],
+  "sampleOutput": "Markdown digest: a table of mentions per brand split by Reddit, YouTube and TikTok with positive, neutral and negative counts, a one-line summary per brand, and up to five linked threads worth a reply.",
+  "setupMinutes": 5,
+  "whatYouNeed": "A free Monid API key, and optionally the Slack Bot integration connected and invited to your channel",
+  "failureHandling": "Searches run four at a time. Each Monid search gets 60 seconds and one retry on a server error. A search that times out or hits Monid's free rate limit is listed at the bottom of the digest and the rest of the run carries on. A Slack error fails the last step, and the digest stays in the run output.",
+  "nativeVsTemplate": "If you already pay for a social listening tool, use its alerts. Use this template when you want a free weekly count across Reddit, YouTube and TikTok that you can read and change step by step.",
+  "related": [
+    "competitor-watch",
+    "win-loss-by-competitor"
+  ],
+  "secrets": [
+    {
+      "name": "MONID_API_KEY",
+      "description": "Monid API key from app.monid.ai (Access, API keys). The free social endpoints don't use your balance within the free limits."
+    }
+  ],
+  "setup": [
+    "Create a free Monid account at app.monid.ai and make an API key under Access, API keys.",
+    "Add it to Ballet as the MONID_API_KEY secret.",
+    "Set your brand and competitors. Use Name=search query for names that are common words.",
+    "Run the playbook once to check the digest. To post to Slack, connect the Slack Bot integration, invite it to a channel and set slack_channel.",
+    "Attach a weekly schedule in Studio, for example Monday at 9 AM."
+  ],
+  "notes": [
+    "Counts come from the search results Monid returns for each query (up to 10 per search on Reddit and YouTube, 20 on TikTok), not from every post on each platform, so treat them as a trend rather than a census.",
+    "Monid's YouTube search has no date filter and often returns older or undated videos. Those are dropped and listed as undated, so YouTube counts are usually lower than Reddit and TikTok.",
+    "Templates can't keep state between runs yet, so each digest covers the whole window rather than only what is new since the last run."
+  ],
+  "lastValidated": "2026-12-09"
+}

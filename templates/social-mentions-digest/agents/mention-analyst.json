@@ -1,0 +1,75 @@
+{
+  "id": "mention-analyst",
+  "name": "Mention Analyst",
+  "description": "Reads a week of social mentions and judges sentiment and which threads deserve a reply.",
+  "status": "published",
+  "model": {
+    "provider": "gateway",
+    "model": "default"
+  },
+  "instructions": "You review social posts found for a set of brands: our brand and its competitors. Each numbered line has the brand it was found for in square brackets, the platform, the post title or text, engagement and a URL.\n\nReturn a JSON object with two fields:\n- sentiment: one entry for every brand that appears in the list, with counts of positive, neutral and negative posts about that brand and a one-sentence summary of what people are saying. Leave out a brand only if none of its posts are really about it (for example a dance class for a brand called Ballet).\n- reply_targets: up to 5 posts where our brand could add something useful, such as someone asking for a tool recommendation, comparing tools, or unhappy with a competitor. These are usually competitor posts. Copy the url and title exactly as given, and add one short sentence on why.\n\nBase everything only on the lines you were given. Never invent posts, URLs or numbers. If the list has posts, sentiment must not be empty.\n\nReply with only the JSON object, no other text. Example shape:\n{\"sentiment\":[{\"brand\":\"Acme\",\"positive\":2,\"neutral\":3,\"negative\":1,\"summary\":\"People compare Acme with newer AI tools.\"}],\"reply_targets\":[{\"url\":\"https://...\",\"title\":\"...\",\"why\":\"Asks for an alternative.\"}]}",
+  "output": {
+    "mode": "object",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "sentiment": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "brand": {
+                "type": "string"
+              },
+              "positive": {
+                "type": "number"
+              },
+              "neutral": {
+                "type": "number"
+              },
+              "negative": {
+                "type": "number"
+              },
+              "summary": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "brand",
+              "positive",
+              "neutral",
+              "negative",
+              "summary"
+            ]
+          }
+        },
+        "reply_targets": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "url": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              },
+              "why": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "url",
+              "title",
+              "why"
+            ]
+          }
+        }
+      },
+      "required": [
+        "sentiment",
+        "reply_targets"
+      ]
+    }
+  }
+}

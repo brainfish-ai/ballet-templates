@@ -486,6 +486,38 @@
       "path": "templates/salesforce-lead-enrichment"
     },
     {
+      "id": "social-mentions-digest",
+      "title": "Weekly social mentions vs competitors",
+      "summary": "Count last week's Reddit, YouTube and TikTok mentions of your brand and competitors, judge sentiment and flag the threads worth a reply.",
+      "category": "ops",
+      "persona": "marketing-ops",
+      "tags": [
+        "marketing-ops",
+        "social-listening",
+        "competitive-intel",
+        "reddit",
+        "youtube",
+        "tiktok",
+        "monid",
+        "manual",
+        "llm"
+      ],
+      "difficulty": "beginner",
+      "trigger": "Manual run (brand and competitors); schedule it weekly",
+      "integrations": [
+        "slack_bot"
+      ],
+      "mcpServers": [],
+      "secrets": [
+        "MONID_API_KEY"
+      ],
+      "agents": [
+        "mention-analyst"
+      ],
+      "steps": 6,
+      "path": "templates/social-mentions-digest"
+    },
+    {
       "id": "stripe-churn-alert",
       "title": "Stripe Churn Alert",
       "summary": "Detect Stripe subscription cancellations, look up the customer in HubSpot, classify the churn reason with AI, and post an alert to Slack with a HubSpot note.",
