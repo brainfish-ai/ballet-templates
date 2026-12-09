@@ -27,11 +27,11 @@
   "faq": [
     {
       "q": "Do I need to pay for the social data?",
-      "a": "Monid's free social API covers Reddit, YouTube and TikTok search with daily free call limits. One run makes one call per brand per platform, so the default four brands use 12 calls. Check Monid's current limits before you add more brands."
+      "a": "Monid's free social API covers Reddit, YouTube and TikTok search with free call limits (50 an hour and 200 a day for social at the time of writing). One run makes one call per brand per platform, so the default three brands on Reddit and TikTok use 6 calls. Check Monid's current limits before you add brands or platforms."
     },
     {
       "q": "What if my brand name is a common word?",
-      "a": "Give it a search query with Name=query, for example Ballet=ballet.dev or Make=make.com. Plain code drops any post whose title or text doesn't contain every word of the query, so a precise query keeps out dance classes and the verb make."
+      "a": "Give it a search query with Name=search query, for example Ballet=ballet.dev or Make=make.com. Plain code drops any post whose title or text doesn't contain every word of the query, so a precise query keeps out dance classes and the verb make."
     },
     {
       "q": "Which parts use AI?",
@@ -45,7 +45,7 @@
   "sampleOutput": "Markdown digest: a table of mentions per brand split by Reddit, YouTube and TikTok with positive, neutral and negative counts, a one-line summary per brand, and up to five linked threads worth a reply.",
   "setupMinutes": 5,
   "whatYouNeed": "A free Monid API key, and optionally the Slack Bot integration connected and invited to your channel",
-  "failureHandling": "Searches run four at a time. Each Monid search gets 60 seconds and one retry on a server error. A search that times out or hits Monid's free rate limit is listed at the bottom of the digest and the rest of the run carries on. A Slack error fails the last step, and the digest stays in the run output.",
+  "failureHandling": "Searches run one at a time with a short pause, because Monid rate-limits bursts. Each search gets up to 90 seconds and one retry on a server error or a rate limit (it waits the time Monid asks for if that is 90 seconds or less). A search that still fails, or that would not fit in the 10 minute step limit, is listed at the bottom of the digest and the rest of the run carries on. A Slack error fails the last step, and the digest stays in the run output.",
   "nativeVsTemplate": "If you already pay for a social listening tool, use its alerts. Use this template when you want a free weekly count across Reddit, YouTube and TikTok that you can read and change step by step.",
   "related": [
     "competitor-watch",
@@ -60,13 +60,13 @@
   "setup": [
     "Create a free Monid account at app.monid.ai and make an API key under Access, API keys.",
     "Add it to Ballet as the MONID_API_KEY secret.",
-    "Set your brand and competitors. Use Name=search query for names that are common words.",
+    "Set your brand and competitors. Use Name=search query for names that are common words. The default searches Reddit and TikTok for three brands, 6 free calls.",
     "Run the playbook once to check the digest. To post to Slack, connect the Slack Bot integration, invite it to a channel and set slack_channel.",
     "Attach a weekly schedule in Studio, for example Monday at 9 AM."
   ],
   "notes": [
     "Counts come from the search results Monid returns for each query (up to 10 per search on Reddit and YouTube, 20 on TikTok), not from every post on each platform, so treat them as a trend rather than a census.",
-    "Monid's YouTube search has no date filter and often returns older or undated videos. Those are dropped and listed as undated, so YouTube counts are usually lower than Reddit and TikTok.",
+    "YouTube is off by default. Monid's YouTube search has no date filter and often returns older or undated videos, which are dropped and listed as undated. Add youtube to platforms if you want it anyway.",
     "Templates can't keep state between runs yet, so each digest covers the whole window rather than only what is new since the last run."
   ],
   "lastValidated": "2026-12-09"

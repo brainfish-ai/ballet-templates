@@ -14,7 +14,7 @@ Count last week's Reddit, YouTube and TikTok mentions of your brand and competit
 ## What it does
 
 1. **build_queries** (code): Turn your brand and competitors into search queries and set the time window.
-2. **search_mentions** (code): Search Reddit, YouTube and TikTok for each brand through Monid's free social API.
+2. **search_mentions** (code): Search Reddit and TikTok (and YouTube if you add it) for each brand through Monid's free social API, one search at a time.
 3. **dedupe_and_count** (code): Drop duplicates, off-topic and undated posts and posts outside the window, then count per brand and platform.
 4. **analyse_mentions** (code): Have an agent judge sentiment per brand and pick up to five threads worth a reply.
 5. **format_digest** (code): Write the digest as markdown and as a Slack message.
@@ -38,14 +38,14 @@ Agents (created for you on import; edit them in Studio):
 
 1. Create a free Monid account at app.monid.ai and make an API key under Access, API keys.
 2. Add it to Ballet as the MONID_API_KEY secret.
-3. Set your brand and competitors. Use Name=search query for names that are common words.
+3. Set your brand and competitors. Use Name=search query for names that are common words. The default searches Reddit and TikTok for three brands, 6 free calls.
 4. Run the playbook once to check the digest. To post to Slack, connect the Slack Bot integration, invite it to a channel and set slack_channel.
 5. Attach a weekly schedule in Studio, for example Monday at 9 AM.
 
 ## Simplifications
 
 - Counts come from the search results Monid returns for each query (up to 10 per search on Reddit and YouTube, 20 on TikTok), not from every post on each platform, so treat them as a trend rather than a census.
-- Monid's YouTube search has no date filter and often returns older or undated videos. Those are dropped and listed as undated, so YouTube counts are usually lower than Reddit and TikTok.
+- YouTube is off by default. Monid's YouTube search has no date filter and often returns older or undated videos, which are dropped and listed as undated. Add youtube to platforms if you want it anyway.
 - Templates can't keep state between runs yet, so each digest covers the whole window rather than only what is new since the last run.
 
 ## Files

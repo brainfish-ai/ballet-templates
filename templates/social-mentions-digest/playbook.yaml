@@ -22,7 +22,6 @@ spec:
         default:
           - n8n
           - Zapier
-          - Make=make.com
       days:
         type: number
         description: How many days back to count (1 to 30)
@@ -32,10 +31,9 @@ spec:
         items:
           type: string
           enum: [reddit, youtube, tiktok]
-        description: Platforms to search
+        description: Platforms to search. YouTube is off by default because its search has no date filter and mostly returns older videos.
         default:
           - reddit
-          - youtube
           - tiktok
       slack_channel:
         type: string
@@ -60,8 +58,8 @@ spec:
       type: code
       language: typescript
       codeFile: steps/search_mentions.ts
-      description: Search Reddit, YouTube and TikTok for each brand through Monid's free social API.
-      friendlyMessage: Searching Reddit, YouTube and TikTok
+      description: Search Reddit and TikTok (and YouTube if you add it) for each brand through Monid's free social API, one search at a time.
+      friendlyMessage: Searching social platforms
       input:
         brands: "{{ steps.build_queries.output.brands }}"
         platforms: "{{ flow.input.platforms }}"
@@ -73,7 +71,7 @@ spec:
         allowNetwork: true
         secrets:
           - MONID_API_KEY
-        timeout: 300000
+        timeout: 600000
     - id: dedupe_and_count
       type: code
       language: typescript

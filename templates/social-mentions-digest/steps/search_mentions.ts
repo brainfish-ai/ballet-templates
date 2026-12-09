@@ -21,8 +21,11 @@ const within = windowDays <= 1 ? 'yesterday' : windowDays <= 7 ? 'this-week' : '
 // Monid's free social endpoints (provider "sft"). Each search returns at most `limit` results.
 const MONID_RUN_URL = 'https://api.monid.ai/v1/run';
 const PROVIDER = 'sft';
-const REQUEST_TIMEOUT_MS = 60000;
-const CONCURRENCY = 4;
+const REQUEST_TIMEOUT_MS = 90000; // per call, Monid can take over a minute when it is busy
+const PAUSE_MS = 2000; // between calls, to stay under Monid's rate limit
+const MAX_RETRY_WAIT_MS = 90000; // longest wait we accept for one 429 retry
+const STEP_BUDGET_MS = 540000; // stop starting new searches after this, the step limit is 600 s
+const startedAt = Date.now();
 const ENDPOINTS = {
   // postedWithin is a rolling window that ends now.
   reddit: { endpoint: '/free/reddit/search', input: (q: string) => ({ query: q, limit: 10, postedWithin: within }) },
@@ -32,7 +35,7 @@ const ENDPOINTS = {
 } as const;
 type Platform = keyof typeof ENDPOINTS;
 
-const wanted: Platform[] = (Array.isArray(platforms) && platforms.length ? platforms : ['reddit', 'youtube', 'tiktok'])
+const wanted: Platform[] = (Array.isArray(platforms) && platforms.length ? platforms : ['reddit', 'tiktok'])
   .map((p) => String(p).toLowerCase())
   .filter((p): p is Platform => p in ENDPOINTS);
 
@@ -75,10 +78,18 @@ async function search(platform: Platform, brand: Brand) {
   let res: { status: number; body: any };
   try {
     res = await callMonid(platform, brand);
-    // Retry a server error once. Timeouts and rate limits are not retried, because waiting
-    // longer would not fit in the step and a retry would spend another free call.
-    if (res.status >= 500) {
-      await metaphor.delay(2000);
+    // Retry once on a server error or a rate limit. For a 429 wait the time Monid asks for,
+    // but only when it fits in the step, otherwise report it.
+    if (res.status >= 500 || res.status === 429) {
+      let waitMs = 2000;
+      if (res.status === 429) {
+        const asked = Number(String(res.body?.message ?? '').match(/after (\d+)s/)?.[1]);
+        waitMs = Number.isFinite(asked) ? (asked + 2) * 1000 : 15000;
+        if (waitMs > MAX_RETRY_WAIT_MS || Date.now() - startedAt + waitMs + REQUEST_TIMEOUT_MS > STEP_BUDGET_MS) {
+          return { mentions: [] as Mention[], error: `${platform} "${brand.query}": ${String(res.body?.message ?? 'rate limited').replace(/\.+$/, '')}` };
+        }
+      }
+      await metaphor.delay(waitMs);
       res = await callMonid(platform, brand);
     }
   } catch (err) {
@@ -94,21 +105,22 @@ async function search(platform: Platform, brand: Brand) {
   return { mentions: items.map((i) => normalise(platform, brand.name, i)), error: null };
 }
 
-// Run a few searches at a time. Monid can take 10 seconds or more per search, so one at a time
-// would not fit 12 searches in the step's time limit. Results keep brand then platform order.
+// One search at a time with a short pause. Monid's free tier rate-limits bursts, and a failed
+// call still uses up the hourly allowance, so running them in parallel would waste calls.
 const jobs = brands.flatMap((brand) => wanted.map((platform) => ({ brand, platform })));
-const results: { mentions: Mention[]; error: string | null }[] = new Array(jobs.length);
-let next = 0;
-async function worker() {
-  while (next < jobs.length) {
-    const i = next++;
-    results[i] = await search(jobs[i].platform, jobs[i].brand);
+const mentions: Mention[] = [];
+const errors: string[] = [];
+let calls = 0;
+for (const job of jobs) {
+  if (Date.now() - startedAt + REQUEST_TIMEOUT_MS > STEP_BUDGET_MS) {
+    errors.push(`${job.platform} "${job.brand.query}": skipped, the step ran out of time`);
+    continue;
   }
+  if (calls > 0) await metaphor.delay(PAUSE_MS);
+  const r = await search(job.platform, job.brand);
+  calls += 1;
+  mentions.push(...r.mentions);
+  if (r.error) errors.push(r.error);
 }
-await Promise.all(Array.from({ length: Math.min(CONCURRENCY, jobs.length) }, worker));
-
-const mentions: Mention[] = results.flatMap((r) => r.mentions);
-const errors: string[] = results.flatMap((r) => (r.error ? [r.error] : []));
-const calls = jobs.length;
 
 const result = { mentions, calls, errors };

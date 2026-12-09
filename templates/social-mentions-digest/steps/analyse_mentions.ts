@@ -29,14 +29,20 @@ if (list.length > 0) {
       parsed = {};
     }
   }
-  // Keep only threads that were in the input, so a made-up link can never reach the digest.
-  // Match on the link without case, trailing slash or #fragment, then use the input's own url and title.
+  // The agent picks threads by line number, and the url and title come from our own list, so a
+  // made-up link can never reach the digest. A url is also accepted, matched without case, trailing
+  // slash or #fragment.
   const norm = (u: unknown) => String(u ?? '').trim().toLowerCase().replace(/#.*$/, '').replace(/\/+$/, '');
   const byUrl = new Map(list.map((m) => [norm(m.url), m]));
   const picked = Array.isArray(parsed?.reply_targets) ? parsed.reply_targets : [];
+  const seenUrls = new Set<string>();
   const targets = picked
-    .map((t: any) => ({ m: byUrl.get(norm(t?.url)), why: String(t?.why ?? '') }))
-    .filter((t: any) => t.m)
+    .map((t: any) => {
+      const n = Number(t?.n);
+      const m = Number.isInteger(n) && n >= 1 && n <= list.length ? list[n - 1] : byUrl.get(norm(t?.url));
+      return { m, why: String(t?.why ?? '') };
+    })
+    .filter((t: any) => t.m && !seenUrls.has(t.m.url) && seenUrls.add(t.m.url))
     .map((t: any) => ({ url: t.m.url, title: t.m.title, why: t.why, where: `${t.m.platform}${t.m.community ? ` ${t.m.community}` : ''}` }));
   analysis = {
     sentiment: Array.isArray(parsed?.sentiment) ? parsed.sentiment : [],

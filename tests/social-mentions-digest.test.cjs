@@ -57,15 +57,17 @@ async function runCode(step, input, metaphor) {
 }
 
 async function run(flowInput) {
-  const state = { requests: [], slack: [], prompts: [], seen: {} };
+  const state = { requests: [], slack: [], prompts: [], seen: {}, delays: [] };
   global.fetch = async (url, init) => {
     const body = JSON.parse(init.body);
     state.requests.push({ url, auth: init.headers.Authorization, body });
     const key = `${body.endpoint} ${body.input.query}`;
     state.seen[key] = (state.seen[key] ?? 0) + 1;
-    // Zapier on YouTube fails once with a server error, then works. Zapier on TikTok is rate limited.
+    // Zapier on YouTube fails once with a server error, then works. Zapier on TikTok is rate limited
+    // once and works after the retry. Zapier on Reddit asks for a wait that is too long to retry.
     if (key === '/free/youtube/search Zapier' && state.seen[key] === 1) return { status: 503, json: async () => ({ message: 'busy' }) };
-    if (key === '/free/tiktok/search Zapier') return { status: 429, json: async () => ({ message: 'Rate limited. Retry after 60s.' }) };
+    if (key === '/free/tiktok/search Zapier' && state.seen[key] === 1) return { status: 429, json: async () => ({ message: 'Rate limited. Retry after 20s.' }) };
+    if (key === '/free/reddit/search Zapier') return { status: 429, json: async () => ({ message: 'Rate limited. Retry after 120s.' }) };
     const r = monidOutput(body.endpoint, body.input.query);
     return { status: r.status, json: async () => r.body };
   };
@@ -73,15 +75,19 @@ async function run(flowInput) {
     // Like the real SDK, secret() returns a Promise.
     secret: async name => (name === 'MONID_API_KEY' ? 'test-key\n' : undefined),
     retry: async fn => fn(),
-    delay: async () => {},
+    delay: async ms => { state.delays.push(ms); },
     agent: async (id, { prompt }) => {
       state.prompts.push({ id, prompt });
       // Without an output schema the real agent returns { text, model, provider }.
+      // The agent picks threads by line number. Line 1 is the best-ranked kept post. A line number
+      // outside the list and a made-up url must both be dropped, and a repeat must not show twice.
       const text = JSON.stringify({
         sentiment: [{ brand: 'n8n', positive: 1, neutral: 1, negative: 0, summary: 'People compare it with other tools.' }],
         reply_targets: [
-          { url: 'https://www.reddit.com/r/automation/comments/a1/n8n_vs_others/', title: 'n8n vs the rest, what do you use?', why: 'Someone is asking which tool to use.' },
-          { url: 'https://example.com/made-up', title: 'Not in the input', why: 'Should be dropped.' },
+          { n: 1, why: 'Someone is asking which tool to use.' },
+          { n: 1, why: 'Repeat.' },
+          { n: 999, why: 'No such line.' },
+          { url: 'https://example.com/made-up', why: 'Should be dropped.' },
         ],
       });
       return { text, model: 'test-model', provider: 'gateway' };
@@ -102,14 +108,18 @@ async function run(flowInput) {
 
 (async () => {
   const base = { brand: 'Ballet=ballet.dev', competitors: ['n8n', 'Zapier'], days: 7 };
+  const allPlatforms = ['reddit', 'youtube', 'tiktok'];
 
-  const { ctx, state } = await run(base);
+  const { ctx, state } = await run({ ...base, platforms: allPlatforms });
   const out = id => ctx.steps[id].output;
 
   // Monid requests: provider sft, one per brand per platform, schema-valid inputs, trimmed key.
-  // 9 searches plus one retry after the server error. The rate-limited search is not retried.
-  assert.strictEqual(state.requests.length, 10);
-  assert.strictEqual(state.seen['/free/tiktok/search Zapier'], 1);
+  // 9 searches, plus one retry after the server error and one after the short rate limit.
+  // The search that asks for a 120 s wait is not retried.
+  assert.strictEqual(state.requests.length, 11);
+  assert.strictEqual(state.seen['/free/reddit/search Zapier'], 1);
+  assert.strictEqual(state.seen['/free/tiktok/search Zapier'], 2);
+  assert.ok(state.delays.includes(22000), 'waits the 20 s Monid asked for, plus 2 s');
   for (const r of state.requests) {
     assert.strictEqual(r.url, 'https://api.monid.ai/v1/run');
     assert.strictEqual(r.body.provider, 'sft');
@@ -122,9 +132,10 @@ async function run(flowInput) {
   console.log('  ✓ Monid requests use provider sft and valid inputs');
 
   // A completed run that comes back 404 is no results, not an error. A rate limit is reported.
-  assert.deepStrictEqual(out('search_mentions').errors, ['tiktok "Zapier": Rate limited. Retry after 60s']);
-  assert.strictEqual(out('dedupe_and_count').counts.find(c => c.brand === 'Zapier').youtube, 1, 'retried search counts');
-  console.log('  ✓ Empty 404 is not a failure, server error retried once, rate limit reported');
+  assert.deepStrictEqual(out('search_mentions').errors, ['reddit "Zapier": Rate limited. Retry after 120s']);
+  const zapier = out('dedupe_and_count').counts.find(c => c.brand === 'Zapier');
+  assert.deepStrictEqual({ y: zapier.youtube, t: zapier.tiktok, r: zapier.reddit }, { y: 1, t: 1, r: 0 }, 'retried searches count');
+  console.log('  ✓ Empty 404 is not a failure, 5xx and short 429 retried once, long 429 reported');
 
   const counts = Object.fromEntries(out('dedupe_and_count').counts.map(c => [c.brand, c]));
   // n8n: 1 reddit (old one dropped), 1 youtube (undated dropped), 1 tiktok (dupe and off-topic dropped).
@@ -136,7 +147,10 @@ async function run(flowInput) {
   assert.ok(out('dedupe_and_count').outsideWindow >= 1);
   console.log('  ✓ Dedupe, off-topic, undated and date-window filters');
 
-  assert.strictEqual(out('analyse_mentions').reply_targets.length, 1, 'made-up link must be dropped');
+  const rt = out('analyse_mentions').reply_targets;
+  assert.strictEqual(rt.length, 1, 'bad line numbers, repeats and made-up links are dropped');
+  assert.ok(rt[0].url === out('dedupe_and_count').mentions[0].url && rt[0].title === out('dedupe_and_count').mentions[0].title, 'url and title come from our list');
+  assert.strictEqual(out('analyse_mentions').dropped_targets, 3);
   assert.ok(!state.prompts[0].prompt.includes('Unrelated dance video'), 'off-topic posts are not sent to the agent');
   console.log('  ✓ Agent reply targets limited to real input links');
 
@@ -144,12 +158,21 @@ async function run(flowInput) {
   assert.ok(md.includes('| n8n | 3 | 1 | 1 | 1 |'), md);
   assert.ok(md.includes('### Worth a reply'));
   assert.ok(!md.includes('example.com'));
-  assert.ok(md.includes('1 of the searches failed: tiktok "Zapier": Rate limited. Retry after 60s.'), md);
+  assert.ok(md.includes('1 of the searches failed: reddit "Zapier": Rate limited. Retry after 120s.'), md);
   assert.ok(md.includes('pos /'), 'sentiment from the agent text reply is shown');
   assert.ok(/Left out: \d+ off-topic, \d+ older than the window/.test(md), md);
   assert.strictEqual(out('post_to_slack').sent, false);
   assert.strictEqual(state.slack.length, 0);
   console.log('  ✓ Digest built, no Slack post without a channel');
+
+  // Default platforms are Reddit and TikTok: 3 brands x 2 platforms = 6 calls, one at a time, YouTube off.
+  const defaults = await run({ brand: base.brand, competitors: base.competitors, days: 7 });
+  const eps = defaults.state.requests.map(r => r.body.endpoint);
+  assert.strictEqual(eps.length, 6 + 1, 'six searches plus the one retry the Zapier mocks cause');
+  assert.ok(!eps.includes('/free/youtube/search'));
+  assert.deepStrictEqual(eps.slice(0, 2), ['/free/reddit/search', '/free/tiktok/search']);
+  assert.ok(defaults.state.delays.filter(ms => ms === 2000).length >= 5, 'pauses between searches');
+  console.log('  ✓ Default is 6 searches, Reddit and TikTok, one at a time');
 
   const withSlack = await run({ ...base, slack_channel: 'C123', platforms: ['reddit'] });
   assert.strictEqual(withSlack.state.requests.length, 3);
