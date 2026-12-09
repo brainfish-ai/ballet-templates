@@ -36,6 +36,7 @@ function monidOutput(endpoint, query) {
     return { status: 200, body: { status: 'COMPLETED', output: { query, videos: [
       { id: 't1', url: `https://www.tiktok.com/@a/video/${query}1`, author: { handle: 'a', displayName: 'A' }, text: `How I use ${query} every day #automation`, likes: 50, comments: 2, shares: 1, views: 900, postedAt: daysAgo(3) },
       { id: 't1', url: `https://www.tiktok.com/@a/video/${query}1`, author: { handle: 'a' }, text: `How I use ${query} every day #automation`, likes: 50, comments: 2, views: 900, postedAt: daysAgo(3) },
+      { id: 't3', url: `https://www.tiktok.com/@c/video/${query}3`, author: { handle: 'c' }, text: `Keep going, ${query}ing all day long`, likes: 400, comments: 9, views: 5000, postedAt: daysAgo(2) },
       { id: 't2', url: `https://www.tiktok.com/@b/video/${query}2`, author: { handle: 'b' }, text: 'Unrelated dance video #fyp', likes: 9000, comments: 300, views: 100000, postedAt: daysAgo(1) },
     ] } } };
   }
@@ -143,6 +144,7 @@ async function run(flowInput) {
   assert.deepStrictEqual({ r: counts.Ballet.reddit, total: counts.Ballet.total }, { r: 0, total: 2 });
   assert.ok(out('dedupe_and_count').duplicates >= 1);
   assert.ok(out('dedupe_and_count').offTopic >= 1);
+  assert.ok(!out('dedupe_and_count').mentions.some(m => m.url.endsWith('3') && m.platform === 'tiktok'), 'a longer word that contains the brand is not a mention');
   assert.ok(out('dedupe_and_count').undated >= 1);
   assert.ok(out('dedupe_and_count').outsideWindow >= 1);
   console.log('  ✓ Dedupe, off-topic, undated and date-window filters');

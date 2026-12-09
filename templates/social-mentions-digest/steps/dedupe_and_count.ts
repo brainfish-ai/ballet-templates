@@ -24,6 +24,20 @@ let duplicates = 0;
 let outsideWindow = 0;
 let undated = 0;
 let offTopic = 0;
+// A term counts only as a whole word, so "zapier" does not match a longer word that contains it.
+// Letters and digits next to the term break the match; a # or @ in front is fine.
+const hasWord = (text: string, term: string) => {
+  let from = 0;
+  for (;;) {
+    const i = text.indexOf(term, from);
+    if (i < 0) return false;
+    const before = text[i - 1] ?? ' ';
+    const after = text[i + term.length] ?? ' ';
+    if (!/[\p{L}\p{N}]/u.test(before) && !/[\p{L}\p{N}]/u.test(after)) return true;
+    from = i + 1;
+  }
+};
+
 const termsFor = new Map((brands ?? []).map((b) => [b.name, (b.terms ?? [b.name.toLowerCase()]).filter(Boolean)]));
 
 for (const m of Array.isArray(mentions) ? mentions : []) {
@@ -35,7 +49,7 @@ for (const m of Array.isArray(mentions) ? mentions : []) {
   }
   seen.add(key);
   const text = m.title.toLowerCase();
-  if (!(termsFor.get(m.brand) ?? []).every((t) => text.includes(t))) {
+  if (!(termsFor.get(m.brand) ?? []).every((t) => hasWord(text, t))) {
     offTopic += 1;
     continue;
   }
