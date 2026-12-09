@@ -55,6 +55,7 @@ Imported playbooks always start unpublished with triggers off, and secrets are n
 | [Daily API Digest to Slack](templates/daily-api-digest-slack) | Pull records from any JSON API, summarise them, and post a digest to Slack on a schedule. | Manual run, or attach a daily schedule in Studio | [Import](https://app.ballet.dev/import?repo=brainfish-ai/ballet-templates&path=templates/daily-api-digest-slack&ref=main) |
 | [Generic Webhook Relay](templates/generic-webhook-relay) | Verify any signed incoming webhook, reshape it, and forward it to a downstream service with retries. | Generic HMAC webhook | [Import](https://app.ballet.dev/import?repo=brainfish-ai/ballet-templates&path=templates/generic-webhook-relay&ref=main) |
 | [GitHub Issue Triage](templates/github-issue-triage) | Label every newly opened GitHub issue with an LLM through a signed webhook. | GitHub webhook (issues) | [Import](https://app.ballet.dev/import?repo=brainfish-ai/ballet-templates&path=templates/github-issue-triage&ref=main) |
+| [Website and app outage response](templates/website-outage-response) | When a monitor says your site or app is down, confirm it, rate severity, open a Slack incident channel, update the status page, tag tickets and draft customer comms for a person to approve. | Webhook from your monitoring tool (Datadog, PagerDuty, uptime monitor) | [Import](https://app.ballet.dev/import?repo=brainfish-ai/ballet-templates&path=templates/website-outage-response&ref=main) |
 
 ### MCP
 

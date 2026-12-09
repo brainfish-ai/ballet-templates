@@ -203,6 +203,7 @@ const TEMPLATE_USE_CASE: Record<string, string> = {
   'mcp-slack-thread-to-linear': 'project-management',
   'freshdesk-ticket-summary': 'tickets-incidents',
   'github-issue-triage': 'tickets-incidents',
+  'website-outage-response': 'tickets-incidents',
   'zendesk-ticket-triage': 'tickets-incidents',
 };
 
@@ -398,6 +399,14 @@ const TEMPLATE_SCENES: Record<string, TemplateScene> = {
     meta: 'Closed Won & Closed Lost',
     chips: ['Deals', 'Q3-Q4'],
     out: { label: 'Win/loss report', text: 'Win rate & revenue by competitor', chips: ['Report'] },
+  },
+  'website-outage-response': {
+    source: 'webhook',
+    place: 'POST /hooks/outage',
+    subject: 'Checkout failing on the website',
+    meta: 'Uptime monitor · health check failed',
+    chips: ['Triggered', 'Checkout'],
+    out: { app: 'slack', label: '#inc-20261209-website', text: 'SEV1 · status page updated · comms awaiting approval', chips: ['SEV1', 'Approval'] },
   },
   'zendesk-ticket-triage': {
     source: 'zendesk',

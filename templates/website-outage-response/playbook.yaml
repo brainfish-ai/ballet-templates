@@ -1,0 +1,215 @@
+apiVersion: metaphor.run/v1
+kind: Playbook
+metadata:
+  id: website-outage-response
+  name: Website and app outage response
+  description: When a monitor alerts that your website or app is down, confirm it, rate severity, open a Slack incident channel, update the status page, tag and answer tickets, and draft customer comms for a person to approve.
+spec:
+  trigger:
+    type: webhook
+    webhook:
+      provider: generic
+      token: ""
+      responseMode: immediate
+  inputSchema:
+    type: object
+  steps:
+    - id: normalise_alert
+      type: code
+      language: typescript
+      codeFile: steps/normalise_alert.ts
+      description: Turn the monitor alert into one incident record and load the settings you edit at the top of this step.
+      friendlyMessage: Reading the alert
+      input:
+        event: "{{ flow.input }}"
+      output:
+        variable: result
+        format: json
+    - id: check_site
+      type: http
+      description: Re-check your health URL. A timeout or error response counts as down.
+      friendlyMessage: Checking the site
+      method: GET
+      url: "{{ steps.normalise_alert.output.config.check_url }}"
+      input: {}
+      output:
+        variable: result
+        format: text
+      timeoutMs: 10000
+      retry:
+        maxAttempts: 3
+        backoff: fixed
+        delayMs: 10000
+      continueOnError: true
+    - id: confirm_outage
+      type: code
+      language: typescript
+      codeFile: steps/confirm_outage.ts
+      description: Decide if this is a real outage. Resolved alerts and passing health checks stop here.
+      friendlyMessage: Confirming the outage
+      input:
+        incident: "{{ steps.normalise_alert.output.incident }}"
+        config: "{{ steps.normalise_alert.output.config }}"
+        check_url_result: "{{ steps.check_site.output }}"
+      output:
+        variable: result
+        format: json
+      routing:
+        hints:
+          - target: record_timeline
+    - id: assess_severity
+      type: code
+      language: typescript
+      codeFile: steps/assess_severity.ts
+      description: An agent rates severity and what is affected. Fixed rules set a floor, so checkout, payments and login problems are always SEV1.
+      friendlyMessage: Rating severity
+      input:
+        incident: "{{ steps.normalise_alert.output.incident }}"
+      output:
+        variable: result
+        format: json
+    - id: open_incident_channel
+      type: code
+      language: typescript
+      codeFile: steps/open_incident_channel.ts
+      description: Create the Slack incident channel, set its topic, invite on-call and post the summary. SEV3 only posts to your alerts channel.
+      friendlyMessage: Opening the incident channel
+      input:
+        incident: "{{ steps.normalise_alert.output.incident }}"
+        config: "{{ steps.normalise_alert.output.config }}"
+        severity: "{{ steps.assess_severity.output }}"
+      output:
+        variable: result
+        format: json
+      routing:
+        hints:
+          - target: post_status_page
+          - target: deflect_tickets
+          - target: record_timeline
+    - id: post_status_page
+      type: http
+      description: Create a status page incident with your pre-written "investigating" wording. Subscribers are not emailed.
+      friendlyMessage: Updating the status page
+      method: POST
+      url: "https://api.statuspage.io/v1/pages/{{ steps.normalise_alert.output.config.status_page_id }}/incidents"
+      headers:
+        Authorization: "OAuth {{ secret.STATUSPAGE_API_KEY }}"
+        Content-Type: application/json
+      body:
+        incident:
+          name: "{{ steps.normalise_alert.output.config.initial_status_title }}"
+          status: investigating
+          body: "{{ steps.normalise_alert.output.config.initial_status_message }}"
+          impact_override: "{{ steps.assess_severity.output.status_impact }}"
+          deliver_notifications: false
+      input: {}
+      output:
+        variable: result
+        format: json
+      timeoutMs: 15000
+      retry:
+        maxAttempts: 3
+        backoff: exponential
+        delayMs: 1000
+    - id: deflect_tickets
+      type: code
+      language: typescript
+      codeFile: steps/deflect_tickets.ts
+      description: Find recent Zendesk tickets about the outage, tag them and add your known-outage reply (public only if you turn that on).
+      friendlyMessage: Handling support tickets
+      input:
+        incident: "{{ steps.normalise_alert.output.incident }}"
+        config: "{{ steps.normalise_alert.output.config }}"
+        severity: "{{ steps.assess_severity.output }}"
+      output:
+        variable: result
+        format: json
+    - id: draft_comms
+      type: code
+      language: typescript
+      codeFile: steps/draft_comms.ts
+      description: An agent drafts the customer email, status page update and social post from confirmed facts only, and posts the drafts to the incident channel.
+      friendlyMessage: Drafting customer comms
+      input:
+        incident: "{{ steps.normalise_alert.output.incident }}"
+        config: "{{ steps.normalise_alert.output.config }}"
+        severity: "{{ steps.assess_severity.output }}"
+        channel_id: "{{ steps.open_incident_channel.output.channel_id }}"
+      output:
+        variable: result
+        format: json
+    - id: approve_comms
+      type: code
+      language: typescript
+      codeFile: steps/approve_comms.ts
+      description: Pause until a person approves, edits or rejects the drafts. Nothing is sent before this.
+      friendlyMessage: Waiting for approval
+      input:
+        drafts: "{{ steps.draft_comms.output.drafts }}"
+        incident_id: "{{ steps.normalise_alert.output.incident.id }}"
+      output:
+        variable: result
+        format: json
+      routing:
+        hints:
+          - target: record_timeline
+    - id: send_approved_comms
+      type: code
+      language: typescript
+      codeFile: steps/send_approved_comms.ts
+      description: Email the approved message to your notify list and share the approved social post in Slack for a person to publish.
+      friendlyMessage: Sending approved comms
+      input:
+        approved: "{{ steps.approve_comms.output }}"
+        config: "{{ steps.normalise_alert.output.config }}"
+        channel_id: "{{ steps.open_incident_channel.output.channel_id }}"
+        incident_id: "{{ steps.normalise_alert.output.incident.id }}"
+      output:
+        variable: result
+        format: json
+      routing:
+        hints:
+          - target: update_status_page
+          - target: record_timeline
+    - id: update_status_page
+      type: http
+      description: Add the approved wording as an update on the status page incident.
+      friendlyMessage: Posting the approved status update
+      method: PATCH
+      url: "https://api.statuspage.io/v1/pages/{{ steps.normalise_alert.output.config.status_page_id }}/incidents/{{ steps.post_status_page.output.id }}"
+      headers:
+        Authorization: "OAuth {{ secret.STATUSPAGE_API_KEY }}"
+        Content-Type: application/json
+      body:
+        incident:
+          status: investigating
+          body: "{{ steps.approve_comms.output.status_update }}"
+          deliver_notifications: false
+      input: {}
+      output:
+        variable: result
+        format: json
+      timeoutMs: 15000
+      retry:
+        maxAttempts: 3
+        backoff: exponential
+        delayMs: 1000
+    - id: record_timeline
+      type: code
+      language: typescript
+      codeFile: steps/record_timeline.ts
+      description: Build the incident timeline from what this run actually did, post it to Slack and append it to a Google Sheet if you set one.
+      friendlyMessage: Recording the timeline
+      input:
+        incident: "{{ steps.normalise_alert.output.incident }}"
+        config: "{{ steps.normalise_alert.output.config }}"
+        confirm: "{{ steps.confirm_outage.output }}"
+        severity: "{{ steps.assess_severity.output }}"
+        channel: "{{ steps.open_incident_channel.output }}"
+        status_page: "{{ steps.post_status_page.output }}"
+        tickets: "{{ steps.deflect_tickets.output }}"
+        approval: "{{ steps.approve_comms.output }}"
+        comms: "{{ steps.send_approved_comms.output }}"
+      output:
+        variable: result
+        format: json
