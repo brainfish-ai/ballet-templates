@@ -1,0 +1,135 @@
+apiVersion: metaphor.run/v1
+kind: Playbook
+metadata:
+  id: social-mentions-digest
+  name: Weekly social mentions vs competitors
+  description: Count and rank last week's Reddit, YouTube and TikTok mentions of your brand and competitors, and flag the threads worth a reply.
+spec:
+  trigger:
+    type: manual
+  inputSchema:
+    type: object
+    properties:
+      brand:
+        type: string
+        description: "Your brand. Use Name=search query when the name is ambiguous, e.g. Ballet=ballet.dev"
+        default: Ballet=ballet.dev
+      competitors:
+        type: array
+        items:
+          type: string
+        description: "Competitors to compare against, same Name=search query format"
+        default:
+          - n8n
+          - Zapier
+      days:
+        type: number
+        description: How many days back to count (1 to 30)
+        default: 7
+      platforms:
+        type: array
+        items:
+          type: string
+          enum: [reddit, youtube, tiktok]
+        description: Platforms to search. YouTube is off by default because its search has no date filter and mostly returns older videos.
+        default:
+          - reddit
+          - tiktok
+      slack_channel:
+        type: string
+        description: Optional Slack channel ID to post the digest to. Leave blank to keep it in the run output.
+    required:
+      - brand
+  steps:
+    - id: build_queries
+      type: code
+      language: typescript
+      codeFile: steps/build_queries.ts
+      description: Turn your brand and competitors into search queries and set the time window.
+      friendlyMessage: Lining up the searches
+      input:
+        brand: "{{ flow.input.brand }}"
+        competitors: "{{ flow.input.competitors }}"
+        days: "{{ flow.input.days }}"
+      output:
+        variable: result
+        format: json
+    - id: search_mentions
+      type: code
+      language: typescript
+      codeFile: steps/search_mentions.ts
+      description: Search Reddit and TikTok (and YouTube if you add it) for each brand through Monid's free social API, one search at a time.
+      friendlyMessage: Searching social platforms
+      input:
+        brands: "{{ steps.build_queries.output.brands }}"
+        platforms: "{{ flow.input.platforms }}"
+        days: "{{ steps.build_queries.output.windowDays }}"
+      output:
+        variable: result
+        format: json
+      sandbox:
+        allowNetwork: true
+        secrets:
+          - MONID_API_KEY
+        timeout: 600000
+    - id: dedupe_and_count
+      type: code
+      language: typescript
+      codeFile: steps/dedupe_and_count.ts
+      description: Drop duplicates, off-topic and undated posts and posts outside the window, then count per brand and platform.
+      friendlyMessage: Counting mentions
+      input:
+        mentions: "{{ steps.search_mentions.output.mentions }}"
+        brands: "{{ steps.build_queries.output.brands }}"
+        since: "{{ steps.build_queries.output.since }}"
+      output:
+        variable: result
+        format: json
+    - id: analyse_mentions
+      type: code
+      language: typescript
+      codeFile: steps/analyse_mentions.ts
+      description: Have an agent judge sentiment per brand and pick up to five threads worth a reply.
+      friendlyMessage: Reading the threads
+      input:
+        mentions: "{{ steps.dedupe_and_count.output.mentions }}"
+        brand_name: "{{ steps.build_queries.output.brandName }}"
+      output:
+        variable: result
+        format: json
+      sandbox:
+        allowNetwork: true
+        timeout: 120000
+    - id: format_digest
+      type: code
+      language: typescript
+      codeFile: steps/format_digest.ts
+      description: Write the digest as markdown and as a Slack message.
+      friendlyMessage: Writing the digest
+      input:
+        counts: "{{ steps.dedupe_and_count.output.counts }}"
+        duplicates: "{{ steps.dedupe_and_count.output.duplicates }}"
+        undated: "{{ steps.dedupe_and_count.output.undated }}"
+        off_topic: "{{ steps.dedupe_and_count.output.offTopic }}"
+        outside_window: "{{ steps.dedupe_and_count.output.outsideWindow }}"
+        sentiment: "{{ steps.analyse_mentions.output.sentiment }}"
+        reply_targets: "{{ steps.analyse_mentions.output.reply_targets }}"
+        window_days: "{{ steps.build_queries.output.windowDays }}"
+        errors: "{{ steps.search_mentions.output.errors }}"
+      output:
+        variable: result
+        format: json
+    - id: post_to_slack
+      type: code
+      language: typescript
+      codeFile: steps/post_to_slack.ts
+      description: Post the digest to Slack if you set a channel.
+      friendlyMessage: Posting to Slack
+      input:
+        slack_channel: "{{ flow.input.slack_channel }}"
+        text: "{{ steps.format_digest.output.slack }}"
+      output:
+        variable: result
+        format: json
+      sandbox:
+        allowNetwork: true

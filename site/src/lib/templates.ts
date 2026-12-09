@@ -193,6 +193,7 @@ const TEMPLATE_USE_CASE: Record<string, string> = {
   'win-loss-by-competitor': 'sales-pipeline',
   'competitor-teardown': 'marketing-campaigns',
   'competitor-watch': 'marketing-campaigns',
+  'social-mentions-digest': 'marketing-campaigns',
   'help-centre-audit': 'customer-support',
   'l1-ticket-triage': 'customer-support',
   'support-reply-drafter': 'customer-support',
@@ -399,6 +400,14 @@ const TEMPLATE_SCENES: Record<string, TemplateScene> = {
     meta: 'Closed Won & Closed Lost',
     chips: ['Deals', 'Q3-Q4'],
     out: { label: 'Win/loss report', text: 'Win rate & revenue by competitor', chips: ['Report'] },
+  },
+  'social-mentions-digest': {
+    source: 'api',
+    place: 'Reddit · YouTube · TikTok',
+    subject: 'Your brand vs 3 competitors',
+    meta: 'Last 7 days · Monid free social API',
+    chips: ['Mentions', 'Weekly'],
+    out: { app: 'slack', label: 'Weekly mentions digest', text: 'Posts per brand · 5 threads worth a reply', chips: ['Sentiment'] },
   },
   'website-outage-response': {
     source: 'webhook',
