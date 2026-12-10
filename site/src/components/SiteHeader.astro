@@ -19,11 +19,12 @@ const { showBackToCatalog = false } = Astro.props;
       {showBackToCatalog && (
         <a
           href={path('/')}
-          class="btn-outline btn-sm"
+          class="btn-outline btn-sm shd-back"
           style="height:30px;padding:0 11px;font-size:12.5px;"
+          aria-label="All templates"
         >
           <Icon name="arrow-left" size={13} />
-          All templates
+          <span class="shd-back-label">All templates</span>
         </a>
       )}
     </div>

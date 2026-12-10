@@ -4,6 +4,7 @@ import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import Icon from '../components/Icon.astro';
 import AppGlyph from '../components/AppGlyph.astro';
+import PqcReportPreview from '../components/samples/PqcReportPreview.astro';
 import {
   formatIntegration,
   getAllTemplates,
@@ -38,6 +39,13 @@ function formatCallTitle(call: { kind: string; title: string }): string {
 }
 
 const primaryIntegration = template.integrations[0];
+
+// Templates whose sample output is shown as a rendered report preview instead
+// of the plain text block. The text stays in the template for .md and llms.txt.
+const samplePreviews: Record<string, typeof PqcReportPreview> = {
+  'pqc-readiness-check': PqcReportPreview,
+};
+const SamplePreview = samplePreviews[template.id];
 const triggerTitle = primaryIntegration
   ? formatIntegration(primaryIntegration)
   : template.triggerKind === 'webhook'
@@ -272,7 +280,12 @@ const jsonLd = {
       </section>
 
       <div class="detail-rest">
-      {template.sampleOutput && (
+      {SamplePreview ? (
+        <section class="sample-output-section">
+          <h2 class="section-h2">Sample output</h2>
+          <SamplePreview />
+        </section>
+      ) : template.sampleOutput && (
         <section class="sample-output-section">
           <h2 class="section-h2">Sample output</h2>
           <pre class="sample-output-block">{template.sampleOutput}</pre>
@@ -296,19 +309,19 @@ const jsonLd = {
       <section class="comparison-table-section">
         <h2 class="section-h2">What you get when you import this template</h2>
         <ul class="related-list">
-          <li class="related-item">
+          <li class="related-item related-item-static">
             <strong class="related-title">Readable steps</strong>
             <p class="related-summary">Every step is TypeScript code you can read and edit before you publish.</p>
           </li>
-          <li class="related-item">
+          <li class="related-item related-item-static">
             <strong class="related-title">Labelled steps</strong>
             <p class="related-summary">Each step is marked as an AI agent or deterministic code, so you can see where a model is involved.</p>
           </li>
-          <li class="related-item">
+          <li class="related-item related-item-static">
             <strong class="related-title">Run history</strong>
             <p class="related-summary">Every run is recorded in run history, so you can see what ran and what failed.</p>
           </li>
-          <li class="related-item">
+          <li class="related-item related-item-static">
             <strong class="related-title">Safe by default</strong>
             <p class="related-summary">Imported playbooks start unpublished with triggers off, and secrets are never carried in a template.</p>
           </li>
@@ -854,6 +867,11 @@ const jsonLd = {
     border: 1px solid var(--line);
     background: var(--surface);
     overflow: hidden;
+  }
+
+  /* Cards with no link inside (What you get) carry the padding themselves. */
+  .related-item-static {
+    padding: 16px 18px;
   }
 
   .related-link {

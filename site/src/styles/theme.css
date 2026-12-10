@@ -46,6 +46,7 @@
 html {
   overflow-x: clip;
   scroll-behavior: smooth;
+  scroll-padding-top: 96px;
 }
 
 html,
@@ -180,6 +181,20 @@ input {
   pointer-events: none;
 }
 
+/* Page-coloured band behind the floating pill, so content scrolling up
+   fades out under the header instead of showing around and through it. */
+.shd::before {
+  content: "";
+  position: absolute;
+  top: -14px;
+  left: 0;
+  right: 0;
+  height: 96px;
+  background: linear-gradient(to bottom, var(--paper) 0%, var(--paper) 72%, rgba(247, 244, 239, 0) 100%);
+  pointer-events: none;
+  z-index: -1;
+}
+
 .shd-inner {
   pointer-events: auto;
   width: 100%;
@@ -188,7 +203,7 @@ input {
   padding: 0 10px 0 20px;
   border-radius: 999px;
   border: 1px solid rgba(27, 22, 49, 0.09);
-  background: rgba(255, 255, 255, 0.82);
+  background: rgba(255, 255, 255, 0.96);
   backdrop-filter: blur(18px) saturate(140%);
   -webkit-backdrop-filter: blur(18px) saturate(140%);
   box-shadow: 0 12px 32px -18px rgba(27, 22, 49, 0.35);
@@ -224,7 +239,7 @@ input {
   font-size: 14px;
   font-weight: 500;
   color: var(--muted);
-  min-width: 0;
+  flex-shrink: 0;
 }
 
 .shd-nav a {
@@ -251,9 +266,35 @@ input {
   height: 86px;
 }
 
-@media (max-width: 1060px) {
+/* The nav needs about 1180px next to the logo, back link and actions;
+   below that it is hidden rather than squeezed or clipped. */
+@media (max-width: 1180px) {
   .shd-nav {
     display: none;
+  }
+}
+
+/* Phones: the pill only has room for the logo, an icon-only back link and
+   Open Studio, so the badge, back label and GitHub button drop out. */
+@media (max-width: 640px) {
+  .shd {
+    padding: 0 12px;
+  }
+
+  .shd-inner {
+    padding: 0 8px 0 16px;
+  }
+
+  .shd-logo-badge,
+  .shd-github,
+  .shd-back-label {
+    display: none;
+  }
+
+  .shd-back {
+    width: 30px;
+    padding: 0 !important;
+    justify-content: center;
   }
 }
 
