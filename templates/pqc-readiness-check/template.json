@@ -1,7 +1,7 @@
 {
   "id": "pqc-readiness-check",
   "title": "Post-quantum readiness check",
-  "summary": "Paste your domains and vendors and get a ready or not ready verdict for post-quantum encryption, a score out of 100, each gap in plain words and the fix for it.",
+  "summary": "Paste your domains and get a post-quantum ready or not ready verdict, a score out of 100 and the fix for each gap. Optionally check mail, SSH and other hosts, and scan GitHub for a crypto inventory.",
   "category": "ops",
   "tags": [
     "post-quantum",
@@ -11,18 +11,21 @@
     "security",
     "vendor-risk",
     "compliance",
+    "crypto-inventory",
+    "github",
     "slack",
     "llm"
   ],
   "difficulty": "beginner",
   "trigger": "Run it by hand with your domains and, if you like, your vendors",
   "integrations": [
-    "slack_bot"
+    "slack_bot",
+    "github"
   ],
   "primaryKeyword": "post-quantum readiness check",
   "seoTitle": "Check your post-quantum readiness",
-  "metaDescription": "Paste your domains and vendors and get a ready or not ready verdict for post-quantum encryption, a score out of 100 and the exact fix for every gap, with NIST and vendor sources.",
-  "answer": "This template takes your domains and, if you like, the vendors you rely on. For each one it opens a real TLS 1.3 handshake to the domain, www, api and app hosts, offering only the hybrid post-quantum key exchange X25519MLKEM768, which combines classical X25519 with ML-KEM-768 from NIST FIPS 203. It then reads the company's sitemap, site search results and usual security, blog and docs pages for what it has published about post-quantum cryptography, and keeps the exact quotes with links. Plain rules score each domain out of 100 with the same weights as the free Webcrawl checker: 60 for hybrid key exchange, 20 for TLS 1.3 and 20 for a published statement. You get a ready or not ready verdict, each gap in plain words and the fix for it, with a link to the NIST or vendor page behind it. Agents only judge whose position a quote describes and write the short summary at the top.",
+  "metaDescription": "Paste your domains and vendors and get a ready or not ready verdict for post-quantum encryption, a score out of 100, the fix for every gap, and an optional mail, SSH and GitHub crypto inventory.",
+  "answer": "This template takes your domains and, if you like, the vendors you rely on. For each one it opens a real TLS 1.3 handshake to the domain, www, api and app hosts, offering only the hybrid post-quantum key exchange X25519MLKEM768, which combines classical X25519 with ML-KEM-768 from NIST FIPS 203. It then reads the company's sitemap, site search results and usual security, blog and docs pages for what it has published about post-quantum cryptography, and keeps the exact quotes with links. Plain rules score each domain out of 100 with the same weights as the free Webcrawl checker: 60 for hybrid key exchange, 20 for TLS 1.3 and 20 for a published statement. You get a ready or not ready verdict, each gap in plain words and the fix for it, with a link to the NIST or vendor page behind it. Agents only judge whose position a quote describes and write the short summary at the top. Optionally it also checks mail for your domains (STARTTLS on port 25), any extra hosts you list, such as apps, APIs or SSH servers, and scans up to three GitHub repositories with fixed rules for a crypto inventory: runtime versions, settings that hold back TLS, classical key generation and committed keys or certificates, by file and line only. These extra checks are reported apart from the score.",
   "faq": [
     {
       "q": "What does ready mean?",
@@ -34,15 +37,31 @@
     },
     {
       "q": "What does it not check?",
-      "a": "It checks key exchange on public web hosts and published statements. It does not check certificates and signatures, email, VPNs, SSH, databases, data at rest or systems behind your firewall. A host behind a CDN shows the CDN edge, not the server behind it."
+      "a": "The score covers key exchange on public web hosts and published statements. Mail, extra hosts, SSH and the GitHub scan are reported separately and do not change the score. It does not check VPNs, databases, data at rest or systems behind your firewall, and it never logs in to SSH. A host behind a CDN shows the CDN edge, not the server behind it."
     },
     {
       "q": "How are the fixes chosen?",
       "a": "From fixed rules. If a host looks like it is behind Cloudflare, Amazon CloudFront or an AWS load balancer, the fix points to that provider's documentation. Otherwise it points to RFC 10024 and OpenSSL 3.5, which supports the hybrid group. For a vendor, the fix is the question to ask them."
     },
     {
+      "q": "How does the mail check work?",
+      "a": "For each of your own domains it looks up the MX records, connects to the first mail server on port 25, asks for STARTTLS and checks for TLS 1.3 and the hybrid X25519MLKEM768 group. If port 25 cannot be reached from where the run happens, the report says it was not tested rather than guessing."
+    },
+    {
+      "q": "What does the SSH check look at?",
+      "a": "List a host as host:22 or ssh://host. It reads the server's banner and the key exchange methods it offers, then disconnects. It looks for mlkem768x25519-sha256 (OpenSSH 9.9 and later, the default from OpenSSH 10.0) or sntrup761x25519-sha512. It never logs in."
+    },
+    {
+      "q": "What does the GitHub scan read, and what does it show?",
+      "a": "It reads up to 300 files per repository through your connected GitHub integration, skipping dependencies, build output and lockfiles. Fixed rules look for runtime versions with sourced post-quantum thresholds (Go 1.24, Node.js builds with OpenSSL 3.5, OpenSSL 3.5, OpenSSH 9.9, Java with JEP 527), curve or TLS version pins, classical key generation and committed private keys or certificates. The report shows the file and line, never the contents or key material. An agent only groups and orders the findings."
+    },
+    {
+      "q": "I am not a security engineer. Where do I start?",
+      "a": "Read the plain-language guide to post-quantum readiness at https://webcrawl.app/guides/post-quantum-readiness. Each not ready domain in the report also links to the engineer checklist, filled in with that domain and only the gaps it failed."
+    },
+    {
       "q": "Does it post or send anything?",
-      "a": "Only if you set a Slack channel. Otherwise the report stays in the run output. It only reads public pages and opens normal TLS handshakes."
+      "a": "Only if you set a Slack channel. Otherwise the report stays in the run output. It reads public pages, opens normal TLS, SMTP and SSH handshakes, and reads the GitHub repositories you list through your connected GitHub integration. It never writes to GitHub."
     },
     {
       "q": "Can I run it every week?",
@@ -51,8 +70,8 @@
   ],
   "sampleOutput": "ballet.dev: Ready, 100/100 (A). 4 of 4 hosts on hybrid ML-KEM key exchange over TLS 1.3, and a published post-quantum statement. brainfishai.com: Not ready, 80/100 (B). 2 of 2 hosts on hybrid key exchange, but no post-quantum statement found. Fix: publish a short statement of what you support and plan, with a date.",
   "setupMinutes": 2,
-  "whatYouNeed": "Your domains and, if you want, your vendors' domains. Slack is optional if you want the short report posted to a channel.",
-  "failureHandling": "A host with no DNS record, or one that will not answer, is listed as not scored and left out of the score, the same way the free Webcrawl checker treats it. A page or search that fails is skipped. If an agent call fails, plain rules label the quotes and the summary falls back to a fixed sentence. A Slack error stops the run with the error in run history.",
+  "whatYouNeed": "Your domains and, if you want, your vendors' domains. Optional: extra hosts to check, the GitHub integration if you want a repository scan, and Slack to post the short report to a channel.",
+  "failureHandling": "A host with no DNS record, or one that will not answer, is listed as not scored and left out of the score, the same way the free Webcrawl checker treats it. A page or search that fails is skipped. If an agent call fails, plain rules label the quotes and the summary falls back to a fixed sentence. A Slack error stops the run with the error in run history. If port 25 is blocked, the mail check is marked not tested. A repository the GitHub integration cannot read is noted in the report and the rest of the run carries on.",
   "nativeVsTemplate": "If you only need one domain checked once, the free Webcrawl post-quantum readiness checker is enough. Use this template to check several domains and vendors in one go, get the fixes written out, and post or schedule the report.",
   "related": [
     "website-outage-response",
@@ -62,7 +81,9 @@
   "setup": [
     "Import the template and open it in Studio.",
     "Run it and paste your domains, for example example.com. Add vendors as domain or Name=domain, for example Stripe=stripe.com.",
-    "Read the report in the run output. Each gap has a fix and a source.",
+    "Optional: add extra_hosts, such as app.example.com:8443 or ssh://git.example.com, to check other hosts and SSH servers.",
+    "Optional: connect the GitHub integration and add github_repos as owner/repo to get a crypto inventory from your code.",
+    "Read the report in the run output. Each gap has a fix and a source, and each not ready domain links to a fix checklist.",
     "Optional: connect the Slack Bot integration, invite the bot to a channel and set slack_channel to post a short version of the report.",
     "Optional: add a weekly schedule in Studio to re-check."
   ],
@@ -70,6 +91,10 @@
     "Each domain is checked on four hosts: the domain itself, www, api and app. Hosts with no DNS record are not scored.",
     "A statement counts as a plan or support statement when the company's own words say something is planned or already done. Quotes about other companies or tools count as a mention.",
     "Not found for a statement means the search did not return one, not that none exists.",
+    "Mail, extra hosts, SSH and the GitHub scan are kept apart from the score, so scores match the free Webcrawl checker.",
+    "The GitHub scan is rule based and reads at most 300 files per repository, so it is a starting inventory, not a full audit. Follow the CISA and NIST IR 8547 inventory guidance for the rest.",
+    "New to post-quantum cryptography? Read the plain-language guide: https://webcrawl.app/guides/post-quantum-readiness",
+    "Engineer checklist, which the report fills in per domain with its failed gaps: https://webcrawl.app/guides/post-quantum-readiness/checklist?domain=example.com&gaps=hybrid,tls13,statement",
     "Built by the Brainfish team."
   ],
   "lastValidated": null

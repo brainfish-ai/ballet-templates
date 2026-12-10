@@ -1,8 +1,11 @@
 // Turns the pasted domains and vendors into a clean list of things to check, four hosts each (the domain, www, api and app, the same set the free Webcrawl checker tests).
-const { domains, vendors } = input_data as { domains?: unknown; vendors?: unknown };
+// Optional: extra hosts (apps, APIs, admin portals, SSH servers) and GitHub repositories to scan.
+const { domains, vendors, extra_hosts, github_repos } = input_data as { domains?: unknown; vendors?: unknown; extra_hosts?: unknown; github_repos?: unknown };
 
 const MAX_DOMAINS = 5;
 const MAX_VENDORS = 10;
+const MAX_EXTRA_HOSTS = 10;
+const MAX_REPOS = 3;
 
 const toList = (v: unknown): string[] => {
   if (Array.isArray(v)) return v.map(x => String(x ?? '').trim()).filter(Boolean);
@@ -43,4 +46,45 @@ for (const raw of toList(vendors)) ven = add('vendor', raw, MAX_VENDORS, ven);
 
 if (own + ven === 0) throw new Error('Add at least one domain to check, for example example.com.');
 
-const result = { entities, warnings, checkedOn: new Date().toISOString().slice(0, 10) };
+// Extra hosts: "host", "host:port" or "ssh://host". Port 22 (or ssh://) means an SSH check, any other port a TLS check.
+type Extra = { host: string; port: number; kind: 'tls' | 'ssh' };
+const extraHosts: Extra[] = [];
+for (const raw of toList(extra_hosts)) {
+  const ssh = /^ssh:\/\//i.test(raw);
+  const s = raw.toLowerCase().replace(/^[a-z][a-z0-9+.-]*:\/\//, '').split(/[/?#]/)[0]!.replace(/\.$/, '');
+  const m = s.match(/^([^:]+)(?::(\d{1,5}))?$/);
+  const host = m?.[1] ?? '';
+  const port = m?.[2] ? Number(m[2]) : ssh ? 22 : 443;
+  if (!HOSTNAME.test(host) || port < 1 || port > 65535) {
+    warnings.push(`Skipped extra host "${raw}": use a hostname, optionally with a port, for example app.example.com:8443.`);
+    continue;
+  }
+  const kind = ssh || port === 22 ? 'ssh' : 'tls';
+  if (extraHosts.some(x => x.host === host && x.port === port)) continue;
+  if (extraHosts.length >= MAX_EXTRA_HOSTS) {
+    warnings.push(`Skipped extra host ${host}: this template checks up to ${MAX_EXTRA_HOSTS} extra hosts per run.`);
+    continue;
+  }
+  extraHosts.push({ host, port, kind });
+}
+
+// GitHub repositories: "owner/repo" or a github.com link. Read through your connected GitHub integration.
+const githubRepos: { owner: string; repo: string }[] = [];
+for (const raw of toList(github_repos)) {
+  const m = raw.trim().replace(/^https?:\/\/(www\.)?github\.com\//i, '').replace(/\.git$/, '').replace(/\/+$/, '').match(/^([A-Za-z0-9](?:[A-Za-z0-9-]{0,38}))\/([A-Za-z0-9._-]{1,100})$/);
+  if (!m) {
+    warnings.push(`Skipped repository "${raw}": use owner/repo, for example acme/website.`);
+    continue;
+  }
+  if (githubRepos.some(r => r.owner === m[1] && r.repo === m[2])) continue;
+  if (githubRepos.length >= MAX_REPOS) {
+    warnings.push(`Skipped repository ${m[1]}/${m[2]}: this template scans up to ${MAX_REPOS} repositories per run.`);
+    continue;
+  }
+  githubRepos.push({ owner: m[1]!, repo: m[2]! });
+}
+
+// Mail is checked for your own domains only.
+const mailDomains = entities.filter(e => e.kind === 'own').map(e => e.domain);
+
+const result = { entities, extraHosts, githubRepos, mailDomains, warnings, checkedOn: new Date().toISOString().slice(0, 10) };

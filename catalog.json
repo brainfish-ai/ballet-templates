@@ -432,7 +432,7 @@
     {
       "id": "pqc-readiness-check",
       "title": "Post-quantum readiness check",
-      "summary": "Paste your domains and vendors and get a ready or not ready verdict for post-quantum encryption, a score out of 100, each gap in plain words and the fix for it.",
+      "summary": "Paste your domains and get a post-quantum ready or not ready verdict, a score out of 100 and the fix for each gap. Optionally check mail, SSH and other hosts, and scan GitHub for a crypto inventory.",
       "category": "ops",
       "tags": [
         "post-quantum",
@@ -442,21 +442,25 @@
         "security",
         "vendor-risk",
         "compliance",
+        "crypto-inventory",
+        "github",
         "slack",
         "llm"
       ],
       "difficulty": "beginner",
       "trigger": "Run it by hand with your domains and, if you like, your vendors",
       "integrations": [
-        "slack_bot"
+        "slack_bot",
+        "github"
       ],
       "mcpServers": [],
       "secrets": [],
       "agents": [
+        "pq-inventory-prioritiser",
         "pq-readiness-advisor",
         "pq-statement-reviewer"
       ],
-      "steps": 8,
+      "steps": 11,
       "path": "templates/pqc-readiness-check"
     },
     {

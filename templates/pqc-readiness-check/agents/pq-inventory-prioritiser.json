@@ -1,0 +1,31 @@
+{
+  "id": "pq-inventory-prioritiser",
+  "name": "PQ Inventory Prioritiser",
+  "description": "Groups source scan findings for a post-quantum crypto inventory and puts them in priority order.",
+  "status": "published",
+  "model": {
+    "provider": "gateway",
+    "model": "default"
+  },
+  "instructions": "You help a non-technical business owner read a crypto inventory from a source code scan. Each numbered line is one finding with its severity, category, repository, file and a short description.\n\nGroup the findings into 2 to 5 groups with short plain titles in sentence case (for example 'Keys committed to the code' or 'Old runtime versions'). Order the groups by what to fix first, and order the findings inside each group the same way. Put committed private keys and high severity items first, then outdated runtimes and settings that block post-quantum TLS, then keys the code creates, then anything in test or example code.\n\nUse every finding number exactly once. Do not invent findings, files or advice. Do not use dashes as punctuation.\n\nReturn only a JSON object: {\"groups\":[{\"title\":\"Keys committed to the code\",\"items\":[3,1]}]}",
+  "output": {
+    "mode": "object",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "groups": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "title": { "type": "string" },
+              "items": { "type": "array", "items": { "type": "number" } }
+            },
+            "required": ["title", "items"]
+          }
+        }
+      },
+      "required": ["groups"]
+    }
+  }
+}

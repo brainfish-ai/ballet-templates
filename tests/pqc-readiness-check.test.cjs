@@ -95,6 +95,101 @@ const quote = (url, text) => ({ url, title: '', date: null, quote: text });
   assert.ok(!/[\u2014\u2013]/.test(md + report.slack), 'no long dashes');
   assert.ok(report.slack.length > 0 && report.slack.length < 4000);
 
+  // format_report: business guide once near the top, a fix checklist link per not ready domain with only its failed gaps.
+  const GUIDE = 'https://webcrawl.app/guides/post-quantum-readiness';
+  assert.strictEqual(md.split(`](${GUIDE})`).length - 1, 1, 'business guide linked once');
+  assert.ok(md.indexOf(GUIDE) < md.indexOf('## Your domains'), 'business guide near the top');
+  assert.ok(md.includes(`${GUIDE}/checklist?domain=webcrawl.app&gaps=statement)`), 'mention only means statement');
+  assert.ok(md.includes(`${GUIDE}/checklist?domain=brainfishai.com&gaps=statement)`), 'no DNS hosts are not a hybrid gap');
+  assert.ok(md.includes(`${GUIDE}/checklist?domain=acme.example&gaps=hybrid,statement)`), 'classical hosts mean hybrid');
+  assert.ok(!md.includes('checklist?domain=ballet.dev'), 'no checklist for a ready domain');
+  assert.ok(report.slack.includes(`${GUIDE}/checklist?domain=webcrawl.app&gaps=statement|Fix checklist`));
+  assert.ok(!md.includes('## Beyond the website') && !md.includes('## Crypto inventory'), 'optional sections stay out when not asked for');
+  const tls12 = await run('format_report.ts', {
+    results: [{ ...by['vendor:acme.example'], hosts: [{ host: 'old.example', status: 'tls12_only', tls13: false, group: null, detail: 'Only TLS 1.2 or older completed' }] }],
+    sources: scored.sources, warnings: [], summary: '', priority: [], checked_on: '2026-12-10',
+  });
+  assert.ok(tls12.markdown.includes('gaps=hybrid,tls13,statement'));
+
+  // parse_inputs: extra hosts (TLS or SSH) and GitHub repositories.
+  const extras = await run('parse_inputs.ts', {
+    domains: ['example.com'], vendors: 'Acme=acme.example',
+    extra_hosts: ['app.example.com:8443', 'ssh://git.example.com', 'bastion.example.com:22', 'portal.example.com', 'bad host', 'app.example.com:8443'],
+    github_repos: ['acme/website', 'https://github.com/acme/api.git', 'not-a-repo'],
+  });
+  assert.deepStrictEqual(extras.extraHosts, [
+    { host: 'app.example.com', port: 8443, kind: 'tls' },
+    { host: 'git.example.com', port: 22, kind: 'ssh' },
+    { host: 'bastion.example.com', port: 22, kind: 'ssh' },
+    { host: 'portal.example.com', port: 443, kind: 'tls' },
+  ]);
+  assert.deepStrictEqual(extras.githubRepos, [{ owner: 'acme', repo: 'website' }, { owner: 'acme', repo: 'api' }]);
+  assert.deepStrictEqual(extras.mailDomains, ['example.com'], 'mail is checked for your own domains only');
+  assert.ok(extras.warnings.some(w => w.includes('bad host')) && extras.warnings.some(w => w.includes('not-a-repo')));
+
+  // scan_github with a stand-in GitHub integration: runtime thresholds, TLS pins, keys by path and line only.
+  const FAKE_KEY_BODY = 'NOTAREALKEYjustTestFixtureText0000';
+  const repoFiles = {
+    'go.mod': 'module example.com/app\n\ngo 1.22\n',
+    'Dockerfile': 'FROM node:24.6.0-alpine\nRUN npm ci\n',
+    '.nvmrc': '20\n',
+    'nginx/site.conf': 'server {\n  ssl_protocols TLSv1.2;\n  ssl_ecdh_curve X25519:prime256v1;\n}\n',
+    'deploy/server.key': `-----BEGIN PRIVATE KEY-----\n${FAKE_KEY_BODY}\n-----END PRIVATE KEY-----\n`,
+    'node_modules/dep/index.js': 'crypto.generateKeyPairSync("rsa", { modulusLength: 2048 });\n',
+    'src/keys.js': 'const { publicKey } = crypto.generateKeyPairSync("rsa", { modulusLength: 2048 });\n',
+  };
+  const calls = [];
+  const github = async (app, op, p) => {
+    calls.push(op);
+    assert.strictEqual(app, 'github');
+    if (op === 'repos.get') return { ok: true, data: { private: false } };
+    if (op === 'tree.get') return { ok: true, data: { entries: Object.entries(repoFiles).map(([path, c]) => ({ path, type: 'blob', size: c.length })), truncated: false } };
+    if (op === 'contents.get') return { ok: true, data: { type: 'file', isBinary: false, content: repoFiles[p.path] } };
+    return { ok: false, error: { message: 'unexpected op' } };
+  };
+  const inv = await run('scan_github.ts', { repos: [{ owner: 'acme', repo: 'website' }] }, { integration: github });
+  const out = JSON.stringify(inv);
+  assert.ok(!out.includes(FAKE_KEY_BODY), 'key material never appears in the output');
+  const rt = Object.fromEntries(inv.runtimes.map(r => [`${r.runtime}@${r.path}`, r.status]));
+  assert.strictEqual(rt['Go@go.mod'], 'not_ready', 'Go before 1.24');
+  assert.strictEqual(rt['Node@Dockerfile'], 'ready', 'Node 24.5.0 and later bundles OpenSSL 3.5');
+  assert.strictEqual(rt['Node@.nvmrc'], 'not_ready', 'no Node 20 release bundles OpenSSL 3.5');
+  const rules = inv.findings.map(f => `${f.rule}@${f.path}:${f.line}`);
+  assert.ok(rules.includes('private_key_committed@deploy/server.key:1'), 'private key reported by path and line');
+  assert.ok(rules.some(r => r.startsWith('nginx_curve_pin@nginx/site.conf')));
+  assert.ok(rules.some(r => r.startsWith('nginx_no_tls13@nginx/site.conf') || r.startsWith('nginx_old_tls@nginx/site.conf')));
+  assert.ok(rules.some(r => r.startsWith('classical_keygen@src/keys.js')));
+  assert.ok(!inv.findings.some(f => f.path.startsWith('node_modules/')), 'dependencies are skipped');
+  assert.ok(inv.findings.every(f => f.fix && f.sources.every(s => inv.sources[s])), 'every finding has a fix and real sources');
+  assert.ok(calls.every(op => ['repos.get', 'tree.get', 'contents.get'].includes(op)), 'read-only GitHub calls');
+  const failed = await run('scan_github.ts', { repos: [{ owner: 'acme', repo: 'secret' }] }, { integration: async () => ({ ok: false, error: { message: 'Not Found' } }) });
+  assert.ok(failed.notes[0].includes('acme/secret') && failed.findings.length === 0, 'an unreadable repo becomes a note');
+
+  // prioritise_inventory: agent numbers are checked, leftovers kept, fixed grouping without the agent.
+  const pri = await run('prioritise_inventory.ts', { findings: inv.findings }, { agent: async () => ({ groups: [{ title: 'Do first \u2014 keys', items: [1, 999, 1] }] }) });
+  assert.strictEqual(pri.byAgent, true);
+  assert.deepStrictEqual(pri.groups[0], { title: 'Do first, keys', items: [0] });
+  assert.strictEqual(pri.groups.flatMap(g => g.items).length, inv.findings.length, 'no finding is lost');
+  const priNo = await run('prioritise_inventory.ts', { findings: inv.findings }, { agent: async () => { throw new Error('down'); } });
+  assert.strictEqual(priNo.byAgent, false);
+  assert.strictEqual(priNo.groups[0].title, 'Keys and certificates in the code');
+
+  // format_report: beyond the website and crypto inventory sections when asked for.
+  const full = await run('format_report.ts', {
+    results: scored.results.slice(0, 1), sources: scored.sources, warnings: [], summary: 'All set.', priority: [], checked_on: '2026-12-10',
+    groups: priNo.groups,
+    mail: [{ domain: 'ballet.dev', host: 'aspmx.l.google.com', status: 'hybrid', detail: 'Negotiated X25519MLKEM768 on TLS 1.3' }],
+    extra_hosts: [{ host: 'github.com', port: 22, kind: 'ssh', status: 'mlkem', detail: 'Offers mlkem768x25519-sha256', banner: 'SSH-2.0-test' }],
+    beyond_findings: [], beyond_sources: {},
+    inv_findings: inv.findings, inv_runtimes: inv.runtimes, inv_stats: inv.stats, inv_notes: inv.notes, inv_total: inv.total, inv_sources: inv.sources,
+  });
+  assert.ok(full.markdown.includes('## Beyond the website'));
+  assert.ok(full.markdown.includes('## Crypto inventory from your code'));
+  assert.ok(full.markdown.includes('deploy/server.key'));
+  assert.ok(!full.markdown.includes(FAKE_KEY_BODY));
+  assert.ok(full.markdown.includes('https://csrc.nist.gov/pubs/ir/8547/final') && full.markdown.includes('cisa.gov'));
+  assert.ok(!/[\u2014\u2013]/.test(full.markdown + full.slack), 'no long dashes');
+
   console.log('pqc-readiness-check: all checks passed');
 })().catch(err => {
   console.error(err);

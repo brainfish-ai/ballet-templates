@@ -374,7 +374,7 @@ const TEMPLATE_SCENES: Record<string, TemplateScene> = {
     place: 'Your domains',
     subject: 'example.com, www, api and app',
     meta: 'TLS 1.3 handshake · X25519MLKEM768',
-    chips: ['4 hosts', 'Vendors'],
+    chips: ['4 hosts', 'Vendors', 'GitHub'],
     out: { app: 'slack', label: 'Readiness report', text: 'Not ready · 90/100 · 1 gap with its fix', chips: ['Verdict', 'Fixes'] },
   },
   'renewal-radar': {

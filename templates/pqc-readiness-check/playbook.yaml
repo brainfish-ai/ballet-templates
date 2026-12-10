@@ -23,6 +23,18 @@ spec:
           type: string
         description: "Optional. Vendors you rely on, up to 10, as domain or Name=domain, for example Stripe=stripe.com"
         default: []
+      extra_hosts:
+        type: array
+        items:
+          type: string
+        description: "Optional. Other hosts to check, up to 10, such as apps, APIs or admin portals, as host or host:port. Use host:22 or ssh://host for an SSH server."
+        default: []
+      github_repos:
+        type: array
+        items:
+          type: string
+        description: "Optional. GitHub repositories to scan for a crypto inventory, up to 3, as owner/repo. Uses your connected GitHub integration."
+        default: []
       slack_channel:
         type: string
         description: Optional Slack channel ID to post a short version of the report to. Leave blank to keep it in the run output.
@@ -38,6 +50,8 @@ spec:
       input:
         domains: "{{ flow.input.domains }}"
         vendors: "{{ flow.input.vendors }}"
+        extra_hosts: "{{ flow.input.extra_hosts }}"
+        github_repos: "{{ flow.input.github_repos }}"
       output:
         variable: result
         format: json
@@ -49,6 +63,21 @@ spec:
       friendlyMessage: Testing each host
       input:
         entities: "{{ steps.parse_inputs.output.entities }}"
+      output:
+        variable: result
+        format: json
+      sandbox:
+        allowNetwork: true
+        timeout: 300000
+    - id: probe_beyond
+      type: code
+      language: typescript
+      codeFile: steps/probe_beyond.ts
+      description: Check beyond the website, apart from the score. Mail for your domains (STARTTLS on port 25), extra hosts you list over TLS, and SSH servers you list (key exchange offered, no login).
+      friendlyMessage: Checking mail and extra hosts
+      input:
+        extraHosts: "{{ steps.parse_inputs.output.extraHosts }}"
+        mailDomains: "{{ steps.parse_inputs.output.mailDomains }}"
       output:
         variable: result
         format: json
@@ -97,6 +126,34 @@ spec:
       output:
         variable: result
         format: json
+    - id: scan_github
+      type: code
+      language: typescript
+      codeFile: steps/scan_github.ts
+      description: If you listed GitHub repositories, read their files with fixed rules for runtime versions, settings that pin classical or old TLS, classical key generation, and committed keys or certificates. Reports file and line only.
+      friendlyMessage: Scanning your code
+      input:
+        repos: "{{ steps.parse_inputs.output.githubRepos }}"
+      output:
+        variable: result
+        format: json
+      sandbox:
+        allowNetwork: true
+        timeout: 600000
+    - id: prioritise_inventory
+      type: code
+      language: typescript
+      codeFile: steps/prioritise_inventory.ts
+      description: Have an agent group the code findings and put them in order. The findings and fixes come from the fixed rules.
+      friendlyMessage: Ordering the inventory
+      input:
+        findings: "{{ steps.scan_github.output.findings }}"
+      output:
+        variable: result
+        format: json
+      sandbox:
+        allowNetwork: true
+        timeout: 120000
     - id: summarise_priorities
       type: code
       language: typescript
@@ -115,7 +172,7 @@ spec:
       type: code
       language: typescript
       codeFile: steps/format_report.ts
-      description: Write the report as markdown and as a short Slack message.
+      description: Write the report as markdown and as a short Slack message, with the beyond the website checks and the crypto inventory when you asked for them.
       friendlyMessage: Writing the report
       input:
         results: "{{ steps.score_and_gaps.output.results }}"
@@ -124,6 +181,17 @@ spec:
         summary: "{{ steps.summarise_priorities.output.summary }}"
         priority: "{{ steps.summarise_priorities.output.priority }}"
         checked_on: "{{ steps.parse_inputs.output.checkedOn }}"
+        mail: "{{ steps.probe_beyond.output.mail }}"
+        extra_hosts: "{{ steps.probe_beyond.output.extra }}"
+        beyond_findings: "{{ steps.probe_beyond.output.findings }}"
+        beyond_sources: "{{ steps.probe_beyond.output.sources }}"
+        inv_findings: "{{ steps.scan_github.output.findings }}"
+        inv_runtimes: "{{ steps.scan_github.output.runtimes }}"
+        inv_stats: "{{ steps.scan_github.output.stats }}"
+        inv_notes: "{{ steps.scan_github.output.notes }}"
+        inv_total: "{{ steps.scan_github.output.total }}"
+        inv_sources: "{{ steps.scan_github.output.sources }}"
+        groups: "{{ steps.prioritise_inventory.output.groups }}"
       output:
         variable: result
         format: json
