@@ -1,0 +1,143 @@
+apiVersion: metaphor.run/v1
+kind: Playbook
+metadata:
+  id: pqc-readiness-check
+  name: Post-quantum readiness check
+  description: Paste your domains and vendors and get a clear ready or not ready verdict for each, the exact gaps, and the fix for each one.
+spec:
+  trigger:
+    type: manual
+  inputSchema:
+    type: object
+    properties:
+      domains:
+        type: array
+        items:
+          type: string
+        description: "Your own domains, up to 5, for example example.com"
+        default:
+          - example.com
+      vendors:
+        type: array
+        items:
+          type: string
+        description: "Optional. Vendors you rely on, up to 10, as domain or Name=domain, for example Stripe=stripe.com"
+        default: []
+      slack_channel:
+        type: string
+        description: Optional Slack channel ID to post a short version of the report to. Leave blank to keep it in the run output.
+    required:
+      - domains
+  steps:
+    - id: parse_inputs
+      type: code
+      language: typescript
+      codeFile: steps/parse_inputs.ts
+      description: Clean up your domains and vendors and pick the hosts to test (the domain, www, api and app).
+      friendlyMessage: Lining up the hosts
+      input:
+        domains: "{{ flow.input.domains }}"
+        vendors: "{{ flow.input.vendors }}"
+      output:
+        variable: result
+        format: json
+    - id: probe_hosts
+      type: code
+      language: typescript
+      codeFile: steps/probe_hosts.ts
+      description: Open a real TLS 1.3 handshake to each host and see whether it accepts the hybrid ML-KEM key exchange (X25519MLKEM768).
+      friendlyMessage: Testing each host
+      input:
+        entities: "{{ steps.parse_inputs.output.entities }}"
+      output:
+        variable: result
+        format: json
+      sandbox:
+        allowNetwork: true
+        timeout: 300000
+    - id: find_statements
+      type: code
+      language: typescript
+      codeFile: steps/find_statements.ts
+      description: Read each company's sitemap, site search results and usual security, blog and docs pages for what it has published about post-quantum cryptography, and keep the exact quotes.
+      friendlyMessage: Reading what they publish
+      input:
+        entities: "{{ steps.parse_inputs.output.entities }}"
+      output:
+        variable: result
+        format: json
+      sandbox:
+        allowNetwork: true
+        timeout: 600000
+    - id: classify_statements
+      type: code
+      language: typescript
+      codeFile: steps/classify_statements.ts
+      description: Have an agent judge whose position each quote describes, then label it a plan or support statement or a mention with fixed keyword rules.
+      friendlyMessage: Judging the statements
+      input:
+        statements: "{{ steps.find_statements.output.statements }}"
+      output:
+        variable: result
+        format: json
+      sandbox:
+        allowNetwork: true
+        timeout: 180000
+    - id: score_and_gaps
+      type: code
+      language: typescript
+      codeFile: steps/score_and_gaps.ts
+      description: Score each domain out of 100, give a ready or not ready verdict, and list every gap with the fix and its source. Plain rules, no AI.
+      friendlyMessage: Scoring and listing the gaps
+      input:
+        entities: "{{ steps.parse_inputs.output.entities }}"
+        warnings: "{{ steps.parse_inputs.output.warnings }}"
+        hosts: "{{ steps.probe_hosts.output.hosts }}"
+        classified: "{{ steps.classify_statements.output.classified }}"
+      output:
+        variable: result
+        format: json
+    - id: summarise_priorities
+      type: code
+      language: typescript
+      codeFile: steps/summarise_priorities.ts
+      description: Have an agent put the gaps in priority order and write a short plain-English summary.
+      friendlyMessage: Writing the summary
+      input:
+        results: "{{ steps.score_and_gaps.output.results }}"
+      output:
+        variable: result
+        format: json
+      sandbox:
+        allowNetwork: true
+        timeout: 120000
+    - id: format_report
+      type: code
+      language: typescript
+      codeFile: steps/format_report.ts
+      description: Write the report as markdown and as a short Slack message.
+      friendlyMessage: Writing the report
+      input:
+        results: "{{ steps.score_and_gaps.output.results }}"
+        sources: "{{ steps.score_and_gaps.output.sources }}"
+        warnings: "{{ steps.score_and_gaps.output.warnings }}"
+        summary: "{{ steps.summarise_priorities.output.summary }}"
+        priority: "{{ steps.summarise_priorities.output.priority }}"
+        checked_on: "{{ steps.parse_inputs.output.checkedOn }}"
+      output:
+        variable: result
+        format: json
+    - id: post_to_slack
+      type: code
+      language: typescript
+      codeFile: steps/post_to_slack.ts
+      description: Post the short report to Slack if you set a channel.
+      friendlyMessage: Posting to Slack
+      input:
+        slack_channel: "{{ flow.input.slack_channel }}"
+        text: "{{ steps.format_report.output.slack }}"
+      output:
+        variable: result
+        format: json
+      sandbox:
+        allowNetwork: true

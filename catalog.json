@@ -430,6 +430,36 @@
       "path": "templates/meeting-prep-brief"
     },
     {
+      "id": "pqc-readiness-check",
+      "title": "Post-quantum readiness check",
+      "summary": "Paste your domains and vendors and get a ready or not ready verdict for post-quantum encryption, a score out of 100, each gap in plain words and the fix for it.",
+      "category": "ops",
+      "tags": [
+        "post-quantum",
+        "pqc",
+        "ml-kem",
+        "tls",
+        "security",
+        "vendor-risk",
+        "compliance",
+        "slack",
+        "llm"
+      ],
+      "difficulty": "beginner",
+      "trigger": "Run it by hand with your domains and, if you like, your vendors",
+      "integrations": [
+        "slack_bot"
+      ],
+      "mcpServers": [],
+      "secrets": [],
+      "agents": [
+        "pq-readiness-advisor",
+        "pq-statement-reviewer"
+      ],
+      "steps": 8,
+      "path": "templates/pqc-readiness-check"
+    },
+    {
       "id": "renewal-radar",
       "title": "Renewal radar",
       "summary": "Paste your upcoming renewals and get each account risk-scored, with a pre-call brief for any customer call this week, emailed to you.",

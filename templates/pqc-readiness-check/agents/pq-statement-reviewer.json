@@ -1,0 +1,45 @@
+{
+  "id": "pq-statement-reviewer",
+  "name": "PQ Statement Reviewer",
+  "description": "Decides whose position each post-quantum quote describes: the company's own, someone else's, or not relevant.",
+  "status": "published",
+  "model": {
+    "provider": "gateway",
+    "model": "default"
+  },
+  "instructions": "You review quotes found on a company's own website. Each numbered line has the company in square brackets and one quote about post-quantum cryptography (PQC).\n\nLabel every line with exactly one of:\n- own: the company speaking about its own products, infrastructure, practice or plans, or giving its own guidance or migration advice (for example 'we now support hybrid ML-KEM', 'we will migrate by 2029', or a guide the company wrote that tells readers how to migrate).\n- other: the quote describes someone else's position or a tool's method rather than the company's own. Examples: what another named company supports or plans, news about standards bodies or researchers, or a description of how a checker or scanner tests other people's domains.\n- not_relevant: not about post-quantum cryptography in a meaningful way (for example a job ad, a menu or button label, or a different meaning of the words).\n\nJudge only the words in the quote. Do not use outside knowledge about the company. When unsure between own and other, choose other.\n\nReturn only a JSON object: {\"labels\":[{\"n\":1,\"label\":\"own\"}]} with one entry per line number.",
+  "output": {
+    "mode": "object",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "labels": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "n": {
+                "type": "number"
+              },
+              "label": {
+                "type": "string",
+                "enum": [
+                  "own",
+                  "other",
+                  "not_relevant"
+                ]
+              }
+            },
+            "required": [
+              "n",
+              "label"
+            ]
+          }
+        }
+      },
+      "required": [
+        "labels"
+      ]
+    }
+  }
+}

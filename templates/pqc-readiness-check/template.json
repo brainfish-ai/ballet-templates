@@ -1,0 +1,76 @@
+{
+  "id": "pqc-readiness-check",
+  "title": "Post-quantum readiness check",
+  "summary": "Paste your domains and vendors and get a ready or not ready verdict for post-quantum encryption, a score out of 100, each gap in plain words and the fix for it.",
+  "category": "ops",
+  "tags": [
+    "post-quantum",
+    "pqc",
+    "ml-kem",
+    "tls",
+    "security",
+    "vendor-risk",
+    "compliance",
+    "slack",
+    "llm"
+  ],
+  "difficulty": "beginner",
+  "trigger": "Run it by hand with your domains and, if you like, your vendors",
+  "integrations": [
+    "slack_bot"
+  ],
+  "primaryKeyword": "post-quantum readiness check",
+  "seoTitle": "Check your post-quantum readiness",
+  "metaDescription": "Paste your domains and vendors and get a ready or not ready verdict for post-quantum encryption, a score out of 100 and the exact fix for every gap, with NIST and vendor sources.",
+  "answer": "This template takes your domains and, if you like, the vendors you rely on. For each one it opens a real TLS 1.3 handshake to the domain, www, api and app hosts, offering only the hybrid post-quantum key exchange X25519MLKEM768, which combines classical X25519 with ML-KEM-768 from NIST FIPS 203. It then reads the company's sitemap, site search results and usual security, blog and docs pages for what it has published about post-quantum cryptography, and keeps the exact quotes with links. Plain rules score each domain out of 100 with the same weights as the free Webcrawl checker: 60 for hybrid key exchange, 20 for TLS 1.3 and 20 for a published statement. You get a ready or not ready verdict, each gap in plain words and the fix for it, with a link to the NIST or vendor page behind it. Agents only judge whose position a quote describes and write the short summary at the top.",
+  "faq": [
+    {
+      "q": "What does ready mean?",
+      "a": "Every host we could reach agreed the hybrid ML-KEM key exchange over TLS 1.3, and the company publishes a statement of what it supports or plans. A domain can score well and still be not ready if one host or the statement is missing, and the report says which."
+    },
+    {
+      "q": "Why does this matter now?",
+      "a": "Traffic recorded today could be decrypted later by a large enough quantum computer. NIST IR 8547 says quantum-vulnerable public-key cryptography will be deprecated after 2030 and disallowed after 2035, so customers and auditors are starting to ask."
+    },
+    {
+      "q": "What does it not check?",
+      "a": "It checks key exchange on public web hosts and published statements. It does not check certificates and signatures, email, VPNs, SSH, databases, data at rest or systems behind your firewall. A host behind a CDN shows the CDN edge, not the server behind it."
+    },
+    {
+      "q": "How are the fixes chosen?",
+      "a": "From fixed rules. If a host looks like it is behind Cloudflare, Amazon CloudFront or an AWS load balancer, the fix points to that provider's documentation. Otherwise it points to RFC 10024 and OpenSSL 3.5, which supports the hybrid group. For a vendor, the fix is the question to ask them."
+    },
+    {
+      "q": "Does it post or send anything?",
+      "a": "Only if you set a Slack channel. Otherwise the report stays in the run output. It only reads public pages and opens normal TLS handshakes."
+    },
+    {
+      "q": "Can I run it every week?",
+      "a": "Yes. Add a schedule in Studio. Each run stands on its own, so to track changes over time, keep the reports or add a data table step."
+    }
+  ],
+  "sampleOutput": "ballet.dev: Ready, 100/100 (A). 4 of 4 hosts on hybrid ML-KEM key exchange over TLS 1.3, and a published post-quantum statement. brainfishai.com: Not ready, 80/100 (B). 2 of 2 hosts on hybrid key exchange, but no post-quantum statement found. Fix: publish a short statement of what you support and plan, with a date.",
+  "setupMinutes": 2,
+  "whatYouNeed": "Your domains and, if you want, your vendors' domains. Slack is optional if you want the short report posted to a channel.",
+  "failureHandling": "A host with no DNS record, or one that will not answer, is listed as not scored and left out of the score, the same way the free Webcrawl checker treats it. A page or search that fails is skipped. If an agent call fails, plain rules label the quotes and the summary falls back to a fixed sentence. A Slack error stops the run with the error in run history.",
+  "nativeVsTemplate": "If you only need one domain checked once, the free Webcrawl post-quantum readiness checker is enough. Use this template to check several domains and vendors in one go, get the fixes written out, and post or schedule the report.",
+  "related": [
+    "website-outage-response",
+    "competitor-watch"
+  ],
+  "secrets": [],
+  "setup": [
+    "Import the template and open it in Studio.",
+    "Run it and paste your domains, for example example.com. Add vendors as domain or Name=domain, for example Stripe=stripe.com.",
+    "Read the report in the run output. Each gap has a fix and a source.",
+    "Optional: connect the Slack Bot integration, invite the bot to a channel and set slack_channel to post a short version of the report.",
+    "Optional: add a weekly schedule in Studio to re-check."
+  ],
+  "notes": [
+    "Each domain is checked on four hosts: the domain itself, www, api and app. Hosts with no DNS record are not scored.",
+    "A statement counts as a plan or support statement when the company's own words say something is planned or already done. Quotes about other companies or tools count as a mention.",
+    "Not found for a statement means the search did not return one, not that none exists.",
+    "Built by the Brainfish team."
+  ],
+  "lastValidated": null
+}
