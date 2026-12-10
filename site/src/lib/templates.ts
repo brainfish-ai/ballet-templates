@@ -199,6 +199,7 @@ const TEMPLATE_USE_CASE: Record<string, string> = {
   'crm-hygiene': 'data-management',
   'daily-api-digest-slack': 'data-management',
   'generic-webhook-relay': 'data-management',
+  'pqc-readiness-check': 'data-management',
   'mcp-linear-weekly-digest': 'project-management',
   'mcp-slack-thread-to-linear': 'project-management',
   'freshdesk-ticket-summary': 'tickets-incidents',
@@ -367,6 +368,14 @@ const TEMPLATE_SCENES: Record<string, TemplateScene> = {
     meta: '3 external meetings scheduled',
     chips: ['Calendar', '3 calls'],
     out: { label: 'Prep briefs ready', text: 'Company news, roles & talking points', chips: ['3 briefs'] },
+  },
+  'pqc-readiness-check': {
+    source: 'paste',
+    place: 'Your domains',
+    subject: 'example.com, www, api and app',
+    meta: 'TLS 1.3 handshake · X25519MLKEM768',
+    chips: ['4 hosts', 'Vendors', 'GitHub'],
+    out: { app: 'slack', label: 'Readiness report', text: 'Not ready · 90/100 · 1 gap with its fix', chips: ['Verdict', 'Fixes'] },
   },
   'renewal-radar': {
     source: 'google-calendar',

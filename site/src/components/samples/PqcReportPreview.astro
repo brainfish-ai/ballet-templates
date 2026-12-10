@@ -1,0 +1,602 @@
+---
+// Rendered preview of the post-quantum readiness report. Every value below is
+// copied from real runs of this template on 10 December 2026 (ballet.dev with
+// the GitHub scan, and brainfishai.com with an extra host and the GitHub scan).
+// Nothing here is made up; update it from a new run rather than editing values.
+import Icon from '../Icon.astro';
+
+type HostRow = { host: string; hybrid: boolean | null; tls: string | null; note?: string };
+type Domain = {
+  domain: string;
+  ready: boolean;
+  score: number;
+  grade: string;
+  parts: { label: string; got: number; max: number }[];
+  hosts: HostRow[];
+  statement: { found: boolean; text: string };
+  gaps: { gap: string; fix: string }[];
+  checklist?: string;
+};
+
+const domains: Domain[] = [
+  {
+    domain: 'ballet.dev',
+    ready: true,
+    score: 100,
+    grade: 'A',
+    parts: [
+      { label: 'Hybrid key exchange', got: 60, max: 60 },
+      { label: 'TLS 1.3', got: 20, max: 20 },
+      { label: 'Published statement', got: 20, max: 20 },
+    ],
+    hosts: [
+      { host: 'ballet.dev', hybrid: true, tls: '1.3' },
+      { host: 'www.ballet.dev', hybrid: true, tls: '1.3' },
+      { host: 'api.ballet.dev', hybrid: true, tls: '1.3' },
+      { host: 'app.ballet.dev', hybrid: true, tls: '1.3' },
+    ],
+    statement: {
+      found: true,
+      text: '3 quotes found in the post-quantum migration guide on ballet.dev/blog.',
+    },
+    gaps: [],
+  },
+  {
+    domain: 'brainfishai.com',
+    ready: false,
+    score: 80,
+    grade: 'B',
+    parts: [
+      { label: 'Hybrid key exchange', got: 60, max: 60 },
+      { label: 'TLS 1.3', got: 20, max: 20 },
+      { label: 'Published statement', got: 0, max: 20 },
+    ],
+    hosts: [
+      { host: 'brainfishai.com', hybrid: true, tls: '1.3' },
+      { host: 'www.brainfishai.com', hybrid: true, tls: '1.3' },
+      { host: 'api.brainfishai.com', hybrid: null, tls: null, note: 'no DNS record' },
+      { host: 'app.brainfishai.com', hybrid: null, tls: null, note: 'no DNS record' },
+    ],
+    statement: {
+      found: false,
+      text: 'No post-quantum statement or plan found on brainfishai.com.',
+    },
+    gaps: [
+      {
+        gap: 'No post-quantum statement found',
+        fix: 'Publish a short statement on your security or trust page: what has moved to post-quantum key exchange, what is left, and a target date.',
+      },
+    ],
+    checklist:
+      'https://webcrawl.app/guides/post-quantum-readiness/checklist?domain=brainfishai.com&gaps=statement',
+  },
+];
+
+const beyond = [
+  { kind: 'Mail', target: 'ballet.dev', server: 'aspmx.l.google.com', ok: true, result: 'Hybrid ML-KEM, TLS 1.3' },
+  { kind: 'Mail', target: 'brainfishai.com', server: 'aspmx.l.google.com', ok: true, result: 'Hybrid ML-KEM, TLS 1.3' },
+  { kind: 'SSH', target: 'github.com:22', server: 'f2518a05', ok: true, result: 'Offers mlkem768x25519-sha256' },
+  { kind: 'SSH', target: 'gitlab.com:22', server: 'GitLab-SSHD', ok: true, result: 'Offers mlkem768x25519-sha256' },
+  { kind: 'Extra host', target: 'api.github.com:443', server: '', ok: false, result: 'TLS 1.3, classical key exchange only' },
+];
+
+const inventory = [
+  { version: 'Node 20', where: '.github/workflows/test.yml:16', ready: false, status: 'Not ready' },
+  { version: 'Node 22', where: '.github/workflows/deploy-site.yml:37, :71, :140 and validate.yml:15', ready: null, status: 'Check deployed version' },
+  { version: 'Node 24', where: '.github/workflows/publish.yml:28', ready: null, status: 'Check deployed version' },
+  { version: 'Node >=20 (engines)', where: 'package.json:21', ready: null, status: 'Check deployed version' },
+  { version: 'Node 22.x (engines)', where: 'site/package.json:7', ready: null, status: 'Check deployed version' },
+];
+---
+
+<div class="rp">
+  <div class="rp-head">
+    <p class="rp-title">Post-quantum readiness report</p>
+    <p class="rp-meta">Real output from two runs on 10 December 2026</p>
+  </div>
+
+  <div class="rp-domains">
+    {domains.map(d => (
+      <article class="rp-card" aria-labelledby={`rp-${d.domain}`}>
+        <header class="rp-card-head">
+          <h3 class="rp-domain" id={`rp-${d.domain}`}>{d.domain}</h3>
+          <span class:list={['rp-verdict', d.ready ? 'is-ok' : 'is-bad']}>
+            <Icon name={d.ready ? 'check-circle' : 'x-circle'} weight="fill" size={15} />
+            {d.ready ? 'Ready' : 'Not ready'}
+          </span>
+        </header>
+
+        <div class="rp-score">
+          <p class="rp-score-num">
+            <span class="rp-big">{d.score}</span><span class="rp-of">/100</span>
+            <span class="rp-grade" aria-label={`Grade ${d.grade}`}>Grade {d.grade}</span>
+          </p>
+          <ul class="rp-parts">
+            {d.parts.map(p => (
+              <li class:list={[p.got < p.max && 'is-short']}>
+                <span>{p.label}</span>
+                <span class="rp-pts">{p.got}/{p.max}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <table class="rp-table">
+          <caption>Hosts checked</caption>
+          <thead>
+            <tr>
+              <th scope="col">Host</th>
+              <th scope="col">Hybrid ML-KEM</th>
+              <th scope="col">TLS</th>
+            </tr>
+          </thead>
+          <tbody>
+            {d.hosts.map(h => (
+              <tr>
+                <th scope="row" class="rp-host">{h.host}</th>
+                {h.hybrid === null ? (
+                  <td colspan="2" class="rp-muted">
+                    <span class="rp-state">
+                      <Icon name="minus-circle" size={14} />
+                      Not scored: {h.note}
+                    </span>
+                  </td>
+                ) : (
+                  <>
+                    <td>
+                      <span class:list={['rp-state', h.hybrid ? 'is-ok' : 'is-bad']}>
+                        <Icon name={h.hybrid ? 'check-circle' : 'x-circle'} weight="fill" size={14} />
+                        {h.hybrid ? 'Yes' : 'No'}
+                      </span>
+                    </td>
+                    <td>{h.tls}</td>
+                  </>
+                )}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+
+        <div class="rp-block">
+          <p class="rp-label">Statement</p>
+          <p class:list={['rp-state', 'rp-line', d.statement.found ? 'is-ok' : 'is-bad']}>
+            <Icon name={d.statement.found ? 'check-circle' : 'x-circle'} weight="fill" size={14} />
+            <span><strong>{d.statement.found ? 'Found.' : 'Not found.'}</strong> {d.statement.text}</span>
+          </p>
+        </div>
+
+        <div class="rp-block">
+          <p class="rp-label">Gaps</p>
+          {d.gaps.length === 0 ? (
+            <p class="rp-line rp-muted">None for what this check covers.</p>
+          ) : (
+            <ol class="rp-gaps">
+              {d.gaps.map(g => (
+                <li>
+                  <strong>{g.gap}.</strong>
+                  <span class="rp-fix"><span class="rp-fix-label">Fix:</span> {g.fix}</span>
+                </li>
+              ))}
+            </ol>
+          )}
+          {d.checklist && (
+            <a class="rp-checklist" href={d.checklist} target="_blank" rel="noopener">
+              Fix checklist for {d.domain}
+              <Icon name="arrow-up-right" size={13} />
+            </a>
+          )}
+        </div>
+      </article>
+    ))}
+  </div>
+
+  <div class="rp-extras">
+    <section class="rp-extra" aria-labelledby="rp-beyond">
+      <h3 class="rp-extra-h" id="rp-beyond">Beyond the website <span class="rp-tag">Not scored</span></h3>
+      <table class="rp-table rp-table-compact">
+        <caption class="rp-sr">Mail, SSH and extra host checks</caption>
+        <thead>
+          <tr>
+            <th scope="col">Check</th>
+            <th scope="col">Target</th>
+            <th scope="col">Result</th>
+          </tr>
+        </thead>
+        <tbody>
+          {beyond.map(b => (
+            <tr>
+              <td>{b.kind}</td>
+              <th scope="row" class="rp-host">
+                {b.target}
+                {b.server && <span class="rp-sub">{b.server}</span>}
+              </th>
+              <td>
+                <span class:list={['rp-state', b.ok ? 'is-ok' : 'is-bad']}>
+                  <Icon name={b.ok ? 'check-circle' : 'x-circle'} weight="fill" size={14} />
+                  {b.result}
+                </span>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
+
+    <section class="rp-extra" aria-labelledby="rp-inventory">
+      <h3 class="rp-extra-h" id="rp-inventory">Crypto inventory from GitHub <span class="rp-tag">Not scored</span></h3>
+      <p class="rp-line rp-muted">brainfish-ai/ballet-templates: 143 files read. File and line only, never contents.</p>
+      <table class="rp-table rp-table-compact">
+        <caption class="rp-sr">Runtime versions that decide post-quantum TLS</caption>
+        <thead>
+          <tr>
+            <th scope="col">Runtime</th>
+            <th scope="col">Where</th>
+            <th scope="col">Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {inventory.map(i => (
+            <tr>
+              <th scope="row" class="rp-host">{i.version}</th>
+              <td class="rp-path">{i.where}</td>
+              <td>
+                <span class:list={['rp-state', i.ready === false ? 'is-bad' : 'is-warn']}>
+                  <Icon name={i.ready === false ? 'x-circle' : 'warning-circle'} weight="fill" size={14} />
+                  {i.status}
+                </span>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
+  </div>
+</div>
+
+<style>
+  .rp {
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--paper-2, var(--surface-subtle));
+    padding: 18px;
+    display: grid;
+    gap: 16px;
+    font-size: 14px;
+    color: var(--ink);
+  }
+
+  .rp-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 4px 16px;
+  }
+
+  .rp-title {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 600;
+  }
+
+  .rp-meta {
+    margin: 0;
+    font-size: 12.5px;
+    color: var(--muted-2);
+  }
+
+  .rp-domains {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 14px;
+  }
+
+  .rp-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 16px;
+    display: grid;
+    gap: 14px;
+    align-content: start;
+    min-width: 0;
+  }
+
+  .rp-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .rp-domain {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    overflow-wrap: anywhere;
+  }
+
+  .rp-verdict {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    flex-shrink: 0;
+    padding: 3px 10px 3px 8px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 600;
+    border: 1px solid currentColor;
+  }
+
+  .rp-verdict.is-ok {
+    color: var(--green);
+    background: var(--green-wash);
+  }
+
+  .rp-verdict.is-bad {
+    color: #a3302a;
+    background: rgba(179, 38, 30, 0.07);
+  }
+
+  .rp-score {
+    display: grid;
+    gap: 8px;
+  }
+
+  .rp-score-num {
+    margin: 0;
+    display: flex;
+    align-items: baseline;
+    gap: 2px;
+  }
+
+  .rp-big {
+    font-size: 34px;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    line-height: 1;
+  }
+
+  .rp-of {
+    font-size: 14px;
+    color: var(--muted-2);
+  }
+
+  .rp-grade {
+    margin-left: 10px;
+    padding: 2px 8px;
+    border-radius: 6px;
+    background: var(--brand-wash);
+    border: 1px solid var(--brand-border);
+    color: var(--brand-soft);
+    font-size: 12.5px;
+    font-weight: 600;
+    align-self: center;
+  }
+
+  .rp-parts {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 3px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .rp-parts li {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 3px 0;
+    border-bottom: 1px dashed var(--line);
+  }
+
+  .rp-parts li:last-child {
+    border-bottom: 0;
+  }
+
+  .rp-pts {
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .rp-parts li.is-short .rp-pts {
+    color: #a3302a;
+  }
+
+  .rp-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+
+  .rp-table caption {
+    text-align: left;
+    font-size: 11.5px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted-2);
+    padding-bottom: 6px;
+  }
+
+  .rp-table th,
+  .rp-table td {
+    text-align: left;
+    padding: 7px 8px 7px 0;
+    border-top: 1px solid var(--line);
+    vertical-align: top;
+  }
+
+  .rp-table thead th {
+    border-top: 0;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--muted-2);
+    padding-top: 0;
+  }
+
+  .rp-host {
+    font-weight: 500;
+    color: var(--ink);
+    overflow-wrap: break-word;
+  }
+
+  .rp-sub {
+    display: block;
+    font-weight: 400;
+    font-size: 12px;
+    color: var(--muted-2);
+  }
+
+  .rp-path {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--muted);
+    overflow-wrap: anywhere;
+  }
+
+  .rp-state {
+    display: inline-flex;
+    align-items: flex-start;
+    gap: 5px;
+  }
+
+  .rp-state :global(svg) {
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .rp-state.is-ok :global(svg) {
+    color: var(--green);
+  }
+
+  .rp-state.is-bad :global(svg) {
+    color: #b3261e;
+  }
+
+  .rp-state.is-warn :global(svg) {
+    color: var(--amber);
+  }
+
+  .rp-muted {
+    color: var(--muted-2);
+  }
+
+  .rp-block {
+    display: grid;
+    gap: 6px;
+  }
+
+  .rp-label {
+    margin: 0;
+    font-size: 11.5px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted-2);
+  }
+
+  .rp-line {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  .rp-gaps {
+    margin: 0;
+    padding-left: 18px;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  .rp-fix {
+    display: block;
+    color: var(--muted);
+  }
+
+  .rp-fix-label {
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .rp-checklist {
+    justify-self: start;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-top: 2px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--brand-soft);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .rp-extras {
+    display: grid;
+    gap: 14px;
+  }
+
+  .rp-extra {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 14px 16px;
+    display: grid;
+    gap: 8px;
+    align-content: start;
+    min-width: 0;
+  }
+
+  .rp-extra-h {
+    margin: 0;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .rp-tag {
+    padding: 1px 7px;
+    border-radius: 999px;
+    border: 1px solid var(--line-strong);
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--muted-2);
+  }
+
+  .rp-sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  @media (min-width: 641px) {
+    .rp-table-compact td:last-child {
+      white-space: nowrap;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .rp {
+      padding: 12px;
+    }
+
+    .rp-card,
+    .rp-extra {
+      padding: 14px 12px;
+    }
+  }
+</style>
