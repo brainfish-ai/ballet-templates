@@ -83,15 +83,17 @@ const breadcrumbStructured = {
     },
   ],
 };
-
-const structured = [itemListStructured, breadcrumbStructured];
 ---
 
 <Base 
   title={pageTitle}
   description={metaDescription}
-  structuredData={structured}
 >
+  <Fragment slot="head">
+    <script type="application/ld+json" set:html={JSON.stringify(itemListStructured)} />
+    <script type="application/ld+json" set:html={JSON.stringify(breadcrumbStructured)} />
+  </Fragment>
+
   <SiteHeader />
   
   <main class="main-container">
