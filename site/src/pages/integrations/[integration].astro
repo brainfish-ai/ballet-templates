@@ -5,6 +5,7 @@ import SiteFooter from '../../components/SiteFooter.astro';
 import AppGlyph from '../../components/AppGlyph.astro';
 import {
   formatIntegration,
+  integrationSlug,
   getAllTemplates,
 } from '../../lib/templates';
 import { abs, path } from '../../lib/paths';
@@ -22,7 +23,7 @@ export function getStaticPaths() {
   return Object.entries(integrationsCount)
     .filter(([_, count]) => count >= 2)
     .map(([integration]) => ({
-      params: { integration },
+      params: { integration: integrationSlug(integration) },
       props: { integration },
     }));
 }

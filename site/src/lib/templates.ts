@@ -452,6 +452,16 @@ export function formatIntegration(id: string): string {
   );
 }
 
+/** Map integration IDs to clean URL slugs */
+const INTEGRATION_URL_SLUGS: Record<string, string> = {
+  'slack_bot': 'slack',
+  'google_sheets': 'google-sheets',
+};
+
+export function integrationSlug(id: string): string {
+  return INTEGRATION_URL_SLUGS[id] ?? id;
+}
+
 function formatModelLabel(modelId: string): string {
   const bare = modelId.includes('/') ? modelId.split('/').pop()! : modelId;
   const known: Record<string, string> = {

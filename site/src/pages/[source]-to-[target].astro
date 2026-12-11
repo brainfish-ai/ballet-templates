@@ -1,0 +1,331 @@
+---
+import Base from '../layouts/Base.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import AppGlyph from '../components/AppGlyph.astro';
+import {
+  formatIntegration,
+  integrationSlug,
+  getAllTemplates,
+  type TemplateDetail,
+} from '../lib/templates';
+import { abs, path } from '../lib/paths';
+
+export function getStaticPaths() {
+  const templates = getAllTemplates();
+  const pairCounts: Record<string, number> = {};
+  
+  templates.forEach(t => {
+    for (let i = 0; i < t.integrations.length; i++) {
+      for (let j = i + 1; j < t.integrations.length; j++) {
+        const pair = `${integrationSlug(t.integrations[i]!)}-to-${integrationSlug(t.integrations[j]!)}`;
+        pairCounts[pair] = (pairCounts[pair] || 0) + 1;
+      }
+    }
+  });
+  
+  return Object.entries(pairCounts)
+    .filter(([_, count]) => count >= 2)
+    .map(([pair]) => {
+      const [appA, appB] = pair.split('-to-');
+      return {
+        params: { source: appA, target: appB },
+        props: { appA, appB },
+      };
+    });
+}
+
+interface Props {
+  appA: string;
+  appB: string;
+}
+
+const { appA, appB } = Astro.props;
+
+const appALabel = formatIntegration(appA);
+const appBLabel = formatIntegration(appB);
+
+const matchingTemplates = getAllTemplates().filter(t => {
+  const slugs = t.integrations.map(integrationSlug);
+  return slugs.includes(appA) && slugs.includes(appB);
+});
+
+const pageTitle = `${appALabel} to ${appBLabel} Automation Templates`;
+const metaDescription = `${matchingTemplates.length} no-code automation templates that connect ${appALabel} and ${appBLabel}. Deterministic steps, approval gates, full run logs.`;
+
+const aeoAnswer = `These are Ballet automation templates that connect ${appALabel} and ${appBLabel}. Each template uses Ballet's native ${appALabel} and ${appBLabel} connectors with one-click OAuth setup. The automations follow Ballet's wedge pattern: deterministic steps in code, AI only at decision points, human approval gates before writes or sends, and full run logs. They start with a trigger (webhook, schedule, or manual), execute TypeScript steps that call ${appALabel} and ${appBLabel} APIs via metaphor.integration(), and log every run with inputs, outputs, and errors. You import a template into your workspace, connect ${appALabel} and ${appBLabel} with OAuth (no API keys needed), and it's ready to run.`;
+
+const structured = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name: pageTitle,
+  description: metaDescription,
+  numberOfItems: matchingTemplates.length,
+  itemListElement: matchingTemplates.map((t, i) => ({
+    '@type': 'ListItem',
+    position: i + 1,
+    item: {
+      '@type': 'SoftwareApplication',
+      name: t.title,
+      description: t.summary,
+      url: abs(path(`/${t.id}/`)),
+      applicationCategory: 'BusinessApplication',
+      offers: {
+        '@type': 'Offer',
+        price: '0',
+        priceCurrency: 'USD',
+      },
+    },
+  })),
+};
+---
+
+<Base 
+  title={pageTitle}
+  description={metaDescription}
+  structuredData={structured}
+>
+  <SiteHeader />
+  
+  <main class="main-container">
+    <div class="integration-header">
+      <div class="integration-title-row">
+        <AppGlyph app={appA} size={48} />
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="5" y1="12" x2="19" y2="12"></line>
+          <polyline points="12 5 19 12 12 19"></polyline>
+        </svg>
+        <AppGlyph app={appB} size={48} />
+        <h1 class="integration-title">{appALabel} to {appBLabel} Automations</h1>
+      </div>
+      
+      <p class="integration-lead">
+        {matchingTemplates.length} automation templates connecting {appALabel} and {appBLabel}. 
+        Each template uses deterministic steps, approval gates, and full run logs.
+      </p>
+      
+      <div class="aeo-answer">
+        <details open>
+          <summary><strong>What are these?</strong></summary>
+          <p>{aeoAnswer}</p>
+        </details>
+      </div>
+    </div>
+
+    <section class="template-grid-section">
+      <ul class="template-grid">
+        {matchingTemplates.map(t => (
+          <li class="template-card">
+            <a href={path(`/${t.id}/`)} class="card-link">
+              <div class="card-header">
+                <div class="card-integrations">
+                  {t.integrations.slice(0, 3).map(intg => (
+                    <AppGlyph app={intg} size={20} />
+                  ))}
+                  {t.integrations.length > 3 && (
+                    <span class="card-more">+{t.integrations.length - 3}</span>
+                  )}
+                </div>
+                <span class="card-category">{t.category}</span>
+              </div>
+              
+              <h3 class="card-title">{t.title}</h3>
+              <p class="card-summary">{t.summary}</p>
+              
+              <div class="card-meta">
+                <span class="card-steps">{t.steps} steps</span>
+                {t.difficulty && <span class="card-difficulty">{t.difficulty}</span>}
+              </div>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="integration-cta-section">
+      <h2>Ready to connect {appALabel} and {appBLabel}?</h2>
+      <p>Import any template, connect your accounts with one-click OAuth, and it's ready to run.</p>
+      <a href="https://ballet.run/signup" class="cta-button">Start free</a>
+    </section>
+  </main>
+
+  <SiteFooter />
+</Base>
+
+<style>
+  .main-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem;
+  }
+
+  .integration-header {
+    margin-bottom: 3rem;
+  }
+
+  .integration-title-row {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .integration-title {
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: #0f172a;
+    margin: 0;
+  }
+
+  .integration-lead {
+    font-size: 1.25rem;
+    color: #475569;
+    margin-bottom: 1.5rem;
+    line-height: 1.6;
+  }
+
+  .aeo-answer {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 1.5rem;
+  }
+
+  .aeo-answer summary {
+    cursor: pointer;
+    color: #0f172a;
+    margin-bottom: 0.75rem;
+  }
+
+  .aeo-answer p {
+    color: #475569;
+    line-height: 1.7;
+    margin: 0;
+  }
+
+  .template-grid-section {
+    margin-bottom: 4rem;
+  }
+
+  .template-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 1.5rem;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .template-card {
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    transition: all 0.2s;
+  }
+
+  .template-card:hover {
+    border-color: #94a3b8;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  }
+
+  .card-link {
+    display: block;
+    padding: 1.5rem;
+    text-decoration: none;
+    color: inherit;
+  }
+
+  .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+  }
+
+  .card-integrations {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+  }
+
+  .card-more {
+    font-size: 0.75rem;
+    color: #64748b;
+  }
+
+  .card-category {
+    font-size: 0.75rem;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .card-title {
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: #0f172a;
+    margin: 0 0 0.5rem;
+  }
+
+  .card-summary {
+    font-size: 0.9375rem;
+    color: #64748b;
+    line-height: 1.5;
+    margin: 0 0 1rem;
+  }
+
+  .card-meta {
+    display: flex;
+    gap: 1rem;
+    font-size: 0.875rem;
+    color: #94a3b8;
+  }
+
+  .integration-cta-section {
+    text-align: center;
+    padding: 3rem 2rem;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border-radius: 12px;
+    color: white;
+  }
+
+  .integration-cta-section h2 {
+    font-size: 2rem;
+    margin: 0 0 1rem;
+  }
+
+  .integration-cta-section p {
+    font-size: 1.125rem;
+    opacity: 0.95;
+    margin: 0 0 2rem;
+  }
+
+  .cta-button {
+    display: inline-block;
+    padding: 1rem 2rem;
+    background: white;
+    color: #667eea;
+    font-weight: 600;
+    border-radius: 8px;
+    text-decoration: none;
+    transition: transform 0.2s;
+  }
+
+  .cta-button:hover {
+    transform: translateY(-2px);
+  }
+
+  @media (max-width: 768px) {
+    .integration-title {
+      font-size: 1.75rem;
+    }
+
+    .template-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .integration-cta-section h2 {
+      font-size: 1.5rem;
+    }
+  }
+</style>

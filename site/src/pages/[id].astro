@@ -7,6 +7,7 @@ import AppGlyph from '../components/AppGlyph.astro';
 import PqcReportPreview from '../components/samples/PqcReportPreview.astro';
 import {
   formatIntegration,
+  integrationSlug,
   getAllTemplates,
   type TemplateDetail,
   getPlaybookLink,
@@ -410,7 +411,7 @@ const jsonLd = {
               return getAllTemplates().filter(t => t.integrations.includes(intg)).length >= 2;
             }).map(intg => (
               <li class="related-item">
-                <a href={path(`/integrations/${intg}/`)} class="related-link">
+                <a href={path(`/integrations/${integrationSlug(intg)}/`)} class="related-link">
                   <div style="display: flex; align-items: center; gap: 10px;">
                     <AppGlyph app={intg} size={16} />
                     <strong class="related-title">{formatIntegration(intg)} automation templates</strong>
