@@ -1,7 +1,5 @@
 const { sync_since } = input_data as { sync_since: string };
 
-const sf = await metaphor.integration('salesforce', 'query');
-
 const accountQuery = `
   SELECT Id, Name, Website, Industry, AnnualRevenue, NumberOfEmployees, 
          BillingStreet, BillingCity, BillingState, BillingPostalCode, BillingCountry,
@@ -22,10 +20,17 @@ const contactQuery = `
   LIMIT 100
 `;
 
-const accountResult = await sf.query(accountQuery);
-const contactResult = await sf.query(contactQuery);
+const accountRes = await metaphor.integration('salesforce', 'query', { soql: accountQuery });
+if (!accountRes.ok) {
+  throw new Error(`Salesforce Account query failed: ${accountRes.error?.message ?? 'unknown error'}`);
+}
+
+const contactRes = await metaphor.integration('salesforce', 'query', { soql: contactQuery });
+if (!contactRes.ok) {
+  throw new Error(`Salesforce Contact query failed: ${contactRes.error?.message ?? 'unknown error'}`);
+}
 
 const result = {
-  accounts: accountResult.records || [],
-  contacts: contactResult.records || [],
+  accounts: (accountRes.data as { records?: unknown[] })?.records || [],
+  contacts: (contactRes.data as { records?: unknown[] })?.records || [],
 };

@@ -19,10 +19,16 @@ if (scoreValue >= 70) {
   owner = 'revops@example.com';
 }
 
-const hubspot = await metaphor.integration('hubspot', 'update');
-await hubspot.updateContact(String(lead.id), {
-  hs_lead_status: route === 'sales_queue' ? 'SQL' : 'MQL',
-  lead_score: scoreValue,
+const updateRes = await metaphor.integration('hubspot', 'contacts.update', {
+  contactId: String(lead.id),
+  properties: {
+    hs_lead_status: route === 'sales_queue' ? 'SQL' : 'MQL',
+    lead_score: scoreValue,
+  },
 });
+
+if (!updateRes.ok) {
+  throw new Error(`HubSpot contact update failed: ${updateRes.error?.message ?? 'unknown error'}`);
+}
 
 const result = { route, owner, score: scoreValue };

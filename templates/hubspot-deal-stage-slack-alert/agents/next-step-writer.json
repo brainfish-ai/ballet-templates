@@ -1,13 +1,18 @@
 {
   "id": "next-step-writer",
   "name": "Next Step Writer",
-  "description": "Writes next-step notes for stuck HubSpot deals",
-  "instructions": "You are a sales assistant writing next-step notes for stuck deals. Given deal details, return a JSON object with `next_step` (1-2 sentence actionable suggestion for the deal owner). Focus on specific actions like scheduling a call, sending a proposal, or addressing blockers. Do not make up facts beyond what is provided.",
-  "model": {
-    "provider": "anthropic",
-    "model": "default"
-  },
-  "responseFormat": {
-    "type": "json_object"
+  "description": "Suggests actionable next steps for stuck deals.",
+  "status": "published",
+  "model": { "provider": "gateway", "model": "default" },
+  "instructions": "Suggest a specific action the owner can take to move a stuck deal forward.\n\nGiven deal details (name, stage, amount, close date, company), return JSON with:\n- next_step: 1-2 sentence actionable suggestion",
+  "output": {
+    "mode": "object",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "next_step": { "type": "string" }
+      },
+      "required": ["next_step"]
+    }
   }
 }

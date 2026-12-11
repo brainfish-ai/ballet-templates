@@ -15,8 +15,7 @@ Description: ${deal.description || 'No description'}
 
 Write a brief, professional follow-up email (3-4 sentences) that re-engages the prospect without being pushy. Reference the opportunity context and ask an open-ended question.`;
 
-  const agent = await metaphor.agent('follow-up-drafter');
-  const response = await agent.run({ prompt: context });
+  const response = await metaphor.agent('follow-up-drafter', { prompt: context });
   
   drafts.push({
     deal_id: deal.id,

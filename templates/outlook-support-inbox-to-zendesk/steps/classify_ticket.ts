@@ -8,9 +8,9 @@ Body: ${email.body}
 
 Extract:
 - category: One of "Billing", "Technical", "Account", "General"
-- priority: One of "Low", "Medium", "High" (High for urgent, blocker, or angry customers)`;
+- priority: One of "low", "normal", "high", "urgent"
+- type: One of "question", "incident", "problem", "task"`;
 
-const agent = await metaphor.agent('ticket-classifier');
-const response = await agent.run({ prompt: context });
+const response = await metaphor.agent('support-classifier', { prompt: context });
 
 const result = { classification: response };

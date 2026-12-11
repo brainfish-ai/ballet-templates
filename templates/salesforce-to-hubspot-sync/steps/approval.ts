@@ -16,7 +16,8 @@ const summary = `${conflicts.length} records would overwrite existing HubSpot da
   `\n\n${mapped.length} new records ready to sync.`;
 
 const approved = await metaphor.waitForInput({
-  message: summary,
+  prompt: 'Review Salesforce to HubSpot sync conflicts',
+  details: summary,
   schema: {
     type: 'object',
     properties: {

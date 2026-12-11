@@ -18,7 +18,6 @@ Company: ${deal.company_name}
 
 Suggest a specific action the owner can take to move the deal forward.`;
 
-const agent = await metaphor.agent('next-step-writer');
-const response = await agent.run({ prompt: context });
+const response = await metaphor.agent('next-step-writer', { prompt: context });
 
 const result = { next_step: response.next_step };

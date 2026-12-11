@@ -1,43 +1,49 @@
 const { account_ids } = input_data as { account_ids: string[] };
 
-const accounts = [];
+const accountList = account_ids.map((id) => `'${id}'`).join(',');
 
-for (const account_id of account_ids) {
-  const sf = await metaphor.integration('salesforce', 'query');
+const sfQuery = `
+  SELECT Id, Name, Industry, AnnualRevenue, NumberOfEmployees, 
+         Account_Health_Score__c, Last_Activity_Date__c
+  FROM Account
+  WHERE Id IN (${accountList})
+`;
+
+const sfRes = await metaphor.integration('salesforce', 'query', { soql: sfQuery });
+if (!sfRes.ok) {
+  throw new Error(`Salesforce query failed: ${sfRes.error?.message ?? 'unknown error'}`);
+}
+
+const accounts = (sfRes.data as { records?: unknown[] })?.records || [];
+
+const enrichedAccounts = [];
+
+for (const account of accounts) {
+  const acc = account as Record<string, unknown>;
   
-  const accountQuery = `
-    SELECT Id, Name, AnnualRevenue, CSM__c, Last_Login__c, 
-           Product_Usage_Score__c, NPS_Score__c
-    FROM Account
-    WHERE Id = '${account_id}'
-  `;
-  const accountResult = await sf.query(accountQuery);
-  const account = accountResult.records?.[0];
+  const zendeskRes = await metaphor.integration('zendesk', 'organizations.search', {
+    name: String(acc.Name),
+  });
   
-  if (!account) continue;
+  const zendesk = zendeskRes.ok ? (zendeskRes.data as { organizations?: unknown[] })?.organizations?.[0] : null;
   
-  const zendesk = await metaphor.integration('zendesk', 'search');
-  const ticketsQuery = `type:ticket requester:${account.Name} created>30days`;
-  const ticketsResult = await zendesk.search({ query: ticketsQuery });
-  const openTickets = ticketsResult.results?.filter((t: { status: string }) => t.status === 'open').length || 0;
+  const stripeRes = await metaphor.integration('stripe', 'customers.search', {
+    query: `name:'${acc.Name}'`,
+    limit: 1,
+  });
   
-  const stripe = await metaphor.integration('stripe', 'retrieve');
-  const customer = await stripe.retrieveCustomer({ query: { email: account.Name } });
-  const subscriptionActive = customer.subscriptions?.data?.[0]?.status === 'active';
-  const lastPaymentFailed = customer.invoice_settings?.default_payment_method === null;
+  const stripe = stripeRes.ok ? (stripeRes.data as { data?: unknown[] })?.data?.[0] : null;
   
-  accounts.push({
-    id: account.Id,
-    name: account.Name,
-    revenue: account.AnnualRevenue,
-    csm: account.CSM__c,
-    last_login_days: account.Last_Login__c ? Math.floor((Date.now() - new Date(account.Last_Login__c).getTime()) / (1000 * 60 * 60 * 24)) : 999,
-    usage_score: account.Product_Usage_Score__c || 0,
-    nps: account.NPS_Score__c,
-    open_tickets: openTickets,
-    subscription_active: subscriptionActive,
-    payment_failed: lastPaymentFailed,
+  enrichedAccounts.push({
+    sf_id: acc.Id,
+    name: acc.Name,
+    industry: acc.Industry,
+    revenue: acc.AnnualRevenue,
+    employees: acc.NumberOfEmployees,
+    last_activity: acc.Last_Activity_Date__c,
+    support_tickets: zendesk ? (zendesk as Record<string, unknown>).ticket_count : 0,
+    stripe_mrr: stripe ? (stripe as Record<string, unknown>).mrr : null,
   });
 }
 
-const result = { accounts };
+const result = { accounts: enrichedAccounts };

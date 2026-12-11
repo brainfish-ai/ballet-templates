@@ -1,7 +1,5 @@
 const { approved } = input_data as { approved: Array<Record<string, unknown>> };
 
-const hubspot = await metaphor.integration('hubspot', 'upsert');
-
 const syncedCompanies = [];
 const syncedContacts = [];
 
@@ -18,10 +16,20 @@ for (const record of approved) {
     };
     
     if (record.hs_id) {
-      await hubspot.updateCompany(record.hs_id, payload);
+      const res = await metaphor.integration('hubspot', 'companies.update', { 
+        companyId: String(record.hs_id), 
+        properties: payload,
+      });
+      if (!res.ok) {
+        throw new Error(`HubSpot company update failed for ${record.sf_id}: ${res.error?.message ?? 'unknown error'}`);
+      }
       syncedCompanies.push({ sf_id: record.sf_id, hs_id: record.hs_id, action: 'updated' });
     } else {
-      const created = await hubspot.createCompany(payload);
+      const res = await metaphor.integration('hubspot', 'companies.create', { properties: payload });
+      if (!res.ok) {
+        throw new Error(`HubSpot company create failed for ${record.sf_id}: ${res.error?.message ?? 'unknown error'}`);
+      }
+      const created = res.data as { id: string };
       syncedCompanies.push({ sf_id: record.sf_id, hs_id: created.id, action: 'created' });
     }
   } else if (record.type === 'contact') {
@@ -37,10 +45,20 @@ for (const record of approved) {
     };
     
     if (record.hs_id) {
-      await hubspot.updateContact(record.hs_id, payload);
+      const res = await metaphor.integration('hubspot', 'contacts.update', { 
+        contactId: String(record.hs_id), 
+        properties: payload,
+      });
+      if (!res.ok) {
+        throw new Error(`HubSpot contact update failed for ${record.sf_id}: ${res.error?.message ?? 'unknown error'}`);
+      }
       syncedContacts.push({ sf_id: record.sf_id, hs_id: record.hs_id, action: 'updated' });
     } else {
-      const created = await hubspot.createContact(payload);
+      const res = await metaphor.integration('hubspot', 'contacts.create', { properties: payload });
+      if (!res.ok) {
+        throw new Error(`HubSpot contact create failed for ${record.sf_id}: ${res.error?.message ?? 'unknown error'}`);
+      }
+      const created = res.data as { id: string };
       syncedContacts.push({ sf_id: record.sf_id, hs_id: created.id, action: 'created' });
     }
   }

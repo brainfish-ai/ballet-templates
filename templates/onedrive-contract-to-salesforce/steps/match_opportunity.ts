@@ -1,48 +1,22 @@
 const { file } = input_data as { file: Record<string, unknown> };
 
-const fileName = String(file.name);
-
-const match = fileName.match(/([A-Z]{3,}[-_\s]\d+)/i);
-const opportunityName = match ? match[1].replace(/[-_\s]/g, ' ') : null;
-
-if (!opportunityName) {
-  const result = { 
-    opportunity: null, 
-    reason: 'Could not extract opportunity name from filename',
-  };
-  return;
-}
-
-const sf = await metaphor.integration('salesforce', 'query');
+const fileName = String(file.name).toLowerCase();
+const opportunityName = fileName.replace(/\.pdf|\.docx|\.doc/gi, '').replace(/_|-/g, ' ');
 
 const query = `
-  SELECT Id, Name, StageName, Amount, CloseDate, Account.Name, Owner.Email
+  SELECT Id, Name, StageName, CloseDate, Amount
   FROM Opportunity
   WHERE Name LIKE '%${opportunityName}%'
-  AND IsClosed = false
-  LIMIT 1
+  AND StageName IN ('Proposal/Price Quote', 'Negotiation/Review', 'Closed Won')
+  ORDER BY LastModifiedDate DESC
+  LIMIT 5
 `;
 
-const result_query = await sf.query(query);
-const opp = result_query.records?.[0];
-
-if (!opp) {
-  const result = { 
-    opportunity: null, 
-    reason: `No open opportunity found matching "${opportunityName}"`,
-  };
-  return;
+const res = await metaphor.integration('salesforce', 'query', { soql: query });
+if (!res.ok) {
+  throw new Error(`Salesforce query failed: ${res.error?.message ?? 'unknown error'}`);
 }
 
-const result = {
-  opportunity: {
-    id: opp.Id,
-    name: opp.Name,
-    stage: opp.StageName,
-    amount: opp.Amount,
-    close_date: opp.CloseDate,
-    account_name: (opp.Account as Record<string, unknown>)?.Name,
-    owner_email: (opp.Owner as Record<string, unknown>)?.Email,
-  },
-  reason: null,
-};
+const opportunities = (res.data as { records?: unknown[] })?.records || [];
+
+const result = { opportunities };

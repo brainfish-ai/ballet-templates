@@ -8,7 +8,6 @@ Body: ${email.body}
 
 Write a brief summary suitable for a CRM activity record.`;
 
-const agent = await metaphor.agent('email-summarizer');
-const response = await agent.run({ prompt: context });
+const response = await metaphor.agent('email-summarizer', { prompt: context });
 
 const result = { summary: response.summary };

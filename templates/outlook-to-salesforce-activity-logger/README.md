@@ -26,7 +26,7 @@ Integrations: `outlook`, `salesforce`
 
 Agents (created for you on import; edit them in Studio):
 
-- `email-summarizer`: Summarizes email content for Salesforce activity logs
+- `email-summarizer`: Summarizes emails for CRM activity logs.
 
 ## Setup
 

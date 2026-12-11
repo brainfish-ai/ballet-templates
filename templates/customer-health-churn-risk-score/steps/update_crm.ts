@@ -1,19 +1,24 @@
-const { approved_accounts } = input_data as { approved_accounts: Array<Record<string, unknown>> };
+const { approved } = input_data as { approved: Array<Record<string, unknown>> };
 
-if (approved_accounts.length === 0) {
+if (approved.length === 0) {
   const result = { updated: 0 };
   return;
 }
 
-const sf = await metaphor.integration('salesforce', 'update');
-
-for (const account of approved_accounts) {
-  await sf.update('Account', {
-    Id: account.id,
-    Health_Score__c: account.health_score,
-    Health_Status__c: account.health_status,
-    Risk_Notes__c: account.risk_explanation || '',
+for (const account of approved) {
+  const res = await metaphor.integration('salesforce', 'records.update', {
+    sobject: 'Account',
+    id: String(account.account_id),
+    fields: {
+      Churn_Risk_Score__c: account.risk_score,
+      Churn_Risk_Level__c: account.risk_level,
+      Last_Scored_Date__c: new Date().toISOString().split('T')[0],
+    },
   });
+
+  if (!res.ok) {
+    throw new Error(`Salesforce update failed for ${account.account_name}: ${res.error?.message ?? 'unknown error'}`);
+  }
 }
 
-const result = { updated: approved_accounts.length };
+const result = { updated: approved.length };

@@ -1,7 +1,5 @@
 const { opportunity_id } = input_data as { opportunity_id: string };
 
-const sf = await metaphor.integration('salesforce', 'query');
-
 const query = `
   SELECT Id, Name, Amount, CloseDate, StageName,
          Account.Name, Account.Industry, Account.AnnualRevenue, Account.NumberOfEmployees,
@@ -10,8 +8,12 @@ const query = `
   WHERE Id = '${opportunity_id}'
 `;
 
-const result_query = await sf.query(query);
-const opp = result_query.records?.[0];
+const res = await metaphor.integration('salesforce', 'query', { soql: query });
+if (!res.ok) {
+  throw new Error(`Salesforce query failed: ${res.error?.message ?? 'unknown error'}`);
+}
+
+const opp = ((res.data as { records?: unknown[] })?.records || [])[0];
 
 if (!opp) {
   throw new Error(`Opportunity ${opportunity_id} not found`);
@@ -19,16 +21,16 @@ if (!opp) {
 
 const result = {
   opportunity: {
-    id: opp.Id,
-    name: opp.Name,
-    amount: opp.Amount,
-    close_date: opp.CloseDate,
-    stage: opp.StageName,
-    account_name: (opp.Account as Record<string, unknown>)?.Name,
-    account_industry: (opp.Account as Record<string, unknown>)?.Industry,
-    account_revenue: (opp.Account as Record<string, unknown>)?.AnnualRevenue,
-    account_employees: (opp.Account as Record<string, unknown>)?.NumberOfEmployees,
-    owner_name: (opp.Owner as Record<string, unknown>)?.Name,
-    owner_email: (opp.Owner as Record<string, unknown>)?.Email,
+    id: (opp as Record<string, unknown>).Id,
+    name: (opp as Record<string, unknown>).Name,
+    amount: (opp as Record<string, unknown>).Amount,
+    close_date: (opp as Record<string, unknown>).CloseDate,
+    stage: (opp as Record<string, unknown>).StageName,
+    account_name: ((opp as Record<string, unknown>).Account as Record<string, unknown>)?.Name,
+    account_industry: ((opp as Record<string, unknown>).Account as Record<string, unknown>)?.Industry,
+    account_revenue: ((opp as Record<string, unknown>).Account as Record<string, unknown>)?.AnnualRevenue,
+    account_employees: ((opp as Record<string, unknown>).Account as Record<string, unknown>)?.NumberOfEmployees,
+    owner_name: ((opp as Record<string, unknown>).Owner as Record<string, unknown>)?.Name,
+    owner_email: ((opp as Record<string, unknown>).Owner as Record<string, unknown>)?.Email,
   },
 };

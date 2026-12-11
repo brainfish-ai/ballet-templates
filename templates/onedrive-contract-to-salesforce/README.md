@@ -27,7 +27,7 @@ Integrations: `onedrive`, `salesforce`
 
 Agents (created for you on import; edit them in Studio):
 
-- `contract-extractor`: Extracts key terms from signed contracts
+- `contract-extractor`: Extracts key terms from contract documents.
 
 ## Setup
 

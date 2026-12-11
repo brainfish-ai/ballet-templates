@@ -6,11 +6,12 @@ const summary = `${drafts.length} follow-up email drafts ready for review:\n\n` 
   ).join('\n---\n\n');
 
 const approved = await metaphor.waitForInput({
-  message: summary,
+  prompt: 'Review follow-up emails before sending',
+  details: summary,
   schema: {
     type: 'object',
     properties: {
-      proceed: { type: 'boolean', description: 'Approve and save drafts to Outlook' },
+      proceed: { type: 'boolean', description: 'Approve and send follow-up emails via Outlook' },
     },
     required: ['proceed'],
   },

@@ -1,7 +1,5 @@
 const { email } = input_data as { email: Record<string, unknown> };
 
-const sf = await metaphor.integration('salesforce', 'query');
-
 const fromEmail = String(email.from).toLowerCase();
 
 const contactQuery = `
@@ -19,26 +17,37 @@ const leadQuery = `
   LIMIT 1
 `;
 
-const contactResult = await sf.query(contactQuery);
-const leadResult = await sf.query(leadQuery);
+const contactRes = await metaphor.integration('salesforce', 'query', { soql: contactQuery });
+if (!contactRes.ok) {
+  throw new Error(`Salesforce Contact query failed: ${contactRes.error?.message ?? 'unknown error'}`);
+}
+
+const leadRes = await metaphor.integration('salesforce', 'query', { soql: leadQuery });
+if (!leadRes.ok) {
+  throw new Error(`Salesforce Lead query failed: ${leadRes.error?.message ?? 'unknown error'}`);
+}
 
 let match = null;
 
-if (contactResult.records && contactResult.records.length > 0) {
-  const contact = contactResult.records[0] as Record<string, unknown>;
+const contactRecords = (contactRes.data as { records?: unknown[] })?.records || [];
+if (contactRecords.length > 0) {
+  const contact = contactRecords[0] as Record<string, unknown>;
   match = {
     type: 'Contact',
     id: contact.Id,
     name: contact.Name,
     account_id: contact.AccountId,
   };
-} else if (leadResult.records && leadResult.records.length > 0) {
-  const lead = leadResult.records[0] as Record<string, unknown>;
-  match = {
-    type: 'Lead',
-    id: lead.Id,
-    name: lead.Name,
-  };
+} else {
+  const leadRecords = (leadRes.data as { records?: unknown[] })?.records || [];
+  if (leadRecords.length > 0) {
+    const lead = leadRecords[0] as Record<string, unknown>;
+    match = {
+      type: 'Lead',
+      id: lead.Id,
+      name: lead.Name,
+    };
+  }
 }
 
 const result = { match };

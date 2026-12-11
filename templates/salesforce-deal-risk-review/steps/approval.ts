@@ -6,7 +6,8 @@ const summary = `${scored_deals.length} at-risk deals require Salesforce update 
   ).join('\n');
 
 const approved = await metaphor.waitForInput({
-  message: summary,
+  prompt: 'Review at-risk deals before Salesforce update',
+  details: summary,
   schema: {
     type: 'object',
     properties: {

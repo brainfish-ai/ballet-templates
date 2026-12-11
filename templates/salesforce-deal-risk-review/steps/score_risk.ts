@@ -16,8 +16,7 @@ Days to close: ${deal.days_to_close}
 
 Score the risk from 1 (low) to 10 (high) and provide a 1-sentence reason.`;
 
-  const agent = await metaphor.agent('deal-risk-scorer');
-  const response = await agent.run({ prompt });
+  const response = await metaphor.agent('deal-risk-scorer', { prompt });
   
   scoredDeals.push({
     ...deal,

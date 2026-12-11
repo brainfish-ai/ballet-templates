@@ -28,7 +28,8 @@ Integrations: `salesforce`, `zendesk`, `stripe`, `slack_bot`
 
 Agents (created for you on import; edit them in Studio):
 
-- `risk-explainer`: Explains customer health risk drivers in plain language
+- `churn-explainer`: Explains churn risk in plain language for CS teams.
+- `churn-scorer`: Scores customer churn risk from activity and support metrics.
 
 ## Setup
 

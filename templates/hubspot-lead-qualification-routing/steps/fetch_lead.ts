@@ -1,13 +1,26 @@
 const { contact_id } = input_data as { contact_id: string };
 
-const hubspot = await metaphor.integration('hubspot', 'get');
+const contactRes = await metaphor.integration('hubspot', 'contacts.get', {
+  contactId: contact_id,
+  properties: ['firstname', 'lastname', 'email', 'phone', 'jobtitle', 'company', 'industry', 'hs_lead_status', 'notes_last_contacted', 'message'],
+});
 
-const contact = await hubspot.getContact(contact_id, ['firstname', 'lastname', 'email', 'phone', 'jobtitle', 'company', 'industry', 'hs_lead_status', 'notes_last_contacted', 'message']);
+if (!contactRes.ok) {
+  throw new Error(`HubSpot contact fetch failed: ${contactRes.error?.message ?? 'unknown error'}`);
+}
+
+const contact = contactRes.data as { id: string; properties: Record<string, string | null> };
 const companyId = contact.properties.associatedcompanyid;
 
 let company = null;
 if (companyId) {
-  company = await hubspot.getCompany(companyId, ['name', 'domain', 'industry', 'annualrevenue', 'numberofemployees']);
+  const companyRes = await metaphor.integration('hubspot', 'companies.get', {
+    companyId,
+    properties: ['name', 'domain', 'industry', 'annualrevenue', 'numberofemployees'],
+  });
+  if (companyRes.ok) {
+    company = companyRes.data as { properties: Record<string, string | null> };
+  }
 }
 
 const lead = {

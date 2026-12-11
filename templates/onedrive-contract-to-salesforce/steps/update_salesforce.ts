@@ -1,23 +1,37 @@
-const { opportunity, terms, approved } = input_data as { 
-  opportunity: Record<string, unknown> | null;
+const { approved, terms, file } = input_data as { 
+  approved: Record<string, unknown> | null;
   terms: Record<string, unknown>;
-  approved: boolean;
+  file: Record<string, unknown>;
 };
 
-if (!approved || !opportunity) {
+if (!approved || !approved.opportunity_id) {
   const result = { updated: false };
   return;
 }
 
-const sf = await metaphor.integration('salesforce', 'update');
-
-await sf.update('Opportunity', {
-  Id: opportunity.id,
-  StageName: 'Closed Won',
+const fields: Record<string, unknown> = {
   Contract_Start_Date__c: terms.start_date,
   Contract_End_Date__c: terms.end_date,
-  Contract_Value__c: terms.contract_value,
-  Renewal_Terms__c: terms.renewal_terms,
+  Payment_Terms__c: terms.payment_terms,
+  Contract_Document_URL__c: file.url,
+};
+
+if (terms.contract_value) {
+  fields.Amount = terms.contract_value;
+}
+
+const res = await metaphor.integration('salesforce', 'records.update', {
+  sobject: 'Opportunity',
+  id: String(approved.opportunity_id),
+  fields,
 });
 
-const result = { updated: true, opportunity_id: opportunity.id };
+if (!res.ok) {
+  throw new Error(`Salesforce Opportunity update failed: ${res.error?.message ?? 'unknown error'}`);
+}
+
+const result = { 
+  updated: true,
+  opportunity_id: approved.opportunity_id,
+  fields_updated: Object.keys(fields),
+};

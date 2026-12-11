@@ -3,8 +3,6 @@ const { accounts, contacts } = input_data as {
   contacts: Array<Record<string, unknown>>;
 };
 
-const hubspot = await metaphor.integration('hubspot', 'search');
-
 const mapped = [];
 const conflicts = [];
 
@@ -13,14 +11,21 @@ for (const account of accounts) {
   
   let existingCompany = null;
   if (domain) {
-    const searchResult = await hubspot.searchCompanies({ filters: [{ propertyName: 'domain', operator: 'EQ', value: domain }] });
-    existingCompany = searchResult.results?.[0] || null;
+    const searchRes = await metaphor.integration('hubspot', 'companies.searchByDomain', { 
+      domain,
+      properties: ['name', 'domain'],
+      limit: 1,
+    });
+    if (!searchRes.ok) {
+      throw new Error(`HubSpot company search failed: ${searchRes.error?.message ?? 'unknown error'}`);
+    }
+    existingCompany = (searchRes.data as { results?: unknown[] })?.results?.[0] || null;
   }
   
   const mappedCompany = {
     type: 'company',
     sf_id: account.Id,
-    hs_id: existingCompany?.id || null,
+    hs_id: existingCompany ? (existingCompany as Record<string, unknown>).id : null,
     name: account.Name,
     domain,
     industry: account.Industry,
@@ -42,14 +47,21 @@ for (const contact of contacts) {
   
   let existingContact = null;
   if (email) {
-    const searchResult = await hubspot.searchContacts({ filters: [{ propertyName: 'email', operator: 'EQ', value: email }] });
-    existingContact = searchResult.results?.[0] || null;
+    const searchRes = await metaphor.integration('hubspot', 'contacts.search', { 
+      filterGroups: [{ filters: [{ propertyName: 'email', operator: 'EQ', value: email }] }],
+      properties: ['email', 'firstname', 'lastname'],
+      limit: 1,
+    });
+    if (!searchRes.ok) {
+      throw new Error(`HubSpot contact search failed: ${searchRes.error?.message ?? 'unknown error'}`);
+    }
+    existingContact = (searchRes.data as { results?: unknown[] })?.results?.[0] || null;
   }
   
   const mappedContact = {
     type: 'contact',
     sf_id: contact.Id,
-    hs_id: existingContact?.id || null,
+    hs_id: existingContact ? (existingContact as Record<string, unknown>).id : null,
     firstname: contact.FirstName,
     lastname: contact.LastName,
     email,

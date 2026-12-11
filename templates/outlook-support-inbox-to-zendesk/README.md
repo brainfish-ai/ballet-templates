@@ -26,7 +26,7 @@ Integrations: `outlook`, `zendesk`
 
 Agents (created for you on import; edit them in Studio):
 
-- `ticket-classifier`: Classifies support emails into category and priority
+- `support-classifier`: Classifies support emails into category, priority, and type.
 
 ## Setup
 

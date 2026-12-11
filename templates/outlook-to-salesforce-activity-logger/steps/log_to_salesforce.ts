@@ -13,8 +13,6 @@ if (!match) {
   return;
 }
 
-const sf = await metaphor.integration('salesforce', 'create');
-
 const task = {
   Subject: `Email: ${email.subject}`,
   Description: summary.summary,
@@ -24,10 +22,19 @@ const task = {
 };
 
 if (match.type === 'Contact' && match.account_id) {
-  task.WhatId = match.account_id;
+  (task as Record<string, unknown>).WhatId = match.account_id;
 }
 
-const created = await sf.create('Task', task);
+const res = await metaphor.integration('salesforce', 'records.create', {
+  sobject: 'Task',
+  fields: task,
+});
+
+if (!res.ok) {
+  throw new Error(`Salesforce Task creation failed: ${res.error?.message ?? 'unknown error'}`);
+}
+
+const created = res.data as { id: string };
 
 const result = { 
   logged: true, 

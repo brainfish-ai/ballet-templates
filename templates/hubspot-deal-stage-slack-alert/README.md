@@ -26,7 +26,7 @@ Integrations: `hubspot`, `slack_bot`
 
 Agents (created for you on import; edit them in Studio):
 
-- `next-step-writer`: Writes next-step notes for stuck HubSpot deals
+- `next-step-writer`: Suggests actionable next steps for stuck deals.
 
 ## Setup
 

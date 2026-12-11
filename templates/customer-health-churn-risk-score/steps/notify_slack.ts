@@ -1,25 +1,27 @@
-const { scored_accounts } = input_data as { scored_accounts: Array<Record<string, unknown>> };
+const { approved } = input_data as { approved: Array<Record<string, unknown>> };
 
-const at_risk = scored_accounts.filter((a: Record<string, unknown>) => a.health_status !== 'Healthy');
+const highRisk = approved.filter((s: Record<string, unknown>) => Number(s.risk_score) >= 70);
 
-if (at_risk.length === 0) {
-  const result = { posted: false };
+if (highRisk.length === 0) {
+  const result = { alerted: false };
   return;
 }
 
-const slack = await metaphor.integration('slack_bot', 'postMessage');
+const message = `⚠️ ${highRisk.length} accounts at HIGH churn risk:
 
-const message = `🚨 ${at_risk.length} at-risk customer accounts need attention:\n\n` +
-  at_risk
-    .sort((a: Record<string, unknown>, b: Record<string, unknown>) => Number(a.health_score) - Number(b.health_score))
-    .map((a: Record<string, unknown>) => 
-      `• *${a.name}* (Health: ${a.health_score}/100 - ${a.health_status}) - ${a.risk_explanation} - CSM: ${a.csm || 'Unassigned'}`
-    )
-    .join('\n');
+${highRisk.map((s: Record<string, unknown>) => 
+  `• *${s.account_name}*: ${s.risk_score}/100 (${s.risk_level})\n  ${s.reasoning}`
+).join('\n\n')}
 
-await slack.postMessage({
-  channel: '#customer-health',
+CS team should reach out ASAP.`;
+
+const res = await metaphor.integration('slack_bot', 'messages.send', {
+  channel: '#customer-success',
   text: message,
 });
 
-const result = { posted: true };
+if (!res.ok) {
+  throw new Error(`Slack post failed: ${res.error?.message ?? 'unknown error'}`);
+}
+
+const result = { alerted: true, count: highRisk.length };

@@ -5,14 +5,18 @@ if (approved_updates.length === 0) {
   return;
 }
 
-const sf = await metaphor.integration('salesforce', 'update');
-
 for (const deal of approved_updates) {
-  await sf.update('Opportunity', {
-    Id: deal.id,
-    Risk_Score__c: deal.risk_score,
-    Risk_Reason__c: deal.risk_reason,
+  const res = await metaphor.integration('salesforce', 'records.update', {
+    sobject: 'Opportunity',
+    id: String(deal.id),
+    fields: {
+      Risk_Score__c: deal.risk_score,
+      Risk_Reason__c: deal.risk_reason,
+    },
   });
+  if (!res.ok) {
+    throw new Error(`Salesforce update failed for ${deal.id}: ${res.error?.message ?? 'unknown error'}`);
+  }
 }
 
 const result = { updated: approved_updates.length };

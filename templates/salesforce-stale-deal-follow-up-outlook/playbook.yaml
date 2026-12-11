@@ -52,8 +52,8 @@ spec:
       type: code
       language: typescript
       codeFile: steps/save_to_outlook.ts
-      description: Save approved follow-up emails as drafts in Outlook for the rep to review and send.
-      friendlyMessage: Saving drafts to Outlook
+      description: Send approved follow-up emails via Outlook after human approval.
+      friendlyMessage: Sending follow-up emails
       input:
         approved_drafts: "{{ steps.approval.output.approved_drafts }}"
       output:

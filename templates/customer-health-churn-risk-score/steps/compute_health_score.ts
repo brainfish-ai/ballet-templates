@@ -1,30 +1,29 @@
 const { accounts } = input_data as { accounts: Array<Record<string, unknown>> };
 
-const scored_accounts = accounts.map((account: Record<string, unknown>) => {
-  let score = 100;
-  
-  if (account.last_login_days > 30) score -= 20;
-  else if (account.last_login_days > 14) score -= 10;
-  
-  if (account.usage_score < 30) score -= 25;
-  else if (account.usage_score < 50) score -= 15;
-  
-  if (account.nps !== null) {
-    if (account.nps < 7) score -= 15;
-    else if (account.nps >= 9) score += 10;
-  }
-  
-  if (account.open_tickets > 3) score -= 15;
-  else if (account.open_tickets > 1) score -= 5;
-  
-  if (!account.subscription_active) score -= 30;
-  if (account.payment_failed) score -= 25;
-  
-  return {
-    ...account,
-    health_score: Math.max(score, 0),
-    health_status: score >= 70 ? 'Healthy' : score >= 40 ? 'At Risk' : 'Critical',
-  };
-});
+const scored = [];
 
-const result = { scored_accounts };
+for (const account of accounts) {
+  const context = `Score this customer's churn risk (0-100, where 100 = highest risk):
+
+Name: ${account.name}
+Last Activity: ${account.last_activity || 'Never'}
+Support Tickets (last 90d): ${account.support_tickets}
+MRR: ${account.stripe_mrr ? `$${account.stripe_mrr}` : 'Unknown'}
+
+Return:
+- risk_score: 0-100
+- risk_level: One of "Low", "Medium", "High", "Critical"
+- reasoning: Brief explanation (1-2 sentences)`;
+
+  const response = await metaphor.agent('churn-scorer', { prompt: context });
+
+  scored.push({
+    account_id: account.sf_id,
+    account_name: account.name,
+    risk_score: response.risk_score,
+    risk_level: response.risk_level,
+    reasoning: response.reasoning,
+  });
+}
+
+const result = { scored };

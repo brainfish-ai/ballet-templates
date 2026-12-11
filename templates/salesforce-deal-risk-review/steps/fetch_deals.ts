@@ -1,7 +1,5 @@
 const { stage_filter } = input_data as { stage_filter: string };
 
-const sf = await metaphor.integration('salesforce', 'query');
-
 const query = `
   SELECT Id, Name, StageName, CloseDate, Amount, OwnerId, Owner.Email, 
          LastActivityDate, LastModifiedDate, AccountId, Account.Name
@@ -11,8 +9,11 @@ const query = `
   ORDER BY CloseDate ASC
 `;
 
-const result = await sf.query(query);
-const records = result.records || [];
+const res = await metaphor.integration('salesforce', 'query', { soql: query });
+if (!res.ok) {
+  throw new Error(`Salesforce query failed: ${res.error?.message ?? 'unknown error'}`);
+}
+const records = (res.data as { records?: unknown[] })?.records || [];
 
 const now = new Date();
 const deals = records.map((opp: Record<string, unknown>) => {

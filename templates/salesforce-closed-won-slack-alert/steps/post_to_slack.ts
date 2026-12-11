@@ -1,7 +1,5 @@
 const { opportunity } = input_data as { opportunity: Record<string, unknown> };
 
-const slack = await metaphor.integration('slack_bot', 'postMessage');
-
 const amount = opportunity.amount ? `$${Number(opportunity.amount).toLocaleString()}` : 'Amount not specified';
 const employees = opportunity.account_employees ? `${opportunity.account_employees} employees` : 'Size unknown';
 
@@ -19,9 +17,13 @@ const message = `🎉 New win! *${opportunity.account_name}*
 
 Time to celebrate and hand off to Customer Success! 🚀`;
 
-await slack.postMessage({
+const res = await metaphor.integration('slack_bot', 'messages.send', {
   channel: '#wins',
   text: message,
 });
+
+if (!res.ok) {
+  throw new Error(`Slack post failed: ${res.error?.message ?? 'unknown error'}`);
+}
 
 const result = { posted: true };

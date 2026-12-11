@@ -3,37 +3,33 @@ const { lead, signals } = input_data as {
   signals: Record<string, unknown>;
 };
 
-let score = 0;
+const context = `Score this inbound lead on a 0-100 scale using this transparent rubric:
 
-if (signals.seniority === 'C-Level') score += 30;
-else if (signals.seniority === 'VP') score += 25;
-else if (signals.seniority === 'Director') score += 20;
-else if (signals.seniority === 'Manager') score += 10;
+**Scoring Rubric:**
+- Seniority: C-Level (+30), VP (+25), Director (+20), Manager (+15), IC (+5), Unknown (+0)
+- Intent Level: High (+30), Medium (+20), Low (+10)
+- Company Size: 500+ employees (+20), 100-499 (+15), 50-99 (+10), <50 (+5)
+- Industry Fit: Enterprise SaaS/Tech (+15), Other (+0)
+- Pain Points: 2+ clear pain points (+15), 1 pain point (+10), None (+0)
 
-if (signals.intent_level === 'High') score += 25;
-else if (signals.intent_level === 'Medium') score += 15;
-else if (signals.intent_level === 'Low') score += 5;
+**Lead Data:**
+- Name: ${lead.firstname} ${lead.lastname}
+- Job Title: ${lead.jobtitle || 'Not provided'}
+- Company: ${lead.company_name}
+- Industry: ${lead.industry || 'Not provided'}
+- Employees: ${lead.employees || 'Not provided'}
+- Message: ${lead.message || 'No message'}
 
-const employees = Number(lead.employees) || 0;
-if (employees >= 1000) score += 20;
-else if (employees >= 250) score += 15;
-else if (employees >= 50) score += 10;
-else if (employees >= 10) score += 5;
+**Extracted Signals:**
+- Seniority: ${signals.seniority}
+- Intent Level: ${signals.intent_level}
+- Pain Points: ${Array.isArray(signals.pain_points) ? (signals.pain_points as string[]).join(', ') : 'None'}
 
-const revenue = Number(lead.revenue) || 0;
-if (revenue >= 50000000) score += 15;
-else if (revenue >= 10000000) score += 10;
-else if (revenue >= 1000000) score += 5;
+Calculate the total score and return:
+- score: 0-100 total
+- breakdown: Object with score for each rubric dimension
+- recommendation: One of "sales_queue" (≥70), "nurture" (40-69), "dead_letter" (<40)`;
 
-const painPoints = Array.isArray(signals.pain_points) ? signals.pain_points : [];
-score += painPoints.length * 5;
+const response = await metaphor.agent('lead-scorer', { prompt: context });
 
-const result = {
-  score: Math.min(score, 100),
-  breakdown: {
-    seniority_score: signals.seniority,
-    intent_score: signals.intent_level,
-    firmographic_score: employees >= 50 ? 'High' : 'Low',
-    pain_points_count: painPoints.length,
-  },
-};
+const result = { score: response };

@@ -1,13 +1,20 @@
 {
   "id": "deal-risk-scorer",
   "name": "Deal Risk Scorer",
-  "description": "Scores Salesforce opportunity risk based on activity metrics and patterns",
-  "instructions": "You are a sales operations analyst scoring Salesforce opportunity risk. Given opportunity details including activity metrics, return a JSON object with `risk_score` (integer 1-10) and `risk_reason` (1 sentence explanation). Score 8-10 for deals that are silent, closing soon, or showing disengagement. Score 4-7 for moderate risk. Score 1-3 for deals with healthy activity.",
-  "model": {
-    "provider": "anthropic",
-    "model": "default"
-  },
-  "responseFormat": {
-    "type": "json_object"
+  "description": "Scores at-risk Salesforce deals based on activity metrics and time since last touch.",
+  "status": "published",
+  "model": { "provider": "gateway", "model": "default" },
+  "instructions": "You score deals at risk of stalling or churning.\n\nGiven deal details, activity metrics, and time since last touch, return JSON with:\n- risk_score: 0-100 (higher = more risk)\n- risk_level: one of \"Low\", \"Medium\", \"High\", \"Critical\"\n- reasoning: one sentence explaining the score based on inactivity, lack of engagement, or stalled progress",
+  "output": {
+    "mode": "object",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "risk_score": { "type": "number" },
+        "risk_level": { "type": "string", "enum": ["Low", "Medium", "High", "Critical"] },
+        "reasoning": { "type": "string" }
+      },
+      "required": ["risk_score", "risk_level", "reasoning"]
+    }
   }
 }

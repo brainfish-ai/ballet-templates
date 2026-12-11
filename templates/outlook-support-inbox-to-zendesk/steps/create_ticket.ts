@@ -4,34 +4,45 @@ const { email, existing_ticket, classification } = input_data as {
   classification: Record<string, unknown>;
 };
 
-const zendesk = await metaphor.integration('zendesk', 'createOrUpdate');
-
 if (existing_ticket) {
-  await zendesk.updateTicket(existing_ticket.id, {
-    comment: { body: `Follow-up email received:\n\n${email.body}`, public: false },
-    status: 'open',
+  const commentRes = await metaphor.integration('zendesk', 'tickets.addComment', {
+    ticketId: Number((existing_ticket as Record<string, unknown>).id),
+    body: String(email.body),
+    public: true,
   });
-  
+
+  if (!commentRes.ok) {
+    throw new Error(`Zendesk comment add failed: ${commentRes.error?.message ?? 'unknown error'}`);
+  }
+
   const result = { 
-    action: 'updated', 
-    ticket_id: existing_ticket.id,
+    action: 'updated',
+    ticket_id: (existing_ticket as Record<string, unknown>).id,
   };
   return;
 }
 
-const ticket = await zendesk.createTicket({
-  subject: email.subject,
-  comment: { body: String(email.body) },
-  requester: { email: String(email.from), name: String(email.from_name) },
-  priority: String(classification.priority).toLowerCase(),
-  tags: [String(classification.category).toLowerCase(), 'outlook-import'],
-  custom_fields: [
-    { id: 123456, value: String(classification.category) },
-  ],
+const ticketRes = await metaphor.integration('zendesk', 'tickets.create', {
+  subject: String(email.subject),
+  description: String(email.body),
+  requester: { 
+    email: String(email.from), 
+    name: String(email.from_name || email.from),
+  },
+  priority: String(classification.priority),
+  type: String(classification.type),
+  tags: [String(classification.category).toLowerCase()],
+  external_id: email.message_id || null,
 });
 
+if (!ticketRes.ok) {
+  throw new Error(`Zendesk ticket create failed: ${ticketRes.error?.message ?? 'unknown error'}`);
+}
+
+const ticket = ticketRes.data as { id: number };
+
 const result = { 
-  action: 'created', 
+  action: 'created',
   ticket_id: ticket.id,
   category: classification.category,
   priority: classification.priority,

@@ -27,7 +27,7 @@ Integrations: `salesforce`, `slack_bot`
 
 Agents (created for you on import; edit them in Studio):
 
-- `deal-risk-scorer`: Scores Salesforce opportunity risk based on activity metrics and patterns
+- `deal-risk-scorer`: Scores at-risk Salesforce deals based on activity metrics and time since last touch.
 
 ## Setup
 

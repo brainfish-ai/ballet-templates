@@ -1,16 +1,18 @@
-const { file_content } = input_data as { file_content: string };
+const { file } = input_data as { file: Record<string, unknown> };
 
-const context = `Extract key contract terms from this signed contract:
+const context = `Extract key contract terms from this document:
 
-${file_content.substring(0, 5000)}
+File name: ${file.name}
+Content: ${file.content}
 
 Extract:
-- start_date: Contract start date (YYYY-MM-DD format)
-- end_date: Contract end date (YYYY-MM-DD format)
-- contract_value: Total contract value (number only, no currency symbol)
-- renewal_terms: Renewal terms (brief summary)`;
+- contract_value: Total contract value as a number (or null)
+- start_date: Start date in YYYY-MM-DD format (or null)
+- end_date: End date in YYYY-MM-DD format (or null)
+- payment_terms: Payment terms description (e.g. "Net 30", "Annual prepay")
+- renewal_terms: Auto-renewal clause summary (or null if not present)
+- key_clauses: Array of important clauses (e.g. ["Termination", "Liability cap", "Data ownership"])`;
 
-const agent = await metaphor.agent('contract-extractor');
-const response = await agent.run({ prompt: context });
+const response = await metaphor.agent('contract-extractor', { prompt: context });
 
 const result = { terms: response };

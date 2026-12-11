@@ -27,7 +27,8 @@ Integrations: `hubspot`, `slack_bot`
 
 Agents (created for you on import; edit them in Studio):
 
-- `signal-extractor`: Extracts job seniority, buying intent, and pain points from inbound lead data
+- `lead-scorer`: Scores inbound leads using a transparent rubric.
+- `signal-extractor`: Extracts buying signals from inbound lead form submissions.
 
 ## Setup
 

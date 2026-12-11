@@ -5,8 +5,6 @@ if (scored_deals.length === 0) {
   return;
 }
 
-const slack = await metaphor.integration('slack_bot', 'postMessage');
-
 const message = `🚨 ${scored_deals.length} at-risk deals need attention:\n\n` +
   scored_deals
     .sort((a: Record<string, unknown>, b: Record<string, unknown>) => Number(b.risk_score) - Number(a.risk_score))
@@ -15,9 +13,13 @@ const message = `🚨 ${scored_deals.length} at-risk deals need attention:\n\n` 
     )
     .join('\n');
 
-await slack.postMessage({
+const res = await metaphor.integration('slack_bot', 'messages.send', {
   channel: '#sales-pipeline',
   text: message,
 });
+
+if (!res.ok) {
+  throw new Error(`Slack post failed: ${res.error?.message ?? 'unknown error'}`);
+}
 
 const result = { posted: true };

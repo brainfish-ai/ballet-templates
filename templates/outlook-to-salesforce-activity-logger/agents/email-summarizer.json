@@ -1,13 +1,18 @@
 {
   "id": "email-summarizer",
   "name": "Email Summarizer",
-  "description": "Summarizes email content for Salesforce activity logs",
-  "instructions": "You are a CRM assistant summarizing emails for activity logs. Given email details, return a JSON object with `summary` (1-2 sentence summary suitable for a CRM activity record). Focus on key actions, decisions, or next steps. Keep it professional and concise.",
-  "model": {
-    "provider": "anthropic",
-    "model": "default"
-  },
-  "responseFormat": {
-    "type": "json_object"
+  "description": "Summarizes emails for CRM activity logs.",
+  "status": "published",
+  "model": { "provider": "gateway", "model": "default" },
+  "instructions": "Summarize an email in 1-2 sentences for a Salesforce activity log.\n\nGiven from, subject, and body, return JSON with:\n- summary: brief summary suitable for a CRM activity record",
+  "output": {
+    "mode": "object",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "summary": { "type": "string" }
+      },
+      "required": ["summary"]
+    }
   }
 }

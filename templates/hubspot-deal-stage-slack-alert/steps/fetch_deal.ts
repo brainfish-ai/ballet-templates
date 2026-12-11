@@ -1,13 +1,38 @@
 const { deal_id } = input_data as { deal_id: string };
 
-const hubspot = await metaphor.integration('hubspot', 'get');
+const dealRes = await metaphor.integration('hubspot', 'deals.get', {
+  dealId: deal_id,
+  properties: ['dealname', 'dealstage', 'amount', 'closedate', 'hs_lastmodifieddate', 'hubspot_owner_id'],
+});
 
-const deal = await hubspot.getDeal(deal_id, ['dealname', 'dealstage', 'amount', 'closedate', 'hs_lastmodifieddate', 'hubspot_owner_id']);
+if (!dealRes.ok) {
+  throw new Error(`HubSpot deal fetch failed: ${dealRes.error?.message ?? 'unknown error'}`);
+}
+
+const deal = dealRes.data as { id: string; properties: Record<string, string | null>; associations?: unknown };
 const ownerId = deal.properties.hubspot_owner_id;
-const owner = ownerId ? await hubspot.getOwner(ownerId) : null;
 
-const companyId = deal.associations?.companies?.results?.[0]?.id;
-const company = companyId ? await hubspot.getCompany(companyId, ['name', 'domain']) : null;
+let owner = null;
+if (ownerId) {
+  const ownerRes = await metaphor.integration('hubspot', 'api.get', {
+    path: `/crm/v3/owners/${ownerId}`,
+  });
+  if (ownerRes.ok) {
+    owner = ownerRes.data as { email?: string; firstName?: string; lastName?: string };
+  }
+}
+
+const companyId = (deal.associations as { companies?: { results?: Array<{ id: string }> } })?.companies?.results?.[0]?.id;
+let company = null;
+if (companyId) {
+  const companyRes = await metaphor.integration('hubspot', 'companies.get', {
+    companyId,
+    properties: ['name', 'domain'],
+  });
+  if (companyRes.ok) {
+    company = companyRes.data as { properties: Record<string, string | null> };
+  }
+}
 
 const result = {
   deal: {

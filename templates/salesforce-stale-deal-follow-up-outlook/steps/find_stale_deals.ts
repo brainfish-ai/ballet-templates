@@ -1,7 +1,5 @@
 const { days_stale } = input_data as { days_stale: number };
 
-const sf = await metaphor.integration('salesforce', 'query');
-
 const cutoffDate = new Date();
 cutoffDate.setDate(cutoffDate.getDate() - days_stale);
 const cutoffStr = cutoffDate.toISOString().split('T')[0];
@@ -17,8 +15,11 @@ const query = `
   LIMIT 20
 `;
 
-const result_query = await sf.query(query);
-const stale_deals = (result_query.records || []).map((opp: Record<string, unknown>) => ({
+const res = await metaphor.integration('salesforce', 'query', { soql: query });
+if (!res.ok) {
+  throw new Error(`Salesforce query failed: ${res.error?.message ?? 'unknown error'}`);
+}
+const stale_deals = ((res.data as { records?: unknown[] })?.records || []).map((opp: Record<string, unknown>) => ({
   id: opp.Id,
   name: opp.Name,
   stage: opp.StageName,

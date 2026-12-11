@@ -13,7 +13,6 @@ Extract:
 - intent_level: One of "High" (mentions budget, timeline, urgent), "Medium" (evaluating, exploring), "Low" (just browsing)
 - pain_points: Array of pain points mentioned (e.g. ["slow manual work", "data quality"])`;
 
-const agent = await metaphor.agent('signal-extractor');
-const response = await agent.run({ prompt: context });
+const response = await metaphor.agent('signal-extractor', { prompt: context });
 
 const result = { signals: response };

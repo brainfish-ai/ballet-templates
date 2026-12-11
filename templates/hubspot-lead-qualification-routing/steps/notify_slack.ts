@@ -9,8 +9,6 @@ if (route.route !== 'sales_queue') {
   return;
 }
 
-const slack = await metaphor.integration('slack_bot', 'postMessage');
-
 const message = `🔥 High-scoring lead (${route.score}/100) needs follow-up:
 
 *${lead.firstname} ${lead.lastname}* at *${lead.company_name}*
@@ -20,9 +18,13 @@ Routed to: ${route.owner}
 
 Score breakdown: ${JSON.stringify(score.breakdown)}`;
 
-await slack.postMessage({
+const res = await metaphor.integration('slack_bot', 'messages.send', {
   channel: '#inbound-leads',
   text: message,
 });
+
+if (!res.ok) {
+  throw new Error(`Slack post failed: ${res.error?.message ?? 'unknown error'}`);
+}
 
 const result = { posted: true };
