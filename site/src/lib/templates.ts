@@ -149,10 +149,14 @@ const PERSONA_LABELS: Record<string, string> = {
 
 const INTEGRATION_LABELS: Record<string, string> = {
   slack: 'Slack',
+  slack_bot: 'Slack',
   gmail: 'Gmail',
   'google-calendar': 'Google Calendar',
+  google_calendar: 'Google Calendar',
   'google-drive': 'Google Drive',
+  google_drive: 'Google Drive',
   'google-sheets': 'Google Sheets',
+  google_sheets: 'Google Sheets',
   hubspot: 'HubSpot',
   salesforce: 'Salesforce',
   zendesk: 'Zendesk',
@@ -222,14 +226,23 @@ export function formatUseCase(id: string): string {
 /** Logo files in `public/assets/apps`, keyed by integration or MCP server id. */
 const APP_LOGOS: Record<string, string> = {
   slack: 'slack.svg',
+  slack_bot: 'slack.svg',
   gmail: 'gmail.svg',
   'google-calendar': 'googlecalendar.svg',
+  google_calendar: 'googlecalendar.svg',
+  'google-drive': 'googledrive.svg',
+  google_drive: 'googledrive.svg',
+  'google-sheets': 'googlesheets.svg',
+  google_sheets: 'googlesheets.svg',
   hubspot: 'hubspot.svg',
   salesforce: 'salesforce.svg',
   zendesk: 'zendesk.svg',
   freshdesk: 'freshdesk.png',
   github: 'github.svg',
   linear: 'linear.svg',
+  stripe: 'stripe.svg',
+  outlook: 'outlook.svg',
+  onedrive: 'onedrive.svg',
 };
 
 /** Starting points that are not an app: drawn with an icon instead of a logo. */
@@ -456,6 +469,8 @@ export function formatIntegration(id: string): string {
 const INTEGRATION_URL_SLUGS: Record<string, string> = {
   'slack_bot': 'slack',
   'google_sheets': 'google-sheets',
+  'google_drive': 'google-drive',
+  'google_calendar': 'google-calendar',
 };
 
 export function integrationSlug(id: string): string {
