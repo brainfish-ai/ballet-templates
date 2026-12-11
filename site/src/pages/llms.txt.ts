@@ -11,7 +11,7 @@ export const GET: APIRoute = () => {
     '# Ballet Workflow Templates',
     `> ${abs('/')}`,
     '',
-    'Ballet workflow templates: pre-built automation playbooks for lead management, customer support, sales pipeline, marketing campaigns, data management, project management, and tickets & incidents. Import to Ballet and run instantly.',
+    'Ballet workflow templates: pre-built automations for lead management, customer support, sales pipeline, marketing campaigns, data management, project management, and tickets & incidents. Import to Ballet and run instantly.',
     '',
   ];
 
