@@ -31,7 +31,7 @@
     },
     {
       "q": "Can I schedule this to run weekly?",
-      "a": "Yes. Add a weekly schedule trigger to the playbook. The report will run automatically and appear in your run history. You can email it by adding a final email step."
+      "a": "Yes. Add a weekly schedule trigger to the automation. The report will run automatically and appear in your run history. You can email it by adding a final email step."
     }
   ],
   "sampleOutput": "Hygiene Report: 2,000 contacts scanned, 47 duplicates (23 pairs), 312 missing email, 89 unowned, 156 stale (180+ days). Priority: Merge duplicate contacts first (example: john.doe@acme.com appears twice). Then assign unowned high-value accounts.",
@@ -45,7 +45,7 @@
     "Import the template and connect HubSpot.",
     "Run it. It only reads from HubSpot and never changes a record.",
     "Optionally set `stale_days` (default 180) for when a record counts as stale.",
-    "To get the report every week, add a weekly schedule to the playbook."
+    "To get the report every week, add a weekly schedule to the automation."
   ],
   "notes": [
     "Report only: it lists what to fix but does not merge, assign or update records.",

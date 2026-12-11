@@ -36,14 +36,14 @@ Agents (created for you on import; edit them in Studio):
 
 1. Connect the Slack Bot integration in Ballet once and invite the bot to your digest channel.
 2. Update the fetch_data step with your API URL and authentication method (the template defaults to bearer token).
-3. Run the playbook once manually to check the digest.
+3. Run the automation once manually to check the digest.
 4. Attach a schedule in Studio (for example daily at 9 AM) to automate the digest.
 
 ## Files
 
-- `playbook.yaml`: the playbook definition (`metaphor.run/v1`)
+- `playbook.yaml`: the automation definition (`metaphor.run/v1`)
 - `steps/`: code for each code step
-- `agents/`: agent definitions imported alongside the playbook
+- `agents/`: agent definitions imported alongside the automation
 - `template.json`: catalog metadata
 
 Imported playbooks arrive unpublished with triggers off. Read the step code, add your secrets, then publish.

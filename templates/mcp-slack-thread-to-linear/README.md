@@ -33,14 +33,14 @@ Agents (created for you on import; edit them in Studio):
 ## Setup
 
 1. In Studio, open MCP Servers and connect Slack and Linear from the registry. Keep the server ids `slack` and `linear`.
-2. Run the playbook with a channel id, the thread's parent timestamp, and your Linear team.
+2. Run the automation with a channel id, the thread's parent timestamp, and your Linear team.
 3. If a tool name or argument differs in your MCP server version, adjust the call in steps/*.ts (use Studio's tool list for the exact names).
 
 ## Files
 
-- `playbook.yaml`: the playbook definition (`metaphor.run/v1`)
+- `playbook.yaml`: the automation definition (`metaphor.run/v1`)
 - `steps/`: code for each code step
-- `agents/`: agent definitions imported alongside the playbook
+- `agents/`: agent definitions imported alongside the automation
 - `template.json`: catalog metadata
 
 Imported playbooks arrive unpublished with triggers off. Read the step code, add your secrets, then publish.

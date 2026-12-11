@@ -44,7 +44,7 @@
     "Connect the Stripe, HubSpot, and Slack Bot integrations in Ballet once.",
     "In HubSpot, create a custom contact property 'stripe_churn_notes' (single-line text) under Settings > Properties > Contact Properties to store churn notes.",
     "Invite the Slack bot to your churn alert channel.",
-    "Publish the playbook and copy the webhook URL from Studio.",
+    "Publish the automation and copy the webhook URL from Studio.",
     "In Stripe dashboard, add the webhook URL and subscribe to customer.subscription.updated and customer.subscription.deleted events.",
     "Test by cancelling a test subscription and watching the run."
   ],

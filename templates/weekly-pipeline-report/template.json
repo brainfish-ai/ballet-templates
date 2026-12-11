@@ -30,7 +30,7 @@
     },
     {
       "q": "How do I change the Slack channel?",
-      "a": "Set the slack_channel input when running the playbook. You can configure this in Studio or pass it via the trigger payload."
+      "a": "Set the slack_channel input when running the automation. You can configure this in Studio or pass it via the trigger payload."
     }
   ],
   "sampleOutput": "Slack message: Weekly Pipeline Report (Nov 18). Pipeline: $1.2M across 47 deals (up 12% from last week). Discovery: 15 deals / $320K (up 25%). Proposal: 18 deals / $580K (down 5%). Closed-Won: 8 deals / $240K (steady). AI insight: Strong top-of-funnel growth, but proposal stage needs attention.",
@@ -44,7 +44,7 @@
     "Connect the HubSpot, Google Sheets, and Slack Bot integrations in Ballet once.",
     "Create a Google Sheet with columns: Week Ending, Total Deals, Total Value, Discovery Deals, Discovery Value, Proposal Deals, Proposal Value, Closed Deals, Closed Value. Note the Sheet ID from its URL.",
     "Invite the Slack bot to your pipeline reports channel.",
-    "Publish the playbook and run it manually, or attach a schedule in Studio (for example weekly on Monday at 9 AM).",
+    "Publish the automation and run it manually, or attach a schedule in Studio (for example weekly on Monday at 9 AM).",
     "The first run establishes a baseline with no week-over-week comparison. Subsequent weeks calculate changes."
   ],
   "lastValidated": null

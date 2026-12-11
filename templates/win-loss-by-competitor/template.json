@@ -31,7 +31,7 @@
     },
     {
       "q": "How do I schedule this to run monthly?",
-      "a": "Add a monthly schedule trigger to the playbook and set the competitor property and lookback days as default inputs. The report will appear in run history each month. You can email it by adding a final email step."
+      "a": "Add a monthly schedule trigger to the automation and set the competitor property and lookback days as default inputs. The report will appear in run history each month. You can email it by adding a final email step."
     }
   ],
   "sampleOutput": "Win Loss Report: 90 days, 47 closed deals. vs Acme: 12 deals, 67% win rate, $240K won. Top won reason: faster onboarding. Top lost reason: price. vs Rival.io: 8 deals, 25% win rate, $80K won. Top lost reason: more integrations. Recommendation: Improve integration story against Rival.io.",

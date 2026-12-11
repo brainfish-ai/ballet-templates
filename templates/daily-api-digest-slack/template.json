@@ -52,7 +52,7 @@
   "setup": [
     "Connect the Slack Bot integration in Ballet once and invite the bot to your digest channel.",
     "Update the fetch_data step with your API URL and authentication method (the template defaults to bearer token).",
-    "Run the playbook once manually to check the digest.",
+    "Run the automation once manually to check the digest.",
     "Attach a schedule in Studio (for example daily at 9 AM) to automate the digest."
   ],
   "lastValidated": null

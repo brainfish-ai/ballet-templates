@@ -43,7 +43,7 @@
   "setup": [
     "Connect the Freshdesk and Slack Bot integrations in Ballet once.",
     "Invite the Slack bot to your alert channel.",
-    "Publish the playbook and run it manually, or attach a schedule in Studio (for example every 15 minutes).",
+    "Publish the automation and run it manually, or attach a schedule in Studio (for example every 15 minutes).",
     "Set slack_channel input to your channel ID or name.",
     "Optionally adjust alert_threshold_hours to your SLA buffer.",
     "Each run checks for breaching tickets and posts alerts to Slack."

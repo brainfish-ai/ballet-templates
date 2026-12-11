@@ -10,7 +10,7 @@
   "primaryKeyword": "zendesk ai ticket triage template",
   "seoTitle": "Set Zendesk priority and tags with AI",
   "metaDescription": "When a Zendesk ticket is created, Ballet classifies it with AI, sets the priority, adds topic tags and posts the result as an internal note.",
-  "answer": "This template automatically classifies new Zendesk support tickets using an AI agent that reads the subject and description, assigns a priority level (low, normal, high, urgent), and tags the ticket based on topic, then posts the classification as an internal note. The playbook runs from a Zendesk webhook when a ticket is created, so tickets are triaged without manual review.",
+  "answer": "This template automatically classifies new Zendesk support tickets using an AI agent that reads the subject and description, assigns a priority level (low, normal, high, urgent), and tags the ticket based on topic, then posts the classification as an internal note. The automation runs from a Zendesk webhook when a ticket is created, so tickets are triaged without manual review.",
   "faq": [
     {
       "q": "Can Zendesk triage tickets on its own?",
@@ -22,11 +22,11 @@
     },
     {
       "q": "When does triage run?",
-      "a": "The playbook runs when Zendesk sends the ticket created webhook. The AI agent classifies the ticket, then the priority and tags are written back and an internal note is added. Each run appears in run history."
+      "a": "The automation runs when Zendesk sends the ticket created webhook. The AI agent classifies the ticket, then the priority and tags are written back and an internal note is added. Each run appears in run history."
     },
     {
       "q": "What happens if the AI cannot classify a ticket?",
-      "a": "The failed run appears in run history with the error and the ticket is left as it was. This template has no built-in retry, so add a fallback rule or an alert in the playbook if you need one."
+      "a": "The failed run appears in run history with the error and the ticket is left as it was. This template has no built-in retry, so add a fallback rule or an alert in the automation if you need one."
     },
     {
       "q": "Can I customize the priority levels and tags?",
@@ -36,13 +36,13 @@
   "sampleOutput": "Internal note posted to Zendesk ticket: Auto-triage tags: billing, urgent, needs-engineering-review",
   "setupMinutes": 10,
   "whatYouNeed": "Zendesk integration connected in Ballet",
-  "failureHandling": "If webhook registration fails, Ballet logs the error and you can republish the playbook. Failed classification runs appear in run history with error details.",
+  "failureHandling": "If webhook registration fails, Ballet logs the error and you can republish the automation. Failed classification runs appear in run history with error details.",
   "nativeVsTemplate": "If Zendesk triggers, macros and intelligent triage already cover this, use that. Use this template when you want each new ticket classified by an AI agent you instruct, with priority and tags written back and an internal note added.",
   "related": ["freshdesk-ticket-summary", "support-reply-drafter", "l1-ticket-triage"],
   "secrets": [],
   "setup": [
     "Connect the Zendesk integration in Ballet once.",
-    "Publish the playbook; Ballet registers the Zendesk webhook for you.",
+    "Publish the automation; Ballet registers the Zendesk webhook for you.",
     "Create a test ticket and watch the run in Studio."
   ],
   "lastValidated": null

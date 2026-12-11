@@ -34,14 +34,14 @@ Agents (created for you on import; edit them in Studio):
 1. Connect the HubSpot, Google Sheets, and Slack Bot integrations in Ballet once.
 2. Create a Google Sheet with columns: Week Ending, Total Deals, Total Value, Discovery Deals, Discovery Value, Proposal Deals, Proposal Value, Closed Deals, Closed Value. Note the Sheet ID from its URL.
 3. Invite the Slack bot to your pipeline reports channel.
-4. Publish the playbook and run it manually, or attach a schedule in Studio (for example weekly on Monday at 9 AM).
+4. Publish the automation and run it manually, or attach a schedule in Studio (for example weekly on Monday at 9 AM).
 5. The first run establishes a baseline with no week-over-week comparison. Subsequent weeks calculate changes.
 
 ## Files
 
-- `playbook.yaml`: the playbook definition (`metaphor.run/v1`)
+- `playbook.yaml`: the automation definition (`metaphor.run/v1`)
 - `steps/`: code for each code step
-- `agents/`: agent definitions imported alongside the playbook
+- `agents/`: agent definitions imported alongside the automation
 - `template.json`: catalog metadata
 
 Imported playbooks arrive unpublished with triggers off. Read the step code, add your secrets, then publish.

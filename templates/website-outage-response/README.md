@@ -47,22 +47,22 @@ Agents (created for you on import; edit them in Studio):
 2. Open steps/normalise_alert.ts and edit the settings at the top: your alerts channel, on-call Slack user IDs, health URL, ticket keywords, known-outage reply, status page details and notify emails.
 3. If you use Atlassian Statuspage, add the STATUSPAGE_API_KEY secret and set status_page_id. Leave status_page_id blank to skip the status page steps.
 4. Invite the Slack bot to your alerts channel.
-5. Publish the playbook and copy the webhook URL from Studio.
+5. Publish the automation and copy the webhook URL from Studio.
 6. In Datadog, PagerDuty or your uptime monitor, add a webhook to that URL. Send service, title, status, message and url if you can.
 7. Test with a fake alert, check the Slack channel and tickets, approve or reject the drafts in the run, then turn the real alert on.
 
 ## Simplifications
 
-- The playbook starts an incident and handles the first hours. Resolved alerts are logged and ignored, so close the status page incident yourself.
+- The automation starts an incident and handles the first hours. Resolved alerts are logged and ignored, so close the status page incident yourself.
 - The health check is an HTTP call: a timeout or error response counts as down, and a passing response needs a body. Leave check_url blank to trust the alert.
 - The social post is drafted and shared in Slack for a person to publish. It is never posted automatically.
 - Ticket tagging looks at the 100 most recent Zendesk tickets, so very busy desks may want a Zendesk trigger of their own.
 
 ## Files
 
-- `playbook.yaml`: the playbook definition (`metaphor.run/v1`)
+- `playbook.yaml`: the automation definition (`metaphor.run/v1`)
 - `steps/`: code for each code step
-- `agents/`: agent definitions imported alongside the playbook
+- `agents/`: agent definitions imported alongside the automation
 - `template.json`: catalog metadata
 
 Imported playbooks arrive unpublished with triggers off. Read the step code, add your secrets, then publish.

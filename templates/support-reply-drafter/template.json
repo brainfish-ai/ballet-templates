@@ -26,7 +26,7 @@
     },
     {
       "q": "Does the template send the reply automatically?",
-      "a": "No. The workflow only drafts the reply. You review it and send it manually from your help desk or email client. To auto-send, extend the playbook with an email or help desk API step."
+      "a": "No. The workflow only drafts the reply. You review it and send it manually from your help desk or email client. To auto-send, extend the automation with an email or help desk API step."
     },
     {
       "q": "What product context should I provide?",
