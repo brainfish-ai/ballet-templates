@@ -1,0 +1,51 @@
+{
+  "id": "hubspot-deal-stage-slack-alert",
+  "title": "HubSpot Deal Stage Change to Slack",
+  "summary": "Post HubSpot deal stage changes to Slack with deterministic stage rules in code, AI writes a next-step note only for stuck deals.",
+  "category": "sales",
+  "tags": ["hubspot", "slack", "sales", "webhook", "llm"],
+  "difficulty": "beginner",
+  "trigger": "HubSpot webhook (deal stage changed)",
+  "integrations": ["hubspot", "slack_bot"],
+  "primaryKeyword": "hubspot deal stage change slack notification",
+  "seoTitle": "Notify Slack when a HubSpot deal stage changes",
+  "metaDescription": "Ballet posts HubSpot deal stage changes to Slack. For deals stuck in a stage longer than expected, AI writes a next-step note to help the owner move it forward.",
+  "answer": "This automation triggers when a HubSpot deal stage changes, fetches the deal details including stage, amount, owner, and company, and checks if the deal is stuck in its current stage longer than expected using deterministic thresholds in code. For stuck deals, an AI agent writes a next-step note suggesting a specific action the owner can take. The deal stage change and next-step note (if applicable) are posted to Slack.",
+  "faq": [
+    {
+      "q": "How does Ballet determine if a deal is stuck?",
+      "a": "Ballet compares the number of days the deal has been in its current stage to predefined thresholds for each stage (e.g. 7 days for qualified, 5 days for presentation scheduled). The thresholds are deterministic and visible in the check_stuck step."
+    },
+    {
+      "q": "Are next-step notes written for all deals?",
+      "a": "No. Next-step notes are written only for deals that are stuck in a stage longer than the threshold. All other deal stage changes are posted to Slack without a next-step note."
+    },
+    {
+      "q": "Can I customize the stuck thresholds?",
+      "a": "Yes. Edit the check_stuck step to change the thresholds for each deal stage or add new stages."
+    },
+    {
+      "q": "What Slack channel do the alerts go to?",
+      "a": "Alerts are posted to #sales-pipeline by default. Change this in the post_to_slack step."
+    }
+  ],
+  "sampleOutput": "Deal stage change: Acme Corp - Stage: presentationscheduled - Amount: $50,000 - Owner: Jane Doe. This deal is stuck. Next step: Schedule a follow-up call to address their pricing concerns.",
+  "setupMinutes": 15,
+  "whatYouNeed": "HubSpot integration connected in Ballet, Slack Bot integration connected, HubSpot webhook configured to send deal stage change events",
+  "failureHandling": "If HubSpot API or Slack API fails, the error appears in run history and the alert is not posted. Webhook responses are logged for debugging.",
+  "nativeVsTemplate": "If HubSpot's own Slack notifications already cover this, use that. Use this template when you want stuck deal detection with AI-generated next-step notes and custom stage thresholds.",
+  "related": ["salesforce-closed-won-slack-alert", "salesforce-deal-risk-review", "weekly-pipeline-report"],
+  "secrets": [],
+  "setup": [
+    "Connect the HubSpot and Slack Bot integrations in Ballet once.",
+    "Publish the automation and copy its webhook URL.",
+    "In HubSpot, create a workflow that triggers when a deal stage changes and sends a webhook with the deal_id.",
+    "Test with a deal stage change and check the Slack channel for the alert."
+  ],
+  "notes": [
+    "The stuck thresholds in this template are examples. Customize them in the check_stuck step to match your sales cycle.",
+    "The Slack channel #sales-pipeline is hardcoded. Change it in the post_to_slack step.",
+    "Next-step notes are written only for stuck deals. If you want notes for all deals, remove the is_stuck check in the write_next_step step."
+  ],
+  "lastValidated": null
+}

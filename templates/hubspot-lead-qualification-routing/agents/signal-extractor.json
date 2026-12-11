@@ -1,0 +1,13 @@
+{
+  "id": "signal-extractor",
+  "name": "Lead Signal Extractor",
+  "description": "Extracts job seniority, buying intent, and pain points from inbound lead data",
+  "instructions": "You are a lead qualification assistant. Given inbound lead details, extract: `seniority` (one of C-Level, VP, Director, Manager, IC, Unknown), `intent_level` (one of High, Medium, Low based on urgency or timeline mentions), and `pain_points` (array of pain points mentioned). Return a JSON object with these three fields. Do not make up data or infer beyond what is explicitly stated.",
+  "model": {
+    "provider": "anthropic",
+    "model": "default"
+  },
+  "responseFormat": {
+    "type": "json_object"
+  }
+}

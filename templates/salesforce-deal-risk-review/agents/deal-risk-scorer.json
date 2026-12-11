@@ -1,0 +1,13 @@
+{
+  "id": "deal-risk-scorer",
+  "name": "Deal Risk Scorer",
+  "description": "Scores Salesforce opportunity risk based on activity metrics and patterns",
+  "instructions": "You are a sales operations analyst scoring Salesforce opportunity risk. Given opportunity details including activity metrics, return a JSON object with `risk_score` (integer 1-10) and `risk_reason` (1 sentence explanation). Score 8-10 for deals that are silent, closing soon, or showing disengagement. Score 4-7 for moderate risk. Score 1-3 for deals with healthy activity.",
+  "model": {
+    "provider": "anthropic",
+    "model": "default"
+  },
+  "responseFormat": {
+    "type": "json_object"
+  }
+}

@@ -1,0 +1,84 @@
+apiVersion: metaphor.run/v1
+kind: Playbook
+metadata:
+  id: customer-health-churn-risk-score
+  name: Customer Health Score from Salesforce or HubSpot
+  description: Build churn risk score from CRM, Zendesk and Stripe data with auditable formula, AI explains risk drivers, CRM writeback requires approval.
+spec:
+  trigger:
+    type: manual
+  inputSchema:
+    type: object
+    properties:
+      account_ids:
+        type: array
+        description: List of Account IDs to score from Salesforce or HubSpot
+        items:
+          type: string
+  steps:
+    - id: fetch_account_data
+      type: code
+      language: typescript
+      codeFile: steps/fetch_account_data.ts
+      description: Fetch account data from Salesforce or HubSpot, Zendesk support tickets, and Stripe subscription and payment data.
+      friendlyMessage: Fetching account data
+      input:
+        account_ids: "{{ flow.input.account_ids }}"
+      output:
+        variable: result
+        format: json
+    - id: compute_health_score
+      type: code
+      language: typescript
+      codeFile: steps/compute_health_score.ts
+      description: Compute health score with auditable formula from product usage, support volume, payment history, and engagement metrics.
+      friendlyMessage: Computing health scores
+      input:
+        accounts: "{{ steps.fetch_account_data.output.accounts }}"
+      output:
+        variable: result
+        format: json
+    - id: explain_risk_drivers
+      type: code
+      language: typescript
+      codeFile: steps/explain_risk_drivers.ts
+      description: AI explains risk drivers for accounts with low health scores in plain language.
+      friendlyMessage: Analyzing risk drivers
+      input:
+        scored_accounts: "{{ steps.compute_health_score.output.scored_accounts }}"
+      output:
+        variable: result
+        format: json
+    - id: approval
+      type: code
+      language: typescript
+      codeFile: steps/approval.ts
+      description: Review health scores and risk explanations before CRM writeback.
+      friendlyMessage: Waiting for approval
+      input:
+        scored_accounts: "{{ steps.explain_risk_drivers.output.scored_accounts }}"
+      output:
+        variable: result
+        format: json
+    - id: update_crm
+      type: code
+      language: typescript
+      codeFile: steps/update_crm.ts
+      description: Write approved health scores and risk notes to Salesforce or HubSpot custom fields.
+      friendlyMessage: Updating CRM
+      input:
+        approved_accounts: "{{ steps.approval.output.approved_accounts }}"
+      output:
+        variable: result
+        format: json
+    - id: notify_slack
+      type: code
+      language: typescript
+      codeFile: steps/notify_slack.ts
+      description: Post at-risk accounts to Slack with assigned CSM.
+      friendlyMessage: Posting to Slack
+      input:
+        scored_accounts: "{{ steps.explain_risk_drivers.output.scored_accounts }}"
+      output:
+        variable: result
+        format: json

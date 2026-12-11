@@ -1,0 +1,62 @@
+apiVersion: metaphor.run/v1
+kind: Playbook
+metadata:
+  id: salesforce-to-hubspot-sync
+  name: Salesforce to HubSpot Account and Contact Sync
+  description: Sync Salesforce Accounts and Contacts to HubSpot with deterministic field mapping, dedupe rules, and approval before overwrites.
+spec:
+  trigger:
+    type: manual
+  inputSchema:
+    type: object
+    properties:
+      sync_since:
+        type: string
+        description: Sync Salesforce records modified since this date (YYYY-MM-DD)
+  steps:
+    - id: fetch_salesforce
+      type: code
+      language: typescript
+      codeFile: steps/fetch_salesforce.ts
+      description: Fetch Salesforce Accounts and Contacts modified since the specified date with deterministic SOQL query.
+      friendlyMessage: Fetching Salesforce records
+      input:
+        sync_since: "{{ flow.input.sync_since }}"
+      output:
+        variable: result
+        format: json
+    - id: map_and_dedupe
+      type: code
+      language: typescript
+      codeFile: steps/map_and_dedupe.ts
+      description: Map Salesforce fields to HubSpot fields deterministically and dedupe by email or domain. Flag overwrites for approval.
+      friendlyMessage: Mapping and deduping records
+      input:
+        accounts: "{{ steps.fetch_salesforce.output.accounts }}"
+        contacts: "{{ steps.fetch_salesforce.output.contacts }}"
+      output:
+        variable: result
+        format: json
+    - id: approval
+      type: code
+      language: typescript
+      codeFile: steps/approval.ts
+      description: Review records that would overwrite existing HubSpot data and approve or reject the sync.
+      friendlyMessage: Waiting for approval
+      input:
+        mapped: "{{ steps.map_and_dedupe.output.mapped }}"
+        conflicts: "{{ steps.map_and_dedupe.output.conflicts }}"
+      output:
+        variable: result
+        format: json
+    - id: sync_to_hubspot
+      type: code
+      language: typescript
+      codeFile: steps/sync_to_hubspot.ts
+      description: Upsert approved records to HubSpot with full change log for audit.
+      friendlyMessage: Syncing to HubSpot
+      input:
+        approved: "{{ steps.approval.output.approved }}"
+      output:
+        variable: result
+        format: json

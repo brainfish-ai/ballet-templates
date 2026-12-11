@@ -1,0 +1,44 @@
+apiVersion: metaphor.run/v1
+kind: Playbook
+metadata:
+  id: salesforce-closed-won-slack-alert
+  name: Salesforce Closed Won to Slack Wins Channel
+  description: Post Salesforce closed won deals to Slack with account context pulled deterministically, connects cleanly to closed-won-cs-handoff.
+spec:
+  trigger:
+    type: webhook
+    webhook:
+      provider: salesforce
+      token: ""
+      responseMode: immediate
+  inputSchema:
+    type: object
+    properties:
+      opportunity_id:
+        type: string
+        description: Salesforce Opportunity ID from webhook
+    required:
+      - opportunity_id
+  steps:
+    - id: fetch_opportunity
+      type: code
+      language: typescript
+      codeFile: steps/fetch_opportunity.ts
+      description: Fetch Salesforce Opportunity details including account, owner, and amount with deterministic SOQL.
+      friendlyMessage: Fetching opportunity details
+      input:
+        opportunity_id: "{{ flow.input.opportunity_id }}"
+      output:
+        variable: result
+        format: json
+    - id: post_to_slack
+      type: code
+      language: typescript
+      codeFile: steps/post_to_slack.ts
+      description: Post closed won deal to Slack wins channel with account context.
+      friendlyMessage: Posting to Slack
+      input:
+        opportunity: "{{ steps.fetch_opportunity.output.opportunity }}"
+      output:
+        variable: result
+        format: json

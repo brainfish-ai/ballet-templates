@@ -1,0 +1,73 @@
+apiVersion: metaphor.run/v1
+kind: Playbook
+metadata:
+  id: salesforce-deal-risk-review
+  name: Salesforce Deal Risk Review
+  description: Identify at-risk Salesforce opportunities by scoring activity metrics and AI-flagged deal patterns, with approval required before Salesforce writeback.
+spec:
+  trigger:
+    type: manual
+  inputSchema:
+    type: object
+    properties:
+      stage_filter:
+        type: string
+        description: Salesforce opportunity stage filter (e.g. "Proposal" or "Negotiation")
+    required:
+      - stage_filter
+  steps:
+    - id: fetch_deals
+      type: code
+      language: typescript
+      codeFile: steps/fetch_deals.ts
+      description: Fetch Salesforce opportunities in the specified stage and compute activity metrics (days since last touch, days to close, email reply rate).
+      friendlyMessage: Fetching opportunities and computing activity metrics
+      input:
+        stage_filter: "{{ flow.input.stage_filter }}"
+      output:
+        variable: result
+        format: json
+    - id: score_risk
+      type: code
+      language: typescript
+      codeFile: steps/score_risk.ts
+      description: AI agent scores only deals flagged by deterministic activity rules (silent for >7 days, closing <14 days, low engagement).
+      friendlyMessage: AI scoring flagged deals
+      input:
+        deals: "{{ steps.fetch_deals.output.deals }}"
+      output:
+        variable: result
+        format: json
+    - id: approval
+      type: code
+      language: typescript
+      codeFile: steps/approval.ts
+      description: Review AI-scored deals and approve Salesforce updates (stage changes, task creation, alert field writes).
+      friendlyMessage: Waiting for approval
+      input:
+        scored_deals: "{{ steps.score_risk.output.scored_deals }}"
+      output:
+        variable: result
+        format: json
+    - id: update_salesforce
+      type: code
+      language: typescript
+      codeFile: steps/update_salesforce.ts
+      description: Write approved risk scores and next action tasks to Salesforce opportunity records.
+      friendlyMessage: Updating Salesforce
+      input:
+        approved_updates: "{{ steps.approval.output.approved_updates }}"
+      output:
+        variable: result
+        format: json
+    - id: notify_slack
+      type: code
+      language: typescript
+      codeFile: steps/notify_slack.ts
+      description: Post summary of at-risk deals to Slack with owner assignments.
+      friendlyMessage: Posting to Slack
+      input:
+        scored_deals: "{{ steps.score_risk.output.scored_deals }}"
+      output:
+        variable: result
+        format: json

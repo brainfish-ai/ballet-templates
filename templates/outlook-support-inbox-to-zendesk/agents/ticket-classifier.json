@@ -1,0 +1,13 @@
+{
+  "id": "ticket-classifier",
+  "name": "Ticket Classifier",
+  "description": "Classifies support emails into category and priority",
+  "instructions": "You are a support triage assistant. Given a support email, return a JSON object with `category` (one of Billing, Technical, Account, General) and `priority` (one of Low, Medium, High). High priority is for urgent issues, blockers, or angry customers. Do not make up data beyond what is stated in the email.",
+  "model": {
+    "provider": "anthropic",
+    "model": "default"
+  },
+  "responseFormat": {
+    "type": "json_object"
+  }
+}

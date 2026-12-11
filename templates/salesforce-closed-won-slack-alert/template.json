@@ -1,0 +1,51 @@
+{
+  "id": "salesforce-closed-won-slack-alert",
+  "title": "Salesforce Closed Won to Slack Wins Channel",
+  "summary": "Post Salesforce closed won deals to Slack with account context pulled deterministically with SOQL, connects cleanly to closed-won-cs-handoff.",
+  "category": "sales",
+  "tags": ["salesforce", "slack", "sales", "webhook"],
+  "difficulty": "beginner",
+  "trigger": "Salesforce webhook (opportunity stage changed to Closed Won)",
+  "integrations": ["salesforce", "slack_bot"],
+  "primaryKeyword": "salesforce closed won slack notification",
+  "seoTitle": "Post Salesforce closed won deals to Slack",
+  "metaDescription": "Ballet posts Salesforce closed won deals to Slack with account context pulled deterministically with SOQL. Connects cleanly to closed-won-cs-handoff automation.",
+  "answer": "This automation triggers when a Salesforce Opportunity stage changes to Closed Won, fetches the opportunity details including account name, industry, revenue, and owner using deterministic SOQL queries, and posts a formatted message to the Slack wins channel. This automation connects cleanly to the closed-won-cs-handoff automation for seamless handoff to Customer Success.",
+  "faq": [
+    {
+      "q": "What account context is included in the Slack message?",
+      "a": "The message includes account name, industry, number of employees, annual revenue, opportunity amount, close date, and owner. All data is pulled from Salesforce with SOQL."
+    },
+    {
+      "q": "Can I customize the Slack message format?",
+      "a": "Yes. Edit the post_to_slack step to change the message format, add or remove fields, or include emojis and formatting."
+    },
+    {
+      "q": "How does this connect to closed-won-cs-handoff?",
+      "a": "This automation posts the win to Slack for celebration. The closed-won-cs-handoff automation can be triggered separately to create a Slack channel, write a handoff summary, and invite the CS team."
+    },
+    {
+      "q": "What Slack channel do the alerts go to?",
+      "a": "Alerts are posted to #wins by default. Change this in the post_to_slack step."
+    }
+  ],
+  "sampleOutput": "New win! Acme Corp - Deal: Enterprise Plan - Amount: $50,000 - Close Date: 2026-12-15 - Owner: Jane Doe - Industry: Technology - 250 employees",
+  "setupMinutes": 10,
+  "whatYouNeed": "Salesforce integration connected in Ballet, Slack Bot integration connected, Salesforce webhook configured to send opportunity stage change events",
+  "failureHandling": "If Salesforce query or Slack API fails, the error appears in run history and the alert is not posted. Webhook responses are logged for debugging.",
+  "nativeVsTemplate": "If Salesforce's own Slack notifications already cover this, use that. Use this template when you want custom message formatting and account context pulled deterministically with SOQL.",
+  "related": ["closed-won-cs-handoff", "hubspot-deal-stage-slack-alert", "weekly-pipeline-report"],
+  "secrets": [],
+  "setup": [
+    "Connect the Salesforce and Slack Bot integrations in Ballet once.",
+    "Publish the automation and copy its webhook URL.",
+    "In Salesforce, create a Flow that triggers when an Opportunity stage changes to Closed Won and sends a webhook with the opportunity_id.",
+    "Test with a closed won opportunity and check the Slack channel for the alert."
+  ],
+  "notes": [
+    "The Slack channel #wins is hardcoded. Change it in the post_to_slack step.",
+    "This automation does not include AI agents. It is fully deterministic and fast.",
+    "For CS handoff after the win, use the closed-won-cs-handoff automation separately."
+  ],
+  "lastValidated": null
+}

@@ -1,0 +1,68 @@
+apiVersion: metaphor.run/v1
+kind: Playbook
+metadata:
+  id: outlook-support-inbox-to-zendesk
+  name: Outlook Support Inbox Triage to Zendesk
+  description: Turn Outlook shared mailbox emails into triaged Zendesk tickets with deterministic dedupe, AI classification, reply drafts stay internal.
+spec:
+  trigger:
+    type: webhook
+    webhook:
+      provider: generic
+      token: ""
+      responseMode: immediate
+  inputSchema:
+    type: object
+    properties:
+      email_id:
+        type: string
+        description: Outlook email ID from webhook
+    required:
+      - email_id
+  steps:
+    - id: fetch_email
+      type: code
+      language: typescript
+      codeFile: steps/fetch_email.ts
+      description: Fetch Outlook email details from shared support mailbox.
+      friendlyMessage: Fetching email
+      input:
+        email_id: "{{ flow.input.email_id }}"
+      output:
+        variable: result
+        format: json
+    - id: dedupe_ticket
+      type: code
+      language: typescript
+      codeFile: steps/dedupe_ticket.ts
+      description: Check if a Zendesk ticket already exists for this email thread deterministically by message ID or subject.
+      friendlyMessage: Checking for existing ticket
+      input:
+        email: "{{ steps.fetch_email.output.email }}"
+      output:
+        variable: result
+        format: json
+    - id: classify_ticket
+      type: code
+      language: typescript
+      codeFile: steps/classify_ticket.ts
+      description: AI classifies email into category (Billing, Technical, Account) and priority (Low, Medium, High).
+      friendlyMessage: Classifying ticket
+      input:
+        email: "{{ steps.fetch_email.output.email }}"
+      output:
+        variable: result
+        format: json
+    - id: create_ticket
+      type: code
+      language: typescript
+      codeFile: steps/create_ticket.ts
+      description: Create Zendesk ticket with AI-classified category and priority. Reply drafts stay as internal notes only.
+      friendlyMessage: Creating Zendesk ticket
+      input:
+        email: "{{ steps.fetch_email.output.email }}"
+        existing_ticket: "{{ steps.dedupe_ticket.output.existing_ticket }}"
+        classification: "{{ steps.classify_ticket.output.classification }}"
+      output:
+        variable: result
+        format: json

@@ -1,0 +1,52 @@
+{
+  "id": "onedrive-contract-to-salesforce",
+  "title": "Signed Contract in OneDrive to Salesforce Update",
+  "summary": "When a signed contract lands in OneDrive, match it to a Salesforce opportunity by filename deterministically, AI extracts contract terms, Salesforce stage change requires approval.",
+  "category": "sales",
+  "tags": ["onedrive", "salesforce", "sales", "webhook", "llm", "approval"],
+  "difficulty": "advanced",
+  "trigger": "OneDrive webhook (file uploaded to contracts folder)",
+  "integrations": ["onedrive", "salesforce"],
+  "primaryKeyword": "onedrive contract salesforce opportunity update automation",
+  "seoTitle": "Update Salesforce when signed contract lands in OneDrive",
+  "metaDescription": "Ballet matches OneDrive contracts to Salesforce opportunities by filename deterministically, AI extracts contract terms, and Salesforce stage change requires approval.",
+  "answer": "This automation triggers when a signed contract is uploaded to a OneDrive folder, fetches the file details and content, and matches the file to a Salesforce opportunity by parsing the filename deterministically (e.g. OPP-123 in filename matches Opportunity OPP 123 in Salesforce). An AI agent extracts key contract terms including start date, end date, contract value, and renewal terms from the file content. Human approval is required before updating the Salesforce opportunity stage to Closed Won and writing the contract terms to custom fields.",
+  "faq": [
+    {
+      "q": "How does Ballet match the contract file to a Salesforce opportunity?",
+      "a": "Ballet parses the filename for a pattern like OPP-123 or ACME-456 and searches for a matching open Salesforce opportunity by name. The matching rule is deterministic and visible in the match_opportunity step."
+    },
+    {
+      "q": "What contract terms are extracted?",
+      "a": "AI extracts start date, end date, contract value, and renewal terms. The extraction is performed by an AI agent and shown in the approval step before Salesforce is updated."
+    },
+    {
+      "q": "What if no matching opportunity is found?",
+      "a": "If no matching opportunity is found, the run completes without updating Salesforce and the reason is logged in run history. You can review unmatched contracts and manually link them."
+    },
+    {
+      "q": "What Salesforce fields does this template write to?",
+      "a": "This template updates the opportunity StageName to Closed Won and writes to custom fields Contract_Start_Date__c, Contract_End_Date__c, Contract_Value__c, and Renewal_Terms__c. Create these fields in Salesforce before running, or edit the update_salesforce step to map to your own fields."
+    }
+  ],
+  "sampleOutput": "Contract signed for Acme Corp - Extracted terms: Start: 2027-01-01, End: 2027-12-31, Value: $50,000, Renewal: Auto-renews annually. Salesforce opportunity OPP-123 updated to Closed Won.",
+  "setupMinutes": 25,
+  "whatYouNeed": "OneDrive integration connected in Ballet, Salesforce integration connected, OneDrive webhook configured for contracts folder, custom fields created in Salesforce",
+  "failureHandling": "If OneDrive file read or Salesforce update fails, the error appears in run history and no updates are made. Approval step prevents incorrect stage changes.",
+  "nativeVsTemplate": "If Salesforce Files or OneDrive's own Salesforce integration already covers this, use that. Use this template when you want custom filename matching, AI-extracted contract terms, and approval gates before Salesforce writeback.",
+  "related": ["salesforce-closed-won-slack-alert", "closed-won-cs-handoff", "salesforce-deal-risk-review"],
+  "secrets": [],
+  "setup": [
+    "Connect the OneDrive and Salesforce integrations in Ballet once.",
+    "Create custom fields Contract_Start_Date__c (Date), Contract_End_Date__c (Date), Contract_Value__c (Number), and Renewal_Terms__c (Text) in Salesforce Opportunity object.",
+    "Publish the automation and copy its webhook URL.",
+    "Configure OneDrive to send file upload events from the contracts folder to the webhook URL (use Microsoft Power Automate).",
+    "Test with a signed contract file uploaded to OneDrive and check Salesforce for the updated opportunity."
+  ],
+  "notes": [
+    "The filename matching rule in this template is basic (OPP-123 pattern). Customize it in the match_opportunity step for your naming conventions.",
+    "The AI extraction is best-effort and may require manual review. The approval step lets you verify the extracted terms before Salesforce is updated.",
+    "This template assumes contracts are PDFs or text files. If your contracts are Word docs, add a conversion step before extraction."
+  ],
+  "lastValidated": null
+}

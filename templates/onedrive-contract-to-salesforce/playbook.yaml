@@ -1,0 +1,80 @@
+apiVersion: metaphor.run/v1
+kind: Playbook
+metadata:
+  id: onedrive-contract-to-salesforce
+  name: Signed Contract in OneDrive to Salesforce Update
+  description: When a signed contract lands in OneDrive, match it to a Salesforce opportunity by deterministic rule, AI extracts contract terms, Salesforce stage change requires approval.
+spec:
+  trigger:
+    type: webhook
+    webhook:
+      provider: generic
+      token: ""
+      responseMode: immediate
+  inputSchema:
+    type: object
+    properties:
+      file_id:
+        type: string
+        description: OneDrive file ID from webhook
+    required:
+      - file_id
+  steps:
+    - id: fetch_file
+      type: code
+      language: typescript
+      codeFile: steps/fetch_file.ts
+      description: Fetch OneDrive file details and content.
+      friendlyMessage: Fetching contract file
+      input:
+        file_id: "{{ flow.input.file_id }}"
+      output:
+        variable: result
+        format: json
+    - id: match_opportunity
+      type: code
+      language: typescript
+      codeFile: steps/match_opportunity.ts
+      description: Match contract file to a Salesforce opportunity by filename pattern deterministically.
+      friendlyMessage: Matching to Salesforce opportunity
+      input:
+        file: "{{ steps.fetch_file.output.file }}"
+      output:
+        variable: result
+        format: json
+    - id: extract_terms
+      type: code
+      language: typescript
+      codeFile: steps/extract_terms.ts
+      description: AI extracts contract terms (start date, end date, value, renewal terms) from the file content.
+      friendlyMessage: Extracting contract terms
+      input:
+        file_content: "{{ steps.fetch_file.output.file_content }}"
+      output:
+        variable: result
+        format: json
+    - id: approval
+      type: code
+      language: typescript
+      codeFile: steps/approval.ts
+      description: Review extracted terms and Salesforce stage change before updating the opportunity.
+      friendlyMessage: Waiting for approval
+      input:
+        opportunity: "{{ steps.match_opportunity.output.opportunity }}"
+        terms: "{{ steps.extract_terms.output.terms }}"
+      output:
+        variable: result
+        format: json
+    - id: update_salesforce
+      type: code
+      language: typescript
+      codeFile: steps/update_salesforce.ts
+      description: Update Salesforce opportunity stage to Closed Won and write contract terms to custom fields.
+      friendlyMessage: Updating Salesforce
+      input:
+        opportunity: "{{ steps.match_opportunity.output.opportunity }}"
+        terms: "{{ steps.extract_terms.output.terms }}"
+        approved: "{{ steps.approval.output.approved }}"
+      output:
+        variable: result
+        format: json

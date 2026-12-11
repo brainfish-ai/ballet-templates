@@ -1,0 +1,51 @@
+{
+  "id": "hubspot-lead-qualification-routing",
+  "title": "HubSpot Lead Qualification and Routing",
+  "summary": "Score and route inbound HubSpot leads with transparent rubric in code, AI extracts fields only, and dead-letter logging for unmatched leads.",
+  "category": "sales",
+  "tags": ["hubspot", "sales", "lead-scoring", "webhook", "llm", "routing"],
+  "difficulty": "intermediate",
+  "trigger": "HubSpot webhook (new contact)",
+  "integrations": ["hubspot", "slack_bot"],
+  "primaryKeyword": "hubspot lead scoring automation template",
+  "seoTitle": "Score and route inbound HubSpot leads with AI",
+  "metaDescription": "Ballet scores HubSpot leads with a transparent rubric in code, AI extracts signals only, and routes high-scoring leads to sales with dead-letter logging.",
+  "answer": "This automation triggers when a new contact is created in HubSpot, fetches the contact and company details, and uses an AI agent to extract job seniority, buying intent, and pain points from the form submission. A transparent scoring rubric in code combines these AI-extracted signals with firmographic data (employee count, revenue) to compute a lead score. High-scoring leads are routed to the sales queue and posted to Slack. Low-scoring leads go to nurture, and unmatched leads go to a dead-letter queue for review.",
+  "faq": [
+    {
+      "q": "How is the lead score calculated?",
+      "a": "The score is computed deterministically in code using job seniority, intent level, employee count, revenue, and pain points. The rubric is visible in the score_lead step and can be customized."
+    },
+    {
+      "q": "What happens to low-scoring leads?",
+      "a": "Leads scoring 40-69 go to nurture and are marked as MQL in HubSpot. Leads scoring below 40 go to a dead-letter queue for manual review by RevOps."
+    },
+    {
+      "q": "Can I customize the scoring rubric?",
+      "a": "Yes. Edit the score_lead step to change the weights for seniority, intent, firmographics, and pain points."
+    },
+    {
+      "q": "What is the dead-letter queue?",
+      "a": "Leads that do not match the scoring criteria (e.g. missing firmographic data) are routed to a dead-letter queue with an assigned owner for manual review. This prevents leads from falling through the cracks."
+    }
+  ],
+  "sampleOutput": "High-scoring lead (85/100) needs follow-up: Jane Doe at Acme Corp, Job Title: VP of Sales, Email: jane@acme.com, Routed to: sales-team@example.com",
+  "setupMinutes": 20,
+  "whatYouNeed": "HubSpot integration connected in Ballet, Slack Bot integration connected, HubSpot webhook configured to send new contact events",
+  "failureHandling": "If HubSpot API or Slack API fails, the error appears in run history and the lead is not routed. Webhook responses are logged for debugging.",
+  "nativeVsTemplate": "If HubSpot's Lead Scoring already covers this, use that. Use this template when you want a custom transparent rubric, AI-extracted signals, and dead-letter logging for unmatched leads.",
+  "related": ["salesforce-lead-enrichment", "inbound-lead-slack-alert", "account-icp-scoring"],
+  "secrets": [],
+  "setup": [
+    "Connect the HubSpot and Slack Bot integrations in Ballet once.",
+    "Publish the automation and copy its webhook URL.",
+    "In HubSpot, create a workflow that triggers when a contact is created and sends a webhook with the contact_id.",
+    "Test with a new contact and check the Slack channel for high-scoring leads."
+  ],
+  "notes": [
+    "The scoring rubric in this template is an example. Customize the weights in the score_lead step to match your ICP.",
+    "The dead-letter queue sends unmatched leads to revops@example.com. Change this in the route_lead step.",
+    "The Slack channel #inbound-leads is hardcoded. Change it in the notify_slack step."
+  ],
+  "lastValidated": null
+}
