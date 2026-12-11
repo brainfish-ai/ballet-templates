@@ -1,6 +1,7 @@
 ---
 import '../styles/theme.css';
 import { path, abs, SITE_ORIGIN } from '../lib/paths';
+import PostHog from '../components/PostHog.astro';
 
 interface Props {
   title: string;
@@ -95,6 +96,7 @@ const geistFontFace = `@font-face{font-family:"Geist Variable";font-style:normal
         outline-offset: 2px;
       }
     </style>
+    <PostHog />
     <slot name="head" />
   </head>
   <body>
