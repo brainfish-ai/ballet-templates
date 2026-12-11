@@ -6,6 +6,7 @@ import AppGlyph from '../../components/AppGlyph.astro';
 import {
   formatIntegration,
   integrationSlug,
+  getAppPairs,
   getAllTemplates,
 } from '../../lib/templates';
 import { abs, path } from '../../lib/paths';
@@ -38,7 +39,27 @@ const displayName = formatIntegration(integration);
 const shareUrl = abs('/integrations/' + integration + '/');
 
 const pageTitle = displayName + ' automation templates';
-const pageDescription = templates.length + ' ' + displayName + ' automation templates with deterministic steps, approval gates, and full run logs.';
+
+const INTEGRATION_AEO_COPY: Record<string, string> = {
+  'salesforce': 'Salesforce RevOps and CRM governance automations with approval gates before record writes. Score at-risk deals, sync to HubSpot with field mapping, log Outlook emails to the right record, and send closed-won alerts to Slack. Each automation uses Ballet\'s native Salesforce connector with one-click OAuth, deterministic SOQL queries in code, and full run logs.',
+  'hubspot': 'HubSpot lead qualification, routing, and CRM hygiene automations with transparent scoring rubrics. Route inbound leads by seniority and intent, sync to Salesforce with dedupe, post deal stage changes to Slack with AI next-step notes, and calculate churn risk from activity metrics. Each automation uses Ballet\'s native HubSpot connector with one-click OAuth and approval gates before CRM writes.',
+  'outlook': 'Outlook and Microsoft 365 deterministic email and file automations as a code-transparent alternative to Power Automate. Log emails to Salesforce contacts, turn shared inbox emails into triaged Zendesk tickets, and send follow-up emails to stalled deals after approval. Each automation uses Ballet\'s native Outlook connector with one-click OAuth, no API keys needed.',
+  'slack': 'Slack alerts and notifications with full step-level audit logs. Post closed-won deals, deal stage changes, churn risk scores, high-scoring leads, and SLA breach warnings to Slack channels. Each automation uses Ballet\'s native Slack connector with one-click OAuth and includes the full run context in every Slack message.',
+  'zendesk': 'Zendesk support triage automations keeping reply drafts internal. Turn Outlook emails into classified tickets, alert on negative CSAT with AI analysis, and route tickets by category. Each automation uses Ballet\'s native Zendesk connector with one-click OAuth, deterministic dedupe by message ID, and AI classification with approval gates.',
+  'stripe': 'Stripe billing and payment automations with transparent churn classification. Alert on failed payments with dunning email drafts, classify churn reasons from cancellation metadata, and sync subscription data to HubSpot. Each automation uses Ballet\'s native Stripe connector with one-click OAuth and approval gates before sending customer emails.',
+  'github': 'GitHub issue triage automations with deterministic label assignment. Classify issues by type, priority, and affected component, and assign to the right team. Each automation uses Ballet\'s native GitHub connector with one-click OAuth and transparent classification rules in code.',
+  'gmail': 'Gmail email automations with deterministic rule-based routing. Send dunning emails after payment failures, relay webhook alerts to email, and compose meeting prep briefs. Each automation uses Ballet\'s native Gmail connector with one-click OAuth and approval gates before sending.',
+  'google-calendar': 'Google Calendar meeting automations with context-aware prep briefs. Generate meeting prep notes from CRM data, attendee research, and recent activity. Each automation uses Ballet\'s native Google Calendar connector with one-click OAuth.',
+  'google-sheets': 'Google Sheets reporting automations with deterministic data exports. Generate weekly pipeline reports from HubSpot and incident response sheets from Zendesk. Each automation uses Ballet\'s native Google Sheets connector with one-click OAuth and structured row-by-row writes.',
+  'freshdesk': 'Freshdesk support triage and SLA monitoring automations. Alert on SLA breaches and summarize ticket threads with AI. Each automation uses Ballet\'s native Freshdesk connector with one-click OAuth and approval gates before posting alerts.',
+};
+
+const pageDescription = INTEGRATION_AEO_COPY[integrationSlug(integration)] ?? 
+  `${templates.length} ${displayName} automation templates with deterministic steps, approval gates, and full run logs.`;
+
+const relevantPairs = getAppPairs().filter(p => 
+  p.source === integrationSlug(integration) || p.target === integrationSlug(integration)
+);
 
 const jsonLd = {
   breadcrumb: {
@@ -137,6 +158,31 @@ const jsonLd = {
           })}
         </div>
       </section>
+
+      {relevantPairs.length > 0 && (
+        <section class="app-pairs-section">
+          <h2 class="section-h2">Popular workflows / Connected app hubs</h2>
+          <div class="app-pairs-grid">
+            {relevantPairs.map(({ source, target }) => {
+              const otherApp = source === integrationSlug(integration) ? target : source;
+              const otherLabel = formatIntegration(otherApp);
+              return (
+                <a href={path(`/${source}-to-${target}/`)} class="app-pair-link">
+                  <div class="app-pair-icons">
+                    <AppGlyph app={source} size={24} />
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <line x1="5" y1="12" x2="19" y2="12"></line>
+                      <polyline points="12 5 19 12 12 19"></polyline>
+                    </svg>
+                    <AppGlyph app={target} size={24} />
+                  </div>
+                  <span class="app-pair-label">{displayName} to {otherLabel}</span>
+                </a>
+              );
+            })}
+          </div>
+        </section>
+      )}
     </div>
   </main>
 
@@ -211,6 +257,45 @@ const jsonLd = {
 
   .templates-section {
     margin-bottom: 48px;
+  }
+
+  .app-pairs-section {
+    margin-bottom: 48px;
+  }
+
+  .app-pairs-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .app-pair-link {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    text-decoration: none;
+    color: var(--ink);
+    transition: all 0.2s ease;
+  }
+
+  .app-pair-link:hover {
+    border-color: var(--brand-soft);
+    background: var(--wash);
+  }
+
+  .app-pair-icons {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .app-pair-label {
+    font-size: 14px;
+    font-weight: 500;
   }
 
   .templates-grid {

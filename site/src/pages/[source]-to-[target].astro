@@ -6,33 +6,18 @@ import AppGlyph from '../components/AppGlyph.astro';
 import {
   formatIntegration,
   integrationSlug,
+  orderPair,
+  getAppPairs,
   getAllTemplates,
   type TemplateDetail,
 } from '../lib/templates';
 import { abs, path } from '../lib/paths';
 
 export function getStaticPaths() {
-  const templates = getAllTemplates();
-  const pairCounts: Record<string, number> = {};
-  
-  templates.forEach(t => {
-    for (let i = 0; i < t.integrations.length; i++) {
-      for (let j = i + 1; j < t.integrations.length; j++) {
-        const pair = `${integrationSlug(t.integrations[i]!)}-to-${integrationSlug(t.integrations[j]!)}`;
-        pairCounts[pair] = (pairCounts[pair] || 0) + 1;
-      }
-    }
-  });
-  
-  return Object.entries(pairCounts)
-    .filter(([_, count]) => count >= 2)
-    .map(([pair]) => {
-      const [appA, appB] = pair.split('-to-');
-      return {
-        params: { source: appA, target: appB },
-        props: { appA, appB },
-      };
-    });
+  return getAppPairs().map(({ source, target }) => ({
+    params: { source, target },
+    props: { appA: source, appB: target },
+  }));
 }
 
 interface Props {
@@ -51,11 +36,13 @@ const matchingTemplates = getAllTemplates().filter(t => {
 });
 
 const pageTitle = `${appALabel} to ${appBLabel} Automation Templates`;
-const metaDescription = `${matchingTemplates.length} no-code automation templates that connect ${appALabel} and ${appBLabel}. Deterministic steps, approval gates, full run logs.`;
 
-const aeoAnswer = `These are Ballet automation templates that connect ${appALabel} and ${appBLabel}. Each template uses Ballet's native ${appALabel} and ${appBLabel} connectors with one-click OAuth setup. The automations follow Ballet's wedge pattern: deterministic steps in code, AI only at decision points, human approval gates before writes or sends, and full run logs. They start with a trigger (webhook, schedule, or manual), execute TypeScript steps that call ${appALabel} and ${appBLabel} APIs via metaphor.integration(), and log every run with inputs, outputs, and errors. You import a template into your workspace, connect ${appALabel} and ${appBLabel} with OAuth (no API keys needed), and it's ready to run.`;
+const useCases = matchingTemplates.map(t => t.title).slice(0, 3).join(', ');
+const metaDescription = `${matchingTemplates.length} automation templates connecting ${appALabel} and ${appBLabel}: ${useCases}. Deterministic steps, approval gates, full run logs.`;
 
-const structured = {
+const aeoAnswer = `These ${matchingTemplates.length} Ballet automation templates connect ${appALabel} and ${appBLabel}. Each uses Ballet's native ${appALabel} and ${appBLabel} connectors with one-click OAuth setup. The templates include: ${matchingTemplates.map(t => t.title).join('; ')}. All automations follow Ballet's wedge pattern: deterministic steps in code, AI only at decision/extraction points, human approval gates before CRM writes or sends, and full run logs. They start with a trigger (webhook, schedule, or manual), execute TypeScript steps that call ${appALabel} and ${appBLabel} APIs via metaphor.integration(), and log every run with inputs, outputs, and errors. You import a template into your workspace, connect ${appALabel} and ${appBLabel} with OAuth (no API keys needed), and it's ready to run.`;
+
+const itemListStructured = {
   '@context': 'https://schema.org',
   '@type': 'ItemList',
   name: pageTitle,
@@ -78,6 +65,26 @@ const structured = {
     },
   })),
 };
+
+const breadcrumbStructured = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    {
+      '@type': 'ListItem',
+      position: 1,
+      name: 'Templates',
+      item: abs(path('/')),
+    },
+    {
+      '@type': 'ListItem',
+      position: 2,
+      name: pageTitle,
+    },
+  ],
+};
+
+const structured = [itemListStructured, breadcrumbStructured];
 ---
 
 <Base 
