@@ -39,11 +39,11 @@ Agents (created for you on import; edit them in Studio):
 
 ## Files
 
-- `playbook.yaml`: the automation definition (`metaphor.run/v1`)
+- `playbook.yaml`: the playbook definition (`metaphor.run/v1`)
 - `steps/`: code for each code step
 - `agents/`: agent definitions imported alongside the automation
 - `template.json`: catalog metadata
 
-Imported playbooks arrive unpublished with triggers off. Read the step code, add your secrets, then publish.
+Imported automations arrive unpublished with triggers off. Read the step code, add your secrets, then publish.
 
 Template zendesk-negative-csat-alert is MIT licensed.

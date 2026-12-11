@@ -34,10 +34,10 @@ Secrets (add them in Studio; values never leave your workspace):
 
 ## Files
 
-- `playbook.yaml`: the automation definition (`metaphor.run/v1`)
+- `playbook.yaml`: the playbook definition (`metaphor.run/v1`)
 - `steps/`: code for each code step
 - `template.json`: catalog metadata
 
-Imported playbooks arrive unpublished with triggers off. Read the step code, add your secrets, then publish.
+Imported automations arrive unpublished with triggers off. Read the step code, add your secrets, then publish.
 
 Template generic-webhook-relay is MIT licensed.
