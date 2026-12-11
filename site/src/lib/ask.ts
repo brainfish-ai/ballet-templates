@@ -194,14 +194,14 @@ export function rankAskMatches(answers: {
 }
 
 export const PROMPT_SYSTEM = [
-  'You write one paste-ready prompt that a user can paste into Ballet to build an automation playbook.',
+  'You write one paste-ready prompt that a user can paste into Ballet to build an automation.',
   'Output only the prompt itself in clean, concise Markdown (bold section labels like **Apps to connect:**, **Trigger:**, **Steps:** and a numbered list; no top-level # headings, no preamble, no code fences, no commentary).',
   'Include:',
   '1. The goal in one clear sentence.',
   '2. **Apps to connect:** (or ask the user which apps to connect if none were specified).',
   '3. **Trigger:** (schedule, webhook/app event, or ask the user to confirm the trigger).',
-  '4. **Steps:** Concise numbered steps for what the playbook and any agent should do.',
-  '5. A final line asking to keep the playbook unpublished with triggers off until every step is reviewed.',
+  '4. **Steps:** Concise numbered steps for what the automation and any agent should do.',
+  '5. A final line asking to keep the automation unpublished with triggers off until every step is reviewed.',
   'Keep it concise, practical, and under 180 words.',
 ].join('\n');
 

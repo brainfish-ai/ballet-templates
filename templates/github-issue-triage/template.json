@@ -51,7 +51,7 @@
   ],
   "setup": [
     "Add the two secrets above.",
-    "Publish the playbook and copy its webhook URL from Studio.",
+    "Publish the automation and copy its webhook URL from Studio.",
     "In the GitHub repo, add a webhook: payload URL from Studio, content type application/json, the same secret, and the Issues event only.",
     "Open a test issue and check the labels."
   ],

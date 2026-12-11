@@ -10,7 +10,7 @@ export const API_VERSION = 'metaphor.run/v1';
 export const KIND = 'Playbook';
 export const CATEGORIES = ['support', 'sales', 'ops', 'mcp'];
 export const DIFFICULTIES = ['beginner', 'intermediate', 'advanced'];
-/** Onboarding personas a template can be seeded for as an example playbook. Mirrors `EXAMPLE_PERSONAS` in Ballet. */
+/** Onboarding personas a template can be seeded for as an example automation. Mirrors `EXAMPLE_PERSONAS` in Ballet. */
 export const PERSONAS = ['marketing-ops', 'revops', 'customer-ops'];
 export const MAX_YAML_BYTES = 256 * 1024;
 export const MAX_CODE_BYTES = 1024 * 1024;
@@ -232,7 +232,7 @@ export function validateTemplate(t) {
   }
 
   const deps = scanDependencies(t);
-  if (deps.usesFlow) errors.push('metaphor.flow() is not allowed: sub-playbooks are not bundled with templates');
+  if (deps.usesFlow) errors.push('metaphor.flow() is not allowed: sub-automations are not bundled with templates');
 
   if (meta?.secrets) {
     const declared = new Set(meta.secrets.map(s => s.name));
@@ -244,7 +244,7 @@ export function validateTemplate(t) {
     }
   }
 
-  // Ballet derives a playbook's required connections from literal `metaphor.integration('<id>', ...)` calls, so the
+  // Ballet derives an automation's required connections from literal `metaphor.integration('<id>', ...)` calls, so the
   // catalog's `integrations` list must match them exactly; a mismatch would show the wrong "Connect X to run" state.
   // Every template must declare what it calls. Persona (example) templates must match exactly; older catalog
   // templates may also list apps they reach through webhooks or HTTP (e.g. a Slack incoming webhook).
@@ -260,7 +260,7 @@ export function validateTemplate(t) {
     }
   }
   if (meta?.persona !== undefined && doc && doc.spec?.trigger?.type !== 'manual') {
-    errors.push('persona (example) templates must use a manual trigger so they can run from the playbook page');
+    errors.push('persona (example) templates must use a manual trigger so they can run from the automation page');
   }
 
   const agentIds = new Map();
@@ -408,10 +408,10 @@ export function renderTemplateReadme(t, ctx) {
   lines.push('## Files', '');
   lines.push('- `playbook.yaml`: the playbook definition (`metaphor.run/v1`)');
   lines.push('- `steps/`: code for each code step');
-  if (t.agents.length > 0) lines.push('- `agents/`: agent definitions imported alongside the playbook');
+  if (t.agents.length > 0) lines.push('- `agents/`: agent definitions imported alongside the automation');
   lines.push('- `template.json`: catalog metadata');
   lines.push('');
-  lines.push('Imported playbooks arrive unpublished with triggers off. Read the step code, add your secrets, then publish.', '');
+  lines.push('Imported automations arrive unpublished with triggers off. Read the step code, add your secrets, then publish.', '');
   lines.push(`Template ${t.id} is MIT licensed.`, '');
   void deps;
   return lines.join('\n');

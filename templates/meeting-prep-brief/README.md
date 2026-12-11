@@ -31,7 +31,7 @@ Agents (created for you on import; edit them in Studio):
 
 1. Import the template and connect Google Calendar.
 2. Run it. It reads tomorrow's events in your calendar's time zone and skips internal meetings.
-3. To have briefs ready by 7am, add a daily schedule to the playbook for early morning.
+3. To have briefs ready by 7am, add a daily schedule to the automation for early morning.
 4. Optionally describe what you sell in `context` so talking points are relevant. Edit the `meeting-prep-researcher` agent to change the brief format.
 
 ## Simplifications
@@ -44,9 +44,9 @@ Agents (created for you on import; edit them in Studio):
 
 - `playbook.yaml`: the playbook definition (`metaphor.run/v1`)
 - `steps/`: code for each code step
-- `agents/`: agent definitions imported alongside the playbook
+- `agents/`: agent definitions imported alongside the automation
 - `template.json`: catalog metadata
 
-Imported playbooks arrive unpublished with triggers off. Read the step code, add your secrets, then publish.
+Imported automations arrive unpublished with triggers off. Read the step code, add your secrets, then publish.
 
 Template meeting-prep-brief is MIT licensed.

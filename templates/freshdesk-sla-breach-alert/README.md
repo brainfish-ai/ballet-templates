@@ -26,7 +26,7 @@ Integrations: `freshdesk`, `slack_bot`
 
 1. Connect the Freshdesk and Slack Bot integrations in Ballet once.
 2. Invite the Slack bot to your alert channel.
-3. Publish the playbook and run it manually, or attach a schedule in Studio (for example every 15 minutes).
+3. Publish the automation and run it manually, or attach a schedule in Studio (for example every 15 minutes).
 4. Set slack_channel input to your channel ID or name.
 5. Optionally adjust alert_threshold_hours to your SLA buffer.
 6. Each run checks for breaching tickets and posts alerts to Slack.
@@ -37,6 +37,6 @@ Integrations: `freshdesk`, `slack_bot`
 - `steps/`: code for each code step
 - `template.json`: catalog metadata
 
-Imported playbooks arrive unpublished with triggers off. Read the step code, add your secrets, then publish.
+Imported automations arrive unpublished with triggers off. Read the step code, add your secrets, then publish.
 
 Template freshdesk-sla-breach-alert is MIT licensed.

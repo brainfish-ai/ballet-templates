@@ -29,7 +29,7 @@
       "a": "The customer email, the status page update and the social post all wait for a person to approve in the run. The initial status page incident uses wording you write in the settings, and subscribers are not emailed. Tickets get a tag and an internal note unless you switch on public auto-replies, which use your pre-approved text, not the agent's."
     },
     {
-      "q": "Why does the playbook run outside my own systems?",
+      "q": "Why does the automation run outside my own systems?",
       "a": "Incident comms should not depend on systems you might need to isolate. Ballet runs on its own, so the Slack channel, status page and drafts still work if your site, app or internal tools are down."
     },
     {
@@ -54,12 +54,12 @@
     "Open steps/normalise_alert.ts and edit the settings at the top: your alerts channel, on-call Slack user IDs, health URL, ticket keywords, known-outage reply, status page details and notify emails.",
     "If you use Atlassian Statuspage, add the STATUSPAGE_API_KEY secret and set status_page_id. Leave status_page_id blank to skip the status page steps.",
     "Invite the Slack bot to your alerts channel.",
-    "Publish the playbook and copy the webhook URL from Studio.",
+    "Publish the automation and copy the webhook URL from Studio.",
     "In Datadog, PagerDuty or your uptime monitor, add a webhook to that URL. Send service, title, status, message and url if you can.",
     "Test with a fake alert, check the Slack channel and tickets, approve or reject the drafts in the run, then turn the real alert on."
   ],
   "notes": [
-    "The playbook starts an incident and handles the first hours. Resolved alerts are logged and ignored, so close the status page incident yourself.",
+    "The automation starts an incident and handles the first hours. Resolved alerts are logged and ignored, so close the status page incident yourself.",
     "The health check is an HTTP call: a timeout or error response counts as down, and a passing response needs a body. Leave check_url blank to trust the alert.",
     "The social post is drafted and shared in Slack for a person to publish. It is never posted automatically.",
     "Ticket tagging looks at the 100 most recent Zendesk tickets, so very busy desks may want a Zendesk trigger of their own."

@@ -34,16 +34,16 @@ Agents (created for you on import; edit them in Studio):
 1. Connect the Zendesk, HubSpot, and Slack Bot integrations in Ballet once.
 2. Enable satisfaction ratings in Zendesk (Admin > Tickets > Satisfaction).
 3. Invite the Slack bot to your CSAT alerts channel.
-4. Publish the playbook; Ballet registers the Zendesk webhook for you.
+4. Publish the automation; Ballet registers the Zendesk webhook for you.
 5. Test by submitting a bad satisfaction rating on a test ticket and watching the run.
 
 ## Files
 
 - `playbook.yaml`: the playbook definition (`metaphor.run/v1`)
 - `steps/`: code for each code step
-- `agents/`: agent definitions imported alongside the playbook
+- `agents/`: agent definitions imported alongside the automation
 - `template.json`: catalog metadata
 
-Imported playbooks arrive unpublished with triggers off. Read the step code, add your secrets, then publish.
+Imported automations arrive unpublished with triggers off. Read the step code, add your secrets, then publish.
 
 Template zendesk-negative-csat-alert is MIT licensed.

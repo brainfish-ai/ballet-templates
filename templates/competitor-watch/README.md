@@ -32,7 +32,7 @@ Agents (created for you on import; edit them in Studio):
 1. Import the template and connect Google Calendar and Gmail.
 2. Run it with up to 5 competitors (names or websites, one per line or comma-separated).
 3. The digest is emailed to your connected Gmail address. Set `recipients` to send it to a team list instead.
-4. To get it every Monday, add a weekly schedule to the playbook and save your competitors as the default input.
+4. To get it every Monday, add a weekly schedule to the automation and save your competitors as the default input.
 5. Edit the `competitor-watch-analyst` agent to change the digest format or battlecard sections.
 
 ## Simplifications
@@ -45,9 +45,9 @@ Agents (created for you on import; edit them in Studio):
 
 - `playbook.yaml`: the playbook definition (`metaphor.run/v1`)
 - `steps/`: code for each code step
-- `agents/`: agent definitions imported alongside the playbook
+- `agents/`: agent definitions imported alongside the automation
 - `template.json`: catalog metadata
 
-Imported playbooks arrive unpublished with triggers off. Read the step code, add your secrets, then publish.
+Imported automations arrive unpublished with triggers off. Read the step code, add your secrets, then publish.
 
 Template competitor-watch is MIT licensed.

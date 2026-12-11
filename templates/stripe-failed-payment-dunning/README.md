@@ -35,7 +35,7 @@ Agents (created for you on import; edit them in Studio):
 2. In HubSpot, create a custom contact property 'stripe_payment_notes' (single-line text) under Settings > Properties > Contact Properties to store payment failure notes.
 3. Create a custom HubSpot property called payment_status (text field) on contacts and companies.
 4. Invite the Slack bot to your billing alerts channel.
-5. Publish the playbook and copy the webhook URL from Studio.
+5. Publish the automation and copy the webhook URL from Studio.
 6. In Stripe dashboard, add the webhook URL and subscribe to invoice.payment_failed events.
 7. Test by creating a test invoice with a declined test card and watching the run.
 
@@ -43,9 +43,9 @@ Agents (created for you on import; edit them in Studio):
 
 - `playbook.yaml`: the playbook definition (`metaphor.run/v1`)
 - `steps/`: code for each code step
-- `agents/`: agent definitions imported alongside the playbook
+- `agents/`: agent definitions imported alongside the automation
 - `template.json`: catalog metadata
 
-Imported playbooks arrive unpublished with triggers off. Read the step code, add your secrets, then publish.
+Imported automations arrive unpublished with triggers off. Read the step code, add your secrets, then publish.
 
 Template stripe-failed-payment-dunning is MIT licensed.

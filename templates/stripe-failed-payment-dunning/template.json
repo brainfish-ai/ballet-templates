@@ -45,7 +45,7 @@
     "In HubSpot, create a custom contact property 'stripe_payment_notes' (single-line text) under Settings > Properties > Contact Properties to store payment failure notes.",
     "Create a custom HubSpot property called payment_status (text field) on contacts and companies.",
     "Invite the Slack bot to your billing alerts channel.",
-    "Publish the playbook and copy the webhook URL from Studio.",
+    "Publish the automation and copy the webhook URL from Studio.",
     "In Stripe dashboard, add the webhook URL and subscribe to invoice.payment_failed events.",
     "Test by creating a test invoice with a declined test card and watching the run."
   ],

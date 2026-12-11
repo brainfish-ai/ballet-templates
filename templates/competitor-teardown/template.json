@@ -27,7 +27,7 @@
     },
     {
       "q": "Can I run this on multiple competitors at once?",
-      "a": "No. The template processes one competitor per run to keep the teardown focused. Run it multiple times or extend the playbook to loop over a list if you need batch analysis."
+      "a": "No. The template processes one competitor per run to keep the teardown focused. Run it multiple times or extend the automation to loop over a list if you need batch analysis."
     },
     {
       "q": "What happens if the pricing page is not public?",

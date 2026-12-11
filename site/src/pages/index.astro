@@ -54,7 +54,7 @@ const accentOf = (useCase: string) => USE_CASES.find(u => u.id === useCase)?.acc
 
   <section id="stage" class="stage">
     <div class="wrap stage-inner">
-      <h1 class="stage-h1">Describe the work.<br />Get the playbook.</h1>
+      <h1 class="stage-h1">Describe the work.<br />Get the automation.</h1>
       <p class="stage-sub">
         Ask in plain words. We search {templates.length} open-source Ballet templates, and when
         none fits, write you the prompt to build it.
@@ -330,7 +330,7 @@ const accentOf = (useCase: string) => USE_CASES.find(u => u.id === useCase)?.acc
 
       <section class="contribute">
         <div>
-          <h2>Built a playbook worth sharing?</h2>
+          <h2>Built an automation worth sharing?</h2>
           <p>
             Share it from Ballet Studio, or open a pull request to
             <code>brainfish-ai/ballet-templates</code> with your <code>playbook.yaml</code> and step files.
@@ -1986,7 +1986,7 @@ const accentOf = (useCase: string) => USE_CASES.find(u => u.id === useCase)?.acc
     }
 
     function buildPrompt(ask, mentionedApps, nearest) {
-      var lines = ['Build a Ballet playbook that does this: ' + ask.replace(/\s+/g, ' ').replace(/[.\s]+$/, '') + '.', ''];
+      var lines = ['Build a Ballet automation that does this: ' + ask.replace(/\s+/g, ' ').replace(/[.\s]+$/, '') + '.', ''];
       lines.push(
         mentionedApps.length
           ? 'Apps to connect: ' + mentionedApps.join(', ') + '.'
@@ -2071,7 +2071,7 @@ const accentOf = (useCase: string) => USE_CASES.find(u => u.id === useCase)?.acc
 
       var pre = el('div', 'prompt-text');
       function renderPromptBody(text, isDone) {
-        var displayText = text || 'Drafting your playbook prompt...';
+        var displayText = text || 'Drafting your automation prompt...';
         if (window.__balletStreamdown && typeof window.__balletStreamdown.render === 'function') {
           window.__balletStreamdown.render(pre, displayText, !isDone);
         } else {
@@ -2277,7 +2277,7 @@ const accentOf = (useCase: string) => USE_CASES.find(u => u.id === useCase)?.acc
         btn.type = 'button';
         btn.addEventListener('click', function () {
           more.replaceWith(
-            promptCard(prompt, 'Build it in Ballet', 'Sign up, paste this prompt, and Ballet drafts the playbook for you to review.', false),
+            promptCard(prompt, 'Build it in Ballet', 'Sign up, paste this prompt, and Ballet drafts the automation for you to review.', false),
           );
         });
         more.appendChild(btn);
@@ -2289,12 +2289,12 @@ const accentOf = (useCase: string) => USE_CASES.find(u => u.id === useCase)?.acc
             'p',
             'answer-note',
             missing.length
-              ? 'None of the ' + total + ' templates connect to ' + missing.join(' or ') + '. Use this prompt to have Ballet build the playbook instead.'
-              : 'Nothing in the catalog is a close match. Use this prompt to have Ballet build the playbook instead.',
+              ? 'None of the ' + total + ' templates connect to ' + missing.join(' or ') + '. Use this prompt to have Ballet build the automation instead.'
+              : 'Nothing in the catalog is a close match. Use this prompt to have Ballet build the automation instead.',
           ),
         );
         bodyEl.appendChild(
-          promptCard(prompt, 'Build it in Ballet', 'Sign up, paste this prompt, and Ballet drafts the playbook for you to review.', false),
+          promptCard(prompt, 'Build it in Ballet', 'Sign up, paste this prompt, and Ballet drafts the automation for you to review.', false),
         );
         if (results.length) {
           bodyEl.appendChild(el('h2', 'answer-title', 'Nearest templates'));
@@ -2367,7 +2367,7 @@ const accentOf = (useCase: string) => USE_CASES.find(u => u.id === useCase)?.acc
               var card = promptCard(
                 '',
                 'Build it in Ballet',
-                'Sign up, paste this prompt, and Ballet drafts the playbook for you to review.',
+                'Sign up, paste this prompt, and Ballet drafts the automation for you to review.',
                 true,
               );
               more.replaceWith(card);
@@ -2378,12 +2378,12 @@ const accentOf = (useCase: string) => USE_CASES.find(u => u.id === useCase)?.acc
           } else {
             bodyEl.appendChild(el('h2', 'answer-title', 'No template covers this yet'));
             bodyEl.appendChild(
-              el('p', 'answer-note', 'Nothing in the catalog is a close match. Use this prompt to have Ballet build the playbook instead.'),
+              el('p', 'answer-note', 'Nothing in the catalog is a close match. Use this prompt to have Ballet build the automation instead.'),
             );
             var card = promptCard(
               '',
               'Build it in Ballet',
-              'Sign up, paste this prompt, and Ballet drafts the playbook for you to review.',
+              'Sign up, paste this prompt, and Ballet drafts the automation for you to review.',
               true,
             );
             bodyEl.appendChild(card);

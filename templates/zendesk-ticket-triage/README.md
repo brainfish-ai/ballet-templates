@@ -29,16 +29,16 @@ Agents (created for you on import; edit them in Studio):
 ## Setup
 
 1. Connect the Zendesk integration in Ballet once.
-2. Publish the playbook; Ballet registers the Zendesk webhook for you.
+2. Publish the automation; Ballet registers the Zendesk webhook for you.
 3. Create a test ticket and watch the run in Studio.
 
 ## Files
 
 - `playbook.yaml`: the playbook definition (`metaphor.run/v1`)
 - `steps/`: code for each code step
-- `agents/`: agent definitions imported alongside the playbook
+- `agents/`: agent definitions imported alongside the automation
 - `template.json`: catalog metadata
 
-Imported playbooks arrive unpublished with triggers off. Read the step code, add your secrets, then publish.
+Imported automations arrive unpublished with triggers off. Read the step code, add your secrets, then publish.
 
 Template zendesk-ticket-triage is MIT licensed.

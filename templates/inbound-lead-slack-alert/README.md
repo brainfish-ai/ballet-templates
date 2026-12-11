@@ -29,7 +29,7 @@ Agents (created for you on import; edit them in Studio):
 ## Setup
 
 1. Connect the Slack Bot integration in Ballet once and invite the bot to your lead alerts channel.
-2. Publish the playbook and point your form tool's webhook at the URL shown in Studio.
+2. Publish the automation and point your form tool's webhook at the URL shown in Studio.
 3. Configure your form tool to send HMAC-SHA256 signatures if needed.
 4. Submit a test form and watch the run.
 
@@ -37,9 +37,9 @@ Agents (created for you on import; edit them in Studio):
 
 - `playbook.yaml`: the playbook definition (`metaphor.run/v1`)
 - `steps/`: code for each code step
-- `agents/`: agent definitions imported alongside the playbook
+- `agents/`: agent definitions imported alongside the automation
 - `template.json`: catalog metadata
 
-Imported playbooks arrive unpublished with triggers off. Read the step code, add your secrets, then publish.
+Imported automations arrive unpublished with triggers off. Read the step code, add your secrets, then publish.
 
 Template inbound-lead-slack-alert is MIT licensed.

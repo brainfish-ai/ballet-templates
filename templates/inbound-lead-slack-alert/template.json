@@ -30,7 +30,7 @@
     },
     {
       "q": "How are duplicate form submissions handled?",
-      "a": "The webhook uses an idempotency header (X-Event-Id). If your form tool sends the same event ID twice, Ballet deduplicates it automatically and runs the playbook only once."
+      "a": "The webhook uses an idempotency header (X-Event-Id). If your form tool sends the same event ID twice, Ballet deduplicates it automatically and runs the automation only once."
     }
   ],
   "sampleOutput": "Slack message: New lead from Acme Corp (sarah@acme.com). Score: 9/10. Hot lead. Reason: Enterprise company, asking about API integration, clear buying intent.",
@@ -42,7 +42,7 @@
   "secrets": [],
   "setup": [
     "Connect the Slack Bot integration in Ballet once and invite the bot to your lead alerts channel.",
-    "Publish the playbook and point your form tool's webhook at the URL shown in Studio.",
+    "Publish the automation and point your form tool's webhook at the URL shown in Studio.",
     "Configure your form tool to send HMAC-SHA256 signatures if needed.",
     "Submit a test form and watch the run."
   ],

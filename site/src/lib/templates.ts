@@ -715,8 +715,8 @@ export function getCatalogFacets(templates: TemplateDetail[]) {
 }
 
 /**
- * The playbook on ballet.dev that covers the same workflow in more depth.
- * Links the template page back to the marketing site (and the playbook page
+ * The automation on ballet.dev that covers the same workflow in more depth.
+ * Links the template page back to the marketing site (and the automation page
  * links here with "Import the template").
  */
 const PLAYBOOK_LINKS: Record<string, { slug: string; name: string }> = {
@@ -736,5 +736,5 @@ const PLAYBOOK_LINKS: Record<string, { slug: string; name: string }> = {
 
 export function getPlaybookLink(templateId: string): { url: string; name: string } | null {
   const link = PLAYBOOK_LINKS[templateId];
-  return link ? { url: `https://ballet.dev/playbooks/${link.slug}/`, name: link.name } : null;
+  return link ? { url: `https://ballet.dev/automations/${link.slug}/`, name: link.name } : null;
 }

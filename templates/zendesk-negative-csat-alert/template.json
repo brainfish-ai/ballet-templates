@@ -44,7 +44,7 @@
     "Connect the Zendesk, HubSpot, and Slack Bot integrations in Ballet once.",
     "Enable satisfaction ratings in Zendesk (Admin > Tickets > Satisfaction).",
     "Invite the Slack bot to your CSAT alerts channel.",
-    "Publish the playbook; Ballet registers the Zendesk webhook for you.",
+    "Publish the automation; Ballet registers the Zendesk webhook for you.",
     "Test by submitting a bad satisfaction rating on a test ticket and watching the run."
   ],
   "lastValidated": null

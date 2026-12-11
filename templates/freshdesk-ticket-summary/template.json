@@ -22,7 +22,7 @@
     },
     {
       "q": "When does the summary appear?",
-      "a": "The playbook runs when the Freshdesk webhook fires for a ticket, and the AI summary is added to the ticket as a private note when the run finishes. You can watch each run in run history."
+      "a": "The automation runs when the Freshdesk webhook fires for a ticket, and the AI summary is added to the ticket as a private note when the run finishes. You can watch each run in run history."
     },
     {
       "q": "Can I customize what the summary includes?",
@@ -30,7 +30,7 @@
     },
     {
       "q": "What happens if the API call to Freshdesk fails?",
-      "a": "The HTTP step retries up to 3 times with exponential backoff. If all retries fail, the error appears in run history. The ticket remains in Freshdesk without the summary note, and you can manually rerun the playbook."
+      "a": "The HTTP step retries up to 3 times with exponential backoff. If all retries fail, the error appears in run history. The ticket remains in Freshdesk without the summary note, and you can manually rerun the automation."
     }
   ],
   "sampleOutput": "Private note in Freshdesk: AI Summary: Customer cannot log in after password reset. Tried clearing cache. Using Chrome on Windows. Action: Check password reset flow and verify email delivery logs.",
@@ -59,7 +59,7 @@
   ],
   "setup": [
     "Add the four secrets above.",
-    "Publish the playbook and copy its webhook URL from Studio.",
+    "Publish the automation and copy its webhook URL from Studio.",
     "In Freshdesk, create an automation rule on ticket creation that calls the webhook with the ticket fields.",
     "Create a test ticket and watch the run in Studio."
   ],

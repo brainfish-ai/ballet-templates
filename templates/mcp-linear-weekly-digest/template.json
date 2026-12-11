@@ -22,7 +22,7 @@
     },
     {
       "q": "How do I connect Linear and Slack MCP servers?",
-      "a": "In Ballet Studio, open MCP Servers and connect Linear and Slack from the registry using OAuth. No API keys to paste. Keep the server IDs as linear and slack so the playbook can reference them."
+      "a": "In Ballet Studio, open MCP Servers and connect Linear and Slack from the registry using OAuth. No API keys to paste. Keep the server IDs as linear and slack so the automation can reference them."
     },
     {
       "q": "What if my MCP server tool names differ?",
@@ -30,7 +30,7 @@
     },
     {
       "q": "Can I schedule this to run weekly?",
-      "a": "Yes. Add a weekly schedule trigger to the playbook in Studio (for example, every Monday at 9am). The digest will be posted to Slack automatically each week."
+      "a": "Yes. Add a weekly schedule trigger to the automation in Studio (for example, every Monday at 9am). The digest will be posted to Slack automatically each week."
     }
   ],
   "sampleOutput": "Slack message in #engineering: Linear Weekly Digest for ENG team: 12 issues updated, 5 completed, 3 in progress, 4 new. Top priority: API performance fixes.",
@@ -52,7 +52,7 @@
   "secrets": [],
   "setup": [
     "In Studio, open MCP Servers and connect Linear and Slack from the registry (OAuth, no keys to paste). Keep the server ids `linear` and `slack`.",
-    "Run the playbook with your team key and a Slack channel id.",
+    "Run the automation with your team key and a Slack channel id.",
     "If a tool name or argument differs in your MCP server version, adjust the call in steps/*.ts (use Studio's tool list for the exact names).",
     "Add a weekly schedule once the output looks right."
   ],

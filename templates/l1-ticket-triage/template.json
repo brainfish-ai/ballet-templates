@@ -27,7 +27,7 @@
     },
     {
       "q": "Can I schedule this to run hourly?",
-      "a": "Yes. Add a schedule trigger to the playbook (for example, every hour or at the start of each shift). The workflow will sweep new tickets automatically. Set max_tickets to control throughput."
+      "a": "Yes. Add a schedule trigger to the automation (for example, every hour or at the start of each shift). The workflow will sweep new tickets automatically. Set max_tickets to control throughput."
     },
     {
       "q": "What if my team uses different categories and groups?",

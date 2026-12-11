@@ -31,7 +31,7 @@
     },
     {
       "q": "How do I schedule this to run automatically?",
-      "a": "Add a weekly schedule trigger to the playbook (for example, every Monday at 8am), set your competitor list as the default input, and the digest will be emailed to you or your team automatically."
+      "a": "Add a weekly schedule trigger to the automation (for example, every Monday at 8am), set your competitor list as the default input, and the digest will be emailed to you or your team automatically."
     }
   ],
   "sampleOutput": "Email subject: Competitor Watch for Nov 18-25. Body: Acme launched AI-powered search this week. Rival.io announced $20M Series B. Upcoming meetings: Nov 20 10am with BigCorp (Acme mentioned). Battlecard: Acme positions on speed, we differentiate on accuracy. Handle objection: They have more integrations by highlighting our API flexibility.",
@@ -45,7 +45,7 @@
     "Import the template and connect Google Calendar and Gmail.",
     "Run it with up to 5 competitors (names or websites, one per line or comma-separated).",
     "The digest is emailed to your connected Gmail address. Set `recipients` to send it to a team list instead.",
-    "To get it every Monday, add a weekly schedule to the playbook and save your competitors as the default input.",
+    "To get it every Monday, add a weekly schedule to the automation and save your competitors as the default input.",
     "Edit the `competitor-watch-analyst` agent to change the digest format or battlecard sections."
   ],
   "notes": [

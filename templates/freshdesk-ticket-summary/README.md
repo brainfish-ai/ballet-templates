@@ -36,7 +36,7 @@ Agents (created for you on import; edit them in Studio):
 ## Setup
 
 1. Add the four secrets above.
-2. Publish the playbook and copy its webhook URL from Studio.
+2. Publish the automation and copy its webhook URL from Studio.
 3. In Freshdesk, create an automation rule on ticket creation that calls the webhook with the ticket fields.
 4. Create a test ticket and watch the run in Studio.
 
@@ -44,9 +44,9 @@ Agents (created for you on import; edit them in Studio):
 
 - `playbook.yaml`: the playbook definition (`metaphor.run/v1`)
 - `steps/`: code for each code step
-- `agents/`: agent definitions imported alongside the playbook
+- `agents/`: agent definitions imported alongside the automation
 - `template.json`: catalog metadata
 
-Imported playbooks arrive unpublished with triggers off. Read the step code, add your secrets, then publish.
+Imported automations arrive unpublished with triggers off. Read the step code, add your secrets, then publish.
 
 Template freshdesk-ticket-summary is MIT licensed.

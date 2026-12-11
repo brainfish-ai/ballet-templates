@@ -34,7 +34,7 @@ Agents (created for you on import; edit them in Studio):
 1. Connect the Stripe, HubSpot, and Slack Bot integrations in Ballet once.
 2. In HubSpot, create a custom contact property 'stripe_churn_notes' (single-line text) under Settings > Properties > Contact Properties to store churn notes.
 3. Invite the Slack bot to your churn alert channel.
-4. Publish the playbook and copy the webhook URL from Studio.
+4. Publish the automation and copy the webhook URL from Studio.
 5. In Stripe dashboard, add the webhook URL and subscribe to customer.subscription.updated and customer.subscription.deleted events.
 6. Test by cancelling a test subscription and watching the run.
 
@@ -42,9 +42,9 @@ Agents (created for you on import; edit them in Studio):
 
 - `playbook.yaml`: the playbook definition (`metaphor.run/v1`)
 - `steps/`: code for each code step
-- `agents/`: agent definitions imported alongside the playbook
+- `agents/`: agent definitions imported alongside the automation
 - `template.json`: catalog metadata
 
-Imported playbooks arrive unpublished with triggers off. Read the step code, add your secrets, then publish.
+Imported automations arrive unpublished with triggers off. Read the step code, add your secrets, then publish.
 
 Template stripe-churn-alert is MIT licensed.

@@ -30,7 +30,7 @@
     },
     {
       "q": "Can I automate this for every thread?",
-      "a": "This template is designed for manual runs. To automate, you would need a Slack event webhook that triggers on thread creation and passes the thread details. Extend the playbook to handle Slack events if needed."
+      "a": "This template is designed for manual runs. To automate, you would need a Slack event webhook that triggers on thread creation and passes the thread details. Extend the automation to handle Slack events if needed."
     }
   ],
   "sampleOutput": "Linear issue created in ENG team: Title: API returns 500 on /users endpoint with invalid auth token. Description: Steps to reproduce: 1. Call /users with an expired token. 2. Observe 500 response instead of 401. Expected: 401 Unauthorized. Actual: 500 Internal Server Error. Context: Reported by @user in #engineering on Nov 19.",
@@ -52,7 +52,7 @@
   "secrets": [],
   "setup": [
     "In Studio, open MCP Servers and connect Slack and Linear from the registry. Keep the server ids `slack` and `linear`.",
-    "Run the playbook with a channel id, the thread's parent timestamp, and your Linear team.",
+    "Run the automation with a channel id, the thread's parent timestamp, and your Linear team.",
     "If a tool name or argument differs in your MCP server version, adjust the call in steps/*.ts (use Studio's tool list for the exact names)."
   ],
   "lastValidated": "2026-11-19"

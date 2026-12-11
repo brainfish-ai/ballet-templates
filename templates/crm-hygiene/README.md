@@ -31,7 +31,7 @@ Agents (created for you on import; edit them in Studio):
 1. Import the template and connect HubSpot.
 2. Run it. It only reads from HubSpot and never changes a record.
 3. Optionally set `stale_days` (default 180) for when a record counts as stale.
-4. To get the report every week, add a weekly schedule to the playbook.
+4. To get the report every week, add a weekly schedule to the automation.
 
 ## Simplifications
 
@@ -43,9 +43,9 @@ Agents (created for you on import; edit them in Studio):
 
 - `playbook.yaml`: the playbook definition (`metaphor.run/v1`)
 - `steps/`: code for each code step
-- `agents/`: agent definitions imported alongside the playbook
+- `agents/`: agent definitions imported alongside the automation
 - `template.json`: catalog metadata
 
-Imported playbooks arrive unpublished with triggers off. Read the step code, add your secrets, then publish.
+Imported automations arrive unpublished with triggers off. Read the step code, add your secrets, then publish.
 
 Template crm-hygiene is MIT licensed.

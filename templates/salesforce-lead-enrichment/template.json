@@ -18,7 +18,7 @@
     },
     {
       "q": "How do I set up the Salesforce webhook?",
-      "a": "In Salesforce, create a Flow triggered on Lead creation that sends an HTTP POST to the playbook's webhook URL with lead_id, company, email, and title in the request body. Set the Authorization header to Bearer YOUR_SALESFORCE_WEBHOOK_TOKEN."
+      "a": "In Salesforce, create a Flow triggered on Lead creation that sends an HTTP POST to the automation's webhook URL with lead_id, company, email, and title in the request body. Set the Authorization header to Bearer YOUR_SALESFORCE_WEBHOOK_TOKEN."
     },
     {
       "q": "What is included in the brief?",
@@ -42,7 +42,7 @@
   "secrets": [],
   "setup": [
     "Connect the Salesforce integration in Ballet once.",
-    "Publish the playbook and copy its webhook URL.",
+    "Publish the automation and copy its webhook URL.",
     "In Salesforce, create a Flow on Lead creation that sends an outbound message or HTTP callout with lead_id, company, email and title to the webhook URL.",
     "Create a test Lead and check the Description field."
   ],

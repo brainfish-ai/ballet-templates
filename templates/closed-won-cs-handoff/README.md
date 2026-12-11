@@ -33,8 +33,8 @@ Agents (created for you on import; edit them in Studio):
 ## Setup
 
 1. Connect the HubSpot, Slack Bot, and Google Drive integrations in Ballet once.
-2. Publish the playbook and copy the webhook URL from Studio.
-3. In HubSpot, create a workflow that triggers when deal stage changes to closed won. The workflow should send a webhook to the Ballet URL. If using a generic HubSpot webhook, the payload will be an array like [{ objectId: '123', ... }]. Add a mapping step that extracts flow.input[0].objectId, calls hubspot deals.get to fetch deal details including deal_name, and passes cs_team_emails from the playbook input.
+2. Publish the automation and copy the webhook URL from Studio.
+3. In HubSpot, create a workflow that triggers when deal stage changes to closed won. The workflow should send a webhook to the Ballet URL. If using a generic HubSpot webhook, the payload will be an array like [{ objectId: '123', ... }]. Add a mapping step that extracts flow.input[0].objectId, calls hubspot deals.get to fetch deal details including deal_name, and passes cs_team_emails from the automation input.
 4. Test with a deal moved to closed won.
 5. When the approval step appears, review the handoff summary and approve to proceed with team invites and document creation.
 
@@ -47,9 +47,9 @@ Agents (created for you on import; edit them in Studio):
 
 - `playbook.yaml`: the playbook definition (`metaphor.run/v1`)
 - `steps/`: code for each code step
-- `agents/`: agent definitions imported alongside the playbook
+- `agents/`: agent definitions imported alongside the automation
 - `template.json`: catalog metadata
 
-Imported playbooks arrive unpublished with triggers off. Read the step code, add your secrets, then publish.
+Imported automations arrive unpublished with triggers off. Read the step code, add your secrets, then publish.
 
 Template closed-won-cs-handoff is MIT licensed.
