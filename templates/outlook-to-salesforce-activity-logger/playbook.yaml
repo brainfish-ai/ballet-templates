@@ -1,0 +1,68 @@
+apiVersion: metaphor.run/v1
+kind: Playbook
+metadata:
+  id: outlook-to-salesforce-activity-logger
+  name: Outlook Email to Salesforce Activity Logger
+  description: Log Outlook emails to the right Salesforce record with deterministic contact match, AI summarizes only, unmatched mail goes to review queue.
+spec:
+  trigger:
+    type: webhook
+    webhook:
+      provider: generic
+      token: ""
+      responseMode: immediate
+  inputSchema:
+    type: object
+    properties:
+      email_id:
+        type: string
+        description: Outlook email ID from webhook
+    required:
+      - email_id
+  steps:
+    - id: fetch_email
+      type: code
+      language: typescript
+      codeFile: steps/fetch_email.ts
+      description: Fetch Outlook email details including sender, recipients, subject, and body.
+      friendlyMessage: Fetching email
+      input:
+        email_id: "{{ flow.input.email_id }}"
+      output:
+        variable: result
+        format: json
+    - id: match_contact
+      type: code
+      language: typescript
+      codeFile: steps/match_contact.ts
+      description: Match email sender to Salesforce Contact or Lead by email address deterministically.
+      friendlyMessage: Matching contact
+      input:
+        email: "{{ steps.fetch_email.output.email }}"
+      output:
+        variable: result
+        format: json
+    - id: summarize_email
+      type: code
+      language: typescript
+      codeFile: steps/summarize_email.ts
+      description: AI summarizes email content to 1-2 sentences for Salesforce activity log.
+      friendlyMessage: Summarizing email
+      input:
+        email: "{{ steps.fetch_email.output.email }}"
+      output:
+        variable: result
+        format: json
+    - id: log_to_salesforce
+      type: code
+      language: typescript
+      codeFile: steps/log_to_salesforce.ts
+      description: Create Salesforce Task or Activity linked to matched Contact, Lead, or Opportunity. Unmatched emails go to review queue.
+      friendlyMessage: Logging to Salesforce
+      input:
+        email: "{{ steps.fetch_email.output.email }}"
+        match: "{{ steps.match_contact.output.match }}"
+        summary: "{{ steps.summarize_email.output.summary }}"
+      output:
+        variable: result
+        format: json

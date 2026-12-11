@@ -138,6 +138,39 @@
       "path": "templates/crm-hygiene"
     },
     {
+      "id": "customer-health-churn-risk-score",
+      "title": "Customer Health Score from Salesforce or HubSpot",
+      "summary": "Build churn risk score from CRM, Zendesk and Stripe data with auditable formula, AI explains risk drivers, CRM writeback requires approval.",
+      "category": "support",
+      "tags": [
+        "salesforce",
+        "hubspot",
+        "zendesk",
+        "stripe",
+        "support",
+        "health-score",
+        "manual",
+        "llm",
+        "approval"
+      ],
+      "difficulty": "advanced",
+      "trigger": "Manual run (list of account IDs)",
+      "integrations": [
+        "salesforce",
+        "zendesk",
+        "stripe",
+        "slack_bot"
+      ],
+      "mcpServers": [],
+      "secrets": [],
+      "agents": [
+        "churn-explainer",
+        "churn-scorer"
+      ],
+      "steps": 6,
+      "path": "templates/customer-health-churn-risk-score"
+    },
+    {
       "id": "daily-api-digest-slack",
       "title": "Daily API Digest to Slack",
       "summary": "Pull records from any JSON API, summarise them, and post a digest to Slack on a schedule.",
@@ -298,6 +331,60 @@
       "path": "templates/help-centre-audit"
     },
     {
+      "id": "hubspot-deal-stage-slack-alert",
+      "title": "HubSpot Deal Stage Change to Slack",
+      "summary": "Post HubSpot deal stage changes to Slack with deterministic stage rules in code, AI writes a next-step note only for stuck deals.",
+      "category": "sales",
+      "tags": [
+        "hubspot",
+        "slack",
+        "sales",
+        "webhook",
+        "llm"
+      ],
+      "difficulty": "beginner",
+      "trigger": "HubSpot webhook (deal stage changed)",
+      "integrations": [
+        "hubspot",
+        "slack_bot"
+      ],
+      "mcpServers": [],
+      "secrets": [],
+      "agents": [
+        "next-step-writer"
+      ],
+      "steps": 4,
+      "path": "templates/hubspot-deal-stage-slack-alert"
+    },
+    {
+      "id": "hubspot-lead-qualification-routing",
+      "title": "HubSpot Lead Qualification and Routing",
+      "summary": "Score and route inbound HubSpot leads with transparent rubric in code, AI extracts fields only, and dead-letter logging for unmatched leads.",
+      "category": "sales",
+      "tags": [
+        "hubspot",
+        "sales",
+        "lead-scoring",
+        "webhook",
+        "llm",
+        "routing"
+      ],
+      "difficulty": "intermediate",
+      "trigger": "HubSpot webhook (new contact)",
+      "integrations": [
+        "hubspot",
+        "slack_bot"
+      ],
+      "mcpServers": [],
+      "secrets": [],
+      "agents": [
+        "lead-scorer",
+        "signal-extractor"
+      ],
+      "steps": 5,
+      "path": "templates/hubspot-lead-qualification-routing"
+    },
+    {
       "id": "inbound-lead-slack-alert",
       "title": "Inbound Lead Slack Alert",
       "summary": "Score every form submission that hits a webhook and post it to Slack, flagging hot leads.",
@@ -430,6 +517,87 @@
       "path": "templates/meeting-prep-brief"
     },
     {
+      "id": "onedrive-contract-to-salesforce",
+      "title": "Signed Contract in OneDrive to Salesforce Update",
+      "summary": "When a signed contract lands in OneDrive, match it to a Salesforce opportunity by filename deterministically, AI extracts contract terms, Salesforce stage change requires approval.",
+      "category": "sales",
+      "tags": [
+        "onedrive",
+        "salesforce",
+        "sales",
+        "webhook",
+        "llm",
+        "approval"
+      ],
+      "difficulty": "advanced",
+      "trigger": "OneDrive webhook (file uploaded to contracts folder)",
+      "integrations": [
+        "onedrive",
+        "salesforce"
+      ],
+      "mcpServers": [],
+      "secrets": [],
+      "agents": [
+        "contract-extractor"
+      ],
+      "steps": 5,
+      "path": "templates/onedrive-contract-to-salesforce"
+    },
+    {
+      "id": "outlook-support-inbox-to-zendesk",
+      "title": "Outlook Support Inbox Triage to Zendesk",
+      "summary": "Turn Outlook shared mailbox emails into triaged Zendesk tickets with deterministic dedupe, AI classification, reply drafts stay internal.",
+      "category": "support",
+      "tags": [
+        "outlook",
+        "zendesk",
+        "support",
+        "triage",
+        "webhook",
+        "llm"
+      ],
+      "difficulty": "intermediate",
+      "trigger": "Outlook webhook (email received in shared mailbox)",
+      "integrations": [
+        "outlook",
+        "zendesk"
+      ],
+      "mcpServers": [],
+      "secrets": [],
+      "agents": [
+        "support-classifier"
+      ],
+      "steps": 4,
+      "path": "templates/outlook-support-inbox-to-zendesk"
+    },
+    {
+      "id": "outlook-to-salesforce-activity-logger",
+      "title": "Outlook Email to Salesforce Activity Logger",
+      "summary": "Log Outlook emails to the right Salesforce record with deterministic contact match by email, AI summarizes only, unmatched mail goes to review queue.",
+      "category": "sales",
+      "tags": [
+        "outlook",
+        "salesforce",
+        "sales",
+        "activity-logging",
+        "webhook",
+        "llm"
+      ],
+      "difficulty": "intermediate",
+      "trigger": "Outlook webhook (email received)",
+      "integrations": [
+        "outlook",
+        "salesforce"
+      ],
+      "mcpServers": [],
+      "secrets": [],
+      "agents": [
+        "email-summarizer"
+      ],
+      "steps": 4,
+      "path": "templates/outlook-to-salesforce-activity-logger"
+    },
+    {
       "id": "pqc-readiness-check",
       "title": "Post-quantum readiness check",
       "summary": "Paste your domains and get a post-quantum ready or not ready verdict, a score out of 100 and the fix for each gap. Optionally check mail, SSH and other hosts, and scan GitHub for a crypto inventory.",
@@ -494,6 +662,56 @@
       "path": "templates/renewal-radar"
     },
     {
+      "id": "salesforce-closed-won-slack-alert",
+      "title": "Salesforce Closed Won to Slack Wins Channel",
+      "summary": "Post Salesforce closed won deals to Slack with account context pulled deterministically with SOQL, connects cleanly to closed-won-cs-handoff.",
+      "category": "sales",
+      "tags": [
+        "salesforce",
+        "slack",
+        "sales",
+        "webhook"
+      ],
+      "difficulty": "beginner",
+      "trigger": "Salesforce webhook (opportunity stage changed to Closed Won)",
+      "integrations": [
+        "salesforce",
+        "slack_bot"
+      ],
+      "mcpServers": [],
+      "secrets": [],
+      "agents": [],
+      "steps": 2,
+      "path": "templates/salesforce-closed-won-slack-alert"
+    },
+    {
+      "id": "salesforce-deal-risk-review",
+      "title": "Salesforce Deal Risk Review",
+      "summary": "Score at-risk Salesforce opportunities from email activity and AI-flagged deal patterns, with approval required before Salesforce writeback.",
+      "category": "sales",
+      "tags": [
+        "salesforce",
+        "sales",
+        "risk-scoring",
+        "manual",
+        "llm",
+        "approval"
+      ],
+      "difficulty": "intermediate",
+      "trigger": "Manual run (stage filter)",
+      "integrations": [
+        "salesforce",
+        "slack_bot"
+      ],
+      "mcpServers": [],
+      "secrets": [],
+      "agents": [
+        "deal-risk-scorer"
+      ],
+      "steps": 5,
+      "path": "templates/salesforce-deal-risk-review"
+    },
+    {
       "id": "salesforce-lead-enrichment",
       "title": "Salesforce Lead Enrichment",
       "summary": "Research each new Salesforce Lead on the web and write a short brief and rating back to the record.",
@@ -518,6 +736,59 @@
       ],
       "steps": 3,
       "path": "templates/salesforce-lead-enrichment"
+    },
+    {
+      "id": "salesforce-stale-deal-follow-up-outlook",
+      "title": "Salesforce Stale Deal Follow-up Drafts in Outlook",
+      "summary": "Find stalled Salesforce opportunities with SOQL, AI drafts follow-up emails, rep approves before emails are sent via Outlook.",
+      "category": "sales",
+      "tags": [
+        "salesforce",
+        "outlook",
+        "sales",
+        "follow-up",
+        "manual",
+        "llm",
+        "approval"
+      ],
+      "difficulty": "beginner",
+      "trigger": "Manual run (days stale threshold)",
+      "integrations": [
+        "salesforce",
+        "outlook"
+      ],
+      "mcpServers": [],
+      "secrets": [],
+      "agents": [
+        "follow-up-drafter"
+      ],
+      "steps": 4,
+      "path": "templates/salesforce-stale-deal-follow-up-outlook"
+    },
+    {
+      "id": "salesforce-to-hubspot-sync",
+      "title": "Salesforce to HubSpot Account and Contact Sync",
+      "summary": "Sync Salesforce Accounts and Contacts to HubSpot with deterministic field mapping, dedupe by email or domain, and approval before overwrites.",
+      "category": "sales",
+      "tags": [
+        "salesforce",
+        "hubspot",
+        "sales",
+        "sync",
+        "manual",
+        "approval"
+      ],
+      "difficulty": "intermediate",
+      "trigger": "Manual run (sync since date)",
+      "integrations": [
+        "salesforce",
+        "hubspot"
+      ],
+      "mcpServers": [],
+      "secrets": [],
+      "agents": [],
+      "steps": 4,
+      "path": "templates/salesforce-to-hubspot-sync"
     },
     {
       "id": "stripe-churn-alert",

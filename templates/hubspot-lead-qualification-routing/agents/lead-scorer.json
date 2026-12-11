@@ -1,0 +1,20 @@
+{
+  "id": "lead-scorer",
+  "name": "Lead Scorer",
+  "description": "Scores inbound leads using a transparent rubric.",
+  "status": "published",
+  "model": { "provider": "gateway", "model": "default" },
+  "instructions": "Score an inbound lead on a 0-100 scale using the provided rubric.\n\nReturn JSON with:\n- score: 0-100 total\n- breakdown: object with score for each rubric dimension (seniority, intent, company_size, industry, pain_points)\n- recommendation: one of \"sales_queue\" (≥70), \"nurture\" (40-69), \"dead_letter\" (<40)",
+  "output": {
+    "mode": "object",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "score": { "type": "number" },
+        "breakdown": { "type": "object" },
+        "recommendation": { "type": "string", "enum": ["sales_queue", "nurture", "dead_letter"] }
+      },
+      "required": ["score", "breakdown", "recommendation"]
+    }
+  }
+}

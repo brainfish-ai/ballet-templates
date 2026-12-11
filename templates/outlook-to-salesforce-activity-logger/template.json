@@ -1,0 +1,51 @@
+{
+  "id": "outlook-to-salesforce-activity-logger",
+  "title": "Outlook Email to Salesforce Activity Logger",
+  "summary": "Log Outlook emails to the right Salesforce record with deterministic contact match by email, AI summarizes only, unmatched mail goes to review queue.",
+  "category": "sales",
+  "tags": ["outlook", "salesforce", "sales", "activity-logging", "webhook", "llm"],
+  "difficulty": "intermediate",
+  "trigger": "Outlook webhook (email received)",
+  "integrations": ["outlook", "salesforce"],
+  "primaryKeyword": "log outlook emails to salesforce automatically",
+  "seoTitle": "Auto-log Outlook emails to Salesforce",
+  "metaDescription": "Ballet matches Outlook email senders to Salesforce Contacts or Leads by email address deterministically, AI summarizes the email, and logs it as a Salesforce Task. Unmatched emails go to a review queue.",
+  "answer": "This automation triggers when an Outlook email is received, fetches the email details, and matches the sender to a Salesforce Contact or Lead by email address using deterministic SOQL queries. An AI agent summarizes the email content to 1-2 sentences. If a match is found, the email is logged as a Salesforce Task linked to the Contact or Lead. If no match is found, the email is logged to a review queue for manual triage.",
+  "faq": [
+    {
+      "q": "How does Ballet match emails to Salesforce records?",
+      "a": "Ballet queries Salesforce Contacts and Leads by email address deterministically. If a match is found, the email is logged to that record. If no match is found, it goes to a review queue."
+    },
+    {
+      "q": "Are all emails logged automatically?",
+      "a": "Only emails from senders who match a Salesforce Contact or Lead are logged automatically. Unmatched emails are flagged for manual review."
+    },
+    {
+      "q": "Can I customize the matching rules?",
+      "a": "Yes. Edit the match_contact step to add domain-based matching, fuzzy matching, or other criteria."
+    },
+    {
+      "q": "What happens to emails from unknown senders?",
+      "a": "Unmatched emails are logged with their sender email address and a reason (No matching Contact or Lead found). You can review these in run history or send them to a Slack channel for triage."
+    }
+  ],
+  "sampleOutput": "Email logged to Salesforce: Task created for Jane Doe (Contact), Summary: Jane confirmed the demo for next Tuesday at 2pm.",
+  "setupMinutes": 20,
+  "whatYouNeed": "Outlook integration connected in Ballet, Salesforce integration connected, Outlook webhook configured to send email received events",
+  "failureHandling": "If Salesforce query or Task creation fails, the error appears in run history and the email is not logged. Webhook responses are logged for debugging.",
+  "nativeVsTemplate": "If Salesforce Inbox or Outlook's own Salesforce integration already covers this, use that. Use this template when you want custom matching rules, AI summaries, and a review queue for unmatched emails.",
+  "related": ["salesforce-deal-risk-review", "salesforce-stale-deal-follow-up-outlook", "meeting-prep-brief"],
+  "secrets": [],
+  "setup": [
+    "Connect the Outlook and Salesforce integrations in Ballet once.",
+    "Publish the automation and copy its webhook URL.",
+    "Configure Outlook to send email received events to the webhook URL (use Microsoft Power Automate or Outlook rules).",
+    "Test with an email from a known Salesforce Contact or Lead and check Salesforce for the logged Task."
+  ],
+  "notes": [
+    "The matching rules in this template are basic (exact email match). Customize them in the match_contact step for domain-based or fuzzy matching.",
+    "Unmatched emails are logged in run history. Add a step to send them to Slack or a data table for review.",
+    "The AI summary is optional. If you prefer to log the full email body, edit the log_to_salesforce step."
+  ],
+  "lastValidated": null
+}

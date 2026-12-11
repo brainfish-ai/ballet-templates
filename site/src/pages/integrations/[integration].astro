@@ -1,0 +1,382 @@
+---
+import Base from '../../layouts/Base.astro';
+import SiteHeader from '../../components/SiteHeader.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
+import AppGlyph from '../../components/AppGlyph.astro';
+import {
+  formatIntegration,
+  integrationSlug,
+  getAppPairs,
+  getAllTemplates,
+} from '../../lib/templates';
+import { abs, path } from '../../lib/paths';
+
+export function getStaticPaths() {
+  const templates = getAllTemplates();
+  const integrationsCount: Record<string, number> = {};
+  
+  templates.forEach(t => {
+    t.integrations.forEach(i => {
+      integrationsCount[i] = (integrationsCount[i] || 0) + 1;
+    });
+  });
+  
+  return Object.entries(integrationsCount)
+    .filter(([_, count]) => count >= 2)
+    .map(([integration]) => ({
+      params: { integration: integrationSlug(integration) },
+      props: { integration },
+    }));
+}
+
+interface Props {
+  integration: string;
+}
+
+const { integration } = Astro.props;
+const templates = getAllTemplates().filter(t => t.integrations.includes(integration));
+const displayName = formatIntegration(integration);
+const shareUrl = abs('/integrations/' + integration + '/');
+
+const pageTitle = displayName + ' automation templates';
+
+const INTEGRATION_AEO_COPY: Record<string, string> = {
+  'salesforce': 'Salesforce RevOps and CRM governance automations with approval gates before record writes. Score at-risk deals, sync to HubSpot with field mapping, log Outlook emails to the right record, and send closed-won alerts to Slack. Each automation uses Ballet\'s native Salesforce connector with one-click OAuth, deterministic SOQL queries in code, and full run logs.',
+  'hubspot': 'HubSpot lead qualification, routing, and CRM hygiene automations with transparent scoring rubrics. Route inbound leads by seniority and intent, sync to Salesforce with dedupe, post deal stage changes to Slack with AI next-step notes, and calculate churn risk from activity metrics. Each automation uses Ballet\'s native HubSpot connector with one-click OAuth and approval gates before CRM writes.',
+  'outlook': 'Outlook and Microsoft 365 deterministic email and file automations as a code-transparent alternative to Power Automate. Log emails to Salesforce contacts, turn shared inbox emails into triaged Zendesk tickets, and send follow-up emails to stalled deals after approval. Each automation uses Ballet\'s native Outlook connector with one-click OAuth, no API keys needed.',
+  'slack': 'Slack alerts and notifications with full step-level audit logs. Post closed-won deals, deal stage changes, churn risk scores, high-scoring leads, and SLA breach warnings to Slack channels. Each automation uses Ballet\'s native Slack connector with one-click OAuth and includes the full run context in every Slack message.',
+  'zendesk': 'Zendesk support triage automations keeping reply drafts internal. Turn Outlook emails into classified tickets, alert on negative CSAT with AI analysis, and route tickets by category. Each automation uses Ballet\'s native Zendesk connector with one-click OAuth, deterministic dedupe by message ID, and AI classification with approval gates.',
+  'stripe': 'Stripe billing and payment automations with transparent churn classification. Alert on failed payments with dunning email drafts, classify churn reasons from cancellation metadata, and sync subscription data to HubSpot. Each automation uses Ballet\'s native Stripe connector with one-click OAuth and approval gates before sending customer emails.',
+  'github': 'GitHub issue triage automations with deterministic label assignment. Classify issues by type, priority, and affected component, and assign to the right team. Each automation uses Ballet\'s native GitHub connector with one-click OAuth and transparent classification rules in code.',
+  'gmail': 'Gmail email automations with deterministic rule-based routing. Send dunning emails after payment failures, relay webhook alerts to email, and compose meeting prep briefs. Each automation uses Ballet\'s native Gmail connector with one-click OAuth and approval gates before sending.',
+  'google-calendar': 'Google Calendar meeting automations with context-aware prep briefs. Generate meeting prep notes from CRM data, attendee research, and recent activity. Each automation uses Ballet\'s native Google Calendar connector with one-click OAuth.',
+  'google-sheets': 'Google Sheets reporting automations with deterministic data exports. Generate weekly pipeline reports from HubSpot and incident response sheets from Zendesk. Each automation uses Ballet\'s native Google Sheets connector with one-click OAuth and structured row-by-row writes.',
+  'freshdesk': 'Freshdesk support triage and SLA monitoring automations. Alert on SLA breaches and summarize ticket threads with AI. Each automation uses Ballet\'s native Freshdesk connector with one-click OAuth and approval gates before posting alerts.',
+};
+
+const pageDescription = INTEGRATION_AEO_COPY[integrationSlug(integration)] ?? 
+  `${templates.length} ${displayName} automation templates with deterministic steps, approval gates, and full run logs.`;
+
+const relevantPairs = getAppPairs().filter(p => 
+  p.source === integrationSlug(integration) || p.target === integrationSlug(integration)
+);
+
+const jsonLd = {
+  breadcrumb: {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {
+        "@type": "ListItem",
+        "position": 1,
+        "name": "Templates",
+        "item": abs("/")
+      },
+      {
+        "@type": "ListItem",
+        "position": 2,
+        "name": displayName,
+        "item": shareUrl
+      }
+    ]
+  },
+  itemList: {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    "itemListElement": templates.map((t, idx) => ({
+      "@type": "ListItem",
+      "position": idx + 1,
+      "name": t.title,
+      "url": abs('/' + t.id + '/')
+    }))
+  },
+};
+---
+
+<Base
+  title={pageTitle + ' | Ballet'}
+  description={pageDescription}
+  ogType="website"
+>
+  <Fragment slot="head">
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd.breadcrumb)} />
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd.itemList)} />
+  </Fragment>
+
+  <SiteHeader showBackToCatalog />
+
+  <main id="main" class="hub-main">
+    <div class="wrap hub-wrap">
+      <header class="hub-header">
+        <p class="hub-eyebrow">
+          <a href={path("/")} class="eyebrow-link">Templates</a>
+          <span class="eyebrow-sep">/</span>
+          <span>Integration hub</span>
+        </p>
+
+        <div class="hub-title-row">
+          <AppGlyph app={integration} size={40} />
+          <h1 class="hub-h1">{displayName} automation templates</h1>
+        </div>
+        
+        <p class="hub-answer">
+          Ballet runs {templates.length} {displayName} automation templates with deterministic steps, AI only at decision or extraction points, human approval gates before writes or sends, and a full step-level run log. Every automation is readable TypeScript code you can edit before you publish.
+        </p>
+      </header>
+
+      <section class="templates-section">
+        <h2 class="section-h2">All {displayName} automation templates</h2>
+        <div class="templates-grid">
+          {templates.map(template => {
+            const extraCount = template.integrations.length - 3;
+            return (
+              <article class="template-card">
+                <a href={path('/' + template.id + '/')} class="template-link">
+                  <div class="template-head">
+                    <h3 class="template-title">{template.title}</h3>
+                    <span class="template-category">{template.useCaseLabel}</span>
+                  </div>
+                  <p class="template-summary">{template.summary}</p>
+                  <div class="template-meta">
+                    <div class="template-integrations">
+                      {template.integrations.slice(0, 3).map(intg => (
+                        <span class="template-integration-chip">
+                          <AppGlyph app={intg} size={12} />
+                          <span>{formatIntegration(intg)}</span>
+                        </span>
+                      ))}
+                      {extraCount > 0 && (
+                        <span class="template-integration-chip">
+                          +{extraCount}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                </a>
+              </article>
+            );
+          })}
+        </div>
+      </section>
+
+      {relevantPairs.length > 0 && (
+        <section class="app-pairs-section">
+          <h2 class="section-h2">Popular workflows / Connected app hubs</h2>
+          <div class="app-pairs-grid">
+            {relevantPairs.map(({ source, target }) => {
+              const otherApp = source === integrationSlug(integration) ? target : source;
+              const otherLabel = formatIntegration(otherApp);
+              return (
+                <a href={path(`/${source}-to-${target}/`)} class="app-pair-link">
+                  <div class="app-pair-icons">
+                    <AppGlyph app={source} size={24} />
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <line x1="5" y1="12" x2="19" y2="12"></line>
+                      <polyline points="12 5 19 12 12 19"></polyline>
+                    </svg>
+                    <AppGlyph app={target} size={24} />
+                  </div>
+                  <span class="app-pair-label">{displayName} to {otherLabel}</span>
+                </a>
+              );
+            })}
+          </div>
+        </section>
+      )}
+    </div>
+  </main>
+
+  <SiteFooter compact />
+</Base>
+
+<style>
+  .hub-main {
+    padding: 24px 0 48px;
+  }
+
+  .hub-wrap {
+    max-width: 1200px;
+  }
+
+  .hub-header {
+    margin-bottom: 40px;
+  }
+
+  .hub-eyebrow {
+    margin: 0 0 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11.5px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted-2);
+  }
+
+  .eyebrow-link {
+    color: var(--brand-soft);
+  }
+
+  .eyebrow-link:hover {
+    text-decoration: underline;
+  }
+
+  .hub-title-row {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+
+  .hub-h1 {
+    margin: 0;
+    font-size: clamp(1.75rem, 3vw, 2.5rem);
+    font-weight: 600;
+    letter-spacing: -0.025em;
+    line-height: 1.18;
+    color: var(--ink);
+  }
+
+  .hub-answer {
+    margin: 0;
+    font-size: 17px;
+    line-height: 1.6;
+    color: var(--ink);
+    max-width: 820px;
+  }
+
+  .section-h2 {
+    margin: 0 0 20px;
+    font-size: clamp(1.3rem, 2vw, 1.5rem);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.25;
+    color: var(--ink);
+  }
+
+  .templates-section {
+    margin-bottom: 48px;
+  }
+
+  .app-pairs-section {
+    margin-bottom: 48px;
+  }
+
+  .app-pairs-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .app-pair-link {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    text-decoration: none;
+    color: var(--ink);
+    transition: all 0.2s ease;
+  }
+
+  .app-pair-link:hover {
+    border-color: var(--brand-soft);
+    background: var(--wash);
+  }
+
+  .app-pair-icons {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .app-pair-label {
+    font-size: 14px;
+    font-weight: 500;
+  }
+
+  .templates-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 20px;
+  }
+
+  .template-card {
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    overflow: hidden;
+    transition: all 0.2s ease;
+  }
+
+  .template-card:hover {
+    border-color: var(--brand-soft);
+    box-shadow: 0 4px 12px rgba(27, 22, 49, 0.08);
+  }
+
+  .template-link {
+    display: block;
+    padding: 20px;
+    text-decoration: none;
+  }
+
+  .template-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 10px;
+  }
+
+  .template-title {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--ink);
+    line-height: 1.4;
+  }
+
+  .template-category {
+    flex-shrink: 0;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: var(--muted-2);
+  }
+
+  .template-summary {
+    margin: 0 0 14px;
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--muted);
+  }
+
+  .template-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .template-integrations {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .template-integration-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 8px;
+    border-radius: 6px;
+    border: 1px solid var(--line);
+    background: var(--paper-2);
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--ink);
+  }
+</style>

@@ -452,6 +452,67 @@ export function formatIntegration(id: string): string {
   );
 }
 
+/** Map integration IDs to clean URL slugs */
+const INTEGRATION_URL_SLUGS: Record<string, string> = {
+  'slack_bot': 'slack',
+  'google_sheets': 'google-sheets',
+};
+
+export function integrationSlug(id: string): string {
+  return INTEGRATION_URL_SLUGS[id] ?? id;
+}
+
+/** Canonical ordering for app pairs (CRM/source first, then destination) */
+const INTEGRATION_PRIORITY: Record<string, number> = {
+  'salesforce': 10,
+  'hubspot': 20,
+  'outlook': 30,
+  'onedrive': 40,
+  'stripe': 50,
+  'zendesk': 60,
+  'freshdesk': 70,
+  'github': 80,
+  'google-calendar': 90,
+  'gmail': 100,
+  'google-sheets': 110,
+  'slack': 200,
+};
+
+function getIntegrationPriority(slug: string): number {
+  return INTEGRATION_PRIORITY[slug] ?? 1000;
+}
+
+/** Order two integration slugs canonically for app-pair URLs */
+export function orderPair(slugA: string, slugB: string): [string, string] {
+  const priorityA = getIntegrationPriority(slugA);
+  const priorityB = getIntegrationPriority(slugB);
+  return priorityA <= priorityB ? [slugA, slugB] : [slugB, slugA];
+}
+
+/** Get all generated app-pair paths with 2+ templates, in canonical order */
+export function getAppPairs(): Array<{ source: string; target: string; count: number }> {
+  const templates = getAllTemplates();
+  const pairCounts = new Map<string, number>();
+  
+  templates.forEach(t => {
+    const slugs = t.integrations.map(integrationSlug);
+    for (let i = 0; i < slugs.length; i++) {
+      for (let j = i + 1; j < slugs.length; j++) {
+        const [source, target] = orderPair(slugs[i]!, slugs[j]!);
+        const key = `${source}:${target}`;
+        pairCounts.set(key, (pairCounts.get(key) || 0) + 1);
+      }
+    }
+  });
+  
+  return Array.from(pairCounts.entries())
+    .filter(([_, count]) => count >= 2)
+    .map(([key, count]) => {
+      const [source, target] = key.split(':');
+      return { source: source!, target: target!, count };
+    });
+}
+
 function formatModelLabel(modelId: string): string {
   const bare = modelId.includes('/') ? modelId.split('/').pop()! : modelId;
   const known: Record<string, string> = {

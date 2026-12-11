@@ -1,0 +1,20 @@
+{
+  "id": "support-classifier",
+  "name": "Support Classifier",
+  "description": "Classifies support emails into category, priority, and type.",
+  "status": "published",
+  "model": { "provider": "gateway", "model": "default" },
+  "instructions": "Classify a support email.\n\nGiven from, subject, and body, return JSON with:\n- category: one of \"Billing\", \"Technical\", \"Account\", \"General\"\n- priority: one of \"low\", \"normal\", \"high\", \"urgent\"\n- type: one of \"question\", \"incident\", \"problem\", \"task\"",
+  "output": {
+    "mode": "object",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "category": { "type": "string", "enum": ["Billing", "Technical", "Account", "General"] },
+        "priority": { "type": "string", "enum": ["low", "normal", "high", "urgent"] },
+        "type": { "type": "string", "enum": ["question", "incident", "problem", "task"] }
+      },
+      "required": ["category", "priority", "type"]
+    }
+  }
+}

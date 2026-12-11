@@ -1,0 +1,51 @@
+{
+  "id": "outlook-support-inbox-to-zendesk",
+  "title": "Outlook Support Inbox Triage to Zendesk",
+  "summary": "Turn Outlook shared mailbox emails into triaged Zendesk tickets with deterministic dedupe, AI classification, reply drafts stay internal.",
+  "category": "support",
+  "tags": ["outlook", "zendesk", "support", "triage", "webhook", "llm"],
+  "difficulty": "intermediate",
+  "trigger": "Outlook webhook (email received in shared mailbox)",
+  "integrations": ["outlook", "zendesk"],
+  "primaryKeyword": "outlook shared mailbox to zendesk ticket automation",
+  "seoTitle": "Turn Outlook support mailbox into Zendesk tickets",
+  "metaDescription": "Ballet turns Outlook shared mailbox emails into Zendesk tickets with deterministic dedupe by subject and sender, AI classification, and reply drafts that stay internal.",
+  "answer": "This automation triggers when an email is received in an Outlook shared mailbox, fetches the email details, and checks if a Zendesk ticket already exists for that email thread by matching the subject and sender email deterministically. An AI agent classifies the email into a category (Billing, Technical, Account, General) and priority (Low, Medium, High). If no ticket exists, it creates a new Zendesk ticket with the AI classification. If a ticket exists, it adds the email as an internal comment and reopens the ticket. Reply drafts stay as internal notes and are not sent automatically.",
+  "faq": [
+    {
+      "q": "How does Ballet prevent duplicate tickets?",
+      "a": "Ballet searches Zendesk for tickets with the same subject and sender email deterministically. If a match is found, the email is added as an internal comment instead of creating a new ticket."
+    },
+    {
+      "q": "Are replies sent automatically?",
+      "a": "No. All replies are added as internal Zendesk comments only. Agents must review and send replies manually from Zendesk."
+    },
+    {
+      "q": "Can I customize the classification categories?",
+      "a": "Yes. Edit the ticket-classifier agent instructions to change the categories or add new ones. You can also map them to Zendesk custom fields in the create_ticket step."
+    },
+    {
+      "q": "What happens if the email is not support-related?",
+      "a": "All emails from the shared mailbox are converted to Zendesk tickets. If you want to filter out non-support emails, add a filtering step before the create_ticket step."
+    }
+  ],
+  "sampleOutput": "Zendesk ticket created: Ticket #4821 (Technical, High) - Cannot export CSV invoices",
+  "setupMinutes": 25,
+  "whatYouNeed": "Outlook integration connected in Ballet, Zendesk integration connected, Outlook webhook configured for shared mailbox",
+  "failureHandling": "If Zendesk API fails, the error appears in run history and the ticket is not created. Webhook responses are logged for debugging.",
+  "nativeVsTemplate": "If Zendesk's own Outlook integration already covers this, use that. Use this template when you want custom dedupe rules, AI classification, and internal-only reply drafts.",
+  "related": ["zendesk-ticket-triage", "l1-ticket-triage", "support-reply-drafter"],
+  "secrets": [],
+  "setup": [
+    "Connect the Outlook and Zendesk integrations in Ballet once.",
+    "Publish the automation and copy its webhook URL.",
+    "Configure Outlook to send email received events from the shared mailbox to the webhook URL (use Microsoft Power Automate).",
+    "Test with a support email and check Zendesk for the created ticket."
+  ],
+  "notes": [
+    "The dedupe logic in this template is basic (subject + sender match). Customize it in the dedupe_ticket step for thread ID or other criteria.",
+    "The custom_fields mapping in create_ticket is an example. Replace field ID 123456 with your Zendesk category field ID.",
+    "Reply drafts are added as internal comments only. If you want to send automatic replies, add a step that marks the comment as public and uses a template."
+  ],
+  "lastValidated": null
+}

@@ -1,0 +1,61 @@
+apiVersion: metaphor.run/v1
+kind: Playbook
+metadata:
+  id: salesforce-stale-deal-follow-up-outlook
+  name: Salesforce Stale Deal Follow-up Drafts in Outlook
+  description: Find stalled Salesforce opportunities with deterministic rules, AI drafts follow-up emails, rep approves before anything is sent.
+spec:
+  trigger:
+    type: manual
+  inputSchema:
+    type: object
+    properties:
+      days_stale:
+        type: number
+        description: Number of days since last activity to consider a deal stale
+        default: 14
+  steps:
+    - id: find_stale_deals
+      type: code
+      language: typescript
+      codeFile: steps/find_stale_deals.ts
+      description: Query Salesforce for opportunities with no activity in the last N days using SOQL.
+      friendlyMessage: Finding stale deals
+      input:
+        days_stale: "{{ flow.input.days_stale }}"
+      output:
+        variable: result
+        format: json
+    - id: draft_follow_ups
+      type: code
+      language: typescript
+      codeFile: steps/draft_follow_ups.ts
+      description: AI agent drafts a personalized follow-up email for each stale deal based on account context and opportunity stage.
+      friendlyMessage: Drafting follow-up emails
+      input:
+        stale_deals: "{{ steps.find_stale_deals.output.stale_deals }}"
+      output:
+        variable: result
+        format: json
+    - id: approval
+      type: code
+      language: typescript
+      codeFile: steps/approval.ts
+      description: Rep reviews and approves or edits AI-drafted follow-ups before they are saved to Outlook.
+      friendlyMessage: Waiting for approval
+      input:
+        drafts: "{{ steps.draft_follow_ups.output.drafts }}"
+      output:
+        variable: result
+        format: json
+    - id: save_to_outlook
+      type: code
+      language: typescript
+      codeFile: steps/save_to_outlook.ts
+      description: Send approved follow-up emails via Outlook after human approval.
+      friendlyMessage: Sending follow-up emails
+      input:
+        approved_drafts: "{{ steps.approval.output.approved_drafts }}"
+      output:
+        variable: result
+        format: json

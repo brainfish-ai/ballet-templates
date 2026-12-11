@@ -7,6 +7,9 @@ import AppGlyph from '../components/AppGlyph.astro';
 import PqcReportPreview from '../components/samples/PqcReportPreview.astro';
 import {
   formatIntegration,
+  integrationSlug,
+  orderPair,
+  getAppPairs,
   getAllTemplates,
   type TemplateDetail,
   getPlaybookLink,
@@ -39,6 +42,65 @@ function formatCallTitle(call: { kind: string; title: string }): string {
 }
 
 const primaryIntegration = template.integrations[0];
+
+// Find app-pair hubs this template belongs to
+const allPairs = getAppPairs();
+const templateSlugs = template.integrations.map(integrationSlug);
+const templatePairs = allPairs.filter(({ source, target }) => 
+  templateSlugs.includes(source) && templateSlugs.includes(target)
+);
+
+// Build dynamic comparison copy
+const hasMicrosoft = template.integrations.some(i => ['outlook', 'onedrive', 'microsoft-teams'].includes(i));
+const hasZapierCrm = template.integrations.some(i => ['salesforce', 'hubspot', 'zendesk'].includes(i));
+const hasSlack = template.integrations.includes('slack_bot');
+
+let comparisonPlatforms = 'n8n and Zapier';
+if (hasMicrosoft) {
+  comparisonPlatforms = 'Power Automate, n8n and Zapier';
+}
+
+const nativeConnectors = template.integrations.map(formatIntegration).slice(0, 3).join(', ');
+const comparisonIntro = hasMicrosoft 
+  ? `This automation uses Ballet's native ${nativeConnectors} connectors as a code-transparent alternative to Power Automate, n8n and Zapier.`
+  : `This automation uses Ballet's native ${nativeConnectors} connectors as a code-transparent alternative to n8n and Zapier.`;
+
+const agentCount = template.agentSpecs?.length || 0;
+const hasApprovalGate = template.workflowSteps?.some(s => 
+  s.description?.toLowerCase().includes('approval') || 
+  s.friendlyMessage?.toLowerCase().includes('approval')
+) || false;
+
+const comparisonItems = [
+  {
+    label: 'Deterministic steps',
+    value: `Transparent TypeScript code for ${template.integrations.length > 1 ? nativeConnectors + ' API calls' : nativeConnectors + ' API calls'}, data transforms, and business logic`,
+  },
+];
+
+if (agentCount > 0) {
+  comparisonItems.push({
+    label: `AI decision point${agentCount > 1 ? 's' : ''}`,
+    value: `${agentCount} agent${agentCount > 1 ? 's' : ''} run only where extraction, classification, or summarization is needed`,
+  });
+}
+
+if (hasApprovalGate) {
+  comparisonItems.push({
+    label: 'Approval gates',
+    value: 'Built-in approval steps before CRM writes, sends, or stage changes',
+  });
+}
+
+comparisonItems.push({
+  label: 'Step-level run log',
+  value: 'Every step, input, output, and error is logged for audit and debugging',
+});
+
+comparisonItems.push({
+  label: 'Trigger',
+  value: template.trigger === 'webhook' ? 'Webhook or manual' : template.trigger === 'schedule' ? 'Schedule or manual' : 'Manual',
+});
 
 // Templates whose sample output is shown as a rendered report preview instead
 // of the plain text block. The text stays in the template for .md and llms.txt.
@@ -306,6 +368,17 @@ const jsonLd = {
         </section>
       )}
 
+      {template.integrations.length > 0 && (
+        <section class="connector-note-section">
+          <h2 class="section-h2">Connectors</h2>
+          <p class="connector-note-text">
+            This automation uses Ballet's native {template.integrations.map(formatIntegration).join(', ')} {template.integrations.length > 1 ? 'connectors' : 'connector'}. 
+            {template.mcpServerSpecs.length > 0 ? ` It also uses ${template.mcpServerSpecs.length} MCP server${template.mcpServerSpecs.length > 1 ? 's' : ''}.` : ''}
+            {template.secretSpecs.length > 0 ? ` Custom HTTP steps are secured with secrets you add after import.` : ''}
+          </p>
+        </section>
+      )}
+
       <section class="comparison-table-section">
         <h2 class="section-h2">What you get when you import this template</h2>
         <ul class="related-list">
@@ -325,6 +398,19 @@ const jsonLd = {
             <strong class="related-title">Safe by default</strong>
             <p class="related-summary">Imported automations start unpublished with triggers off, and secrets are never carried in a template.</p>
           </li>
+        </ul>
+      </section>
+
+      <section class="comparison-section">
+        <h2 class="section-h2">How this compares to {comparisonPlatforms}</h2>
+        <p class="comparison-intro">{comparisonIntro}</p>
+        <ul class="comparison-list">
+          {comparisonItems.map(item => (
+            <li class="comparison-item">
+              <strong class="comparison-label">{item.label}</strong>
+              <span class="comparison-value">{item.value}</span>
+            </li>
+          ))}
         </ul>
       </section>
 
@@ -368,6 +454,63 @@ const jsonLd = {
           </div>
         </div>
       </section>
+
+      {template.integrations.length > 0 && (
+        <section class="related-section">
+          <h2 class="section-h2">Integration hubs</h2>
+          <ul class="related-list">
+            {template.integrations.filter(intg => {
+              return getAllTemplates().filter(t => t.integrations.includes(intg)).length >= 2;
+            }).map(intg => (
+              <li class="related-item">
+                <a href={path(`/integrations/${integrationSlug(intg)}/`)} class="related-link">
+                  <div style="display: flex; align-items: center; gap: 10px;">
+                    <AppGlyph app={intg} size={16} />
+                    <strong class="related-title">{formatIntegration(intg)} automation templates</strong>
+                  </div>
+                  <p class="related-summary">
+                    {getAllTemplates().filter(t => t.integrations.includes(intg)).length} templates with deterministic steps, approval gates, and full run logs.
+                  </p>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {templatePairs.length > 0 && (
+        <section class="related-section">
+          <h2 class="section-h2">App-pair workflows</h2>
+          <ul class="related-list">
+            {templatePairs.map(({ source, target }) => {
+              const sourceLabel = formatIntegration(source);
+              const targetLabel = formatIntegration(target);
+              const pairTemplates = getAllTemplates().filter(t => {
+                const slugs = t.integrations.map(integrationSlug);
+                return slugs.includes(source) && slugs.includes(target);
+              });
+              return (
+                <li class="related-item">
+                  <a href={path(`/${source}-to-${target}/`)} class="related-link">
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                      <AppGlyph app={source} size={16} />
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                        <polyline points="12 5 19 12 12 19"></polyline>
+                      </svg>
+                      <AppGlyph app={target} size={16} />
+                      <strong class="related-title">{sourceLabel} to {targetLabel}</strong>
+                    </div>
+                    <p class="related-summary">
+                      {pairTemplates.length} templates connecting these two apps with deterministic steps and approval gates.
+                    </p>
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
 
       {template.related && template.related.length > 0 && (
         <section class="related-section">
@@ -685,9 +828,67 @@ const jsonLd = {
     color: var(--muted);
   }
 
+  .connector-note-section {
+    margin-bottom: 32px;
+    max-width: 820px;
+  }
+
+  .connector-note-text {
+    margin: 0;
+    padding: 16px 20px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: var(--paper-2);
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--muted);
+  }
+
   .comparison-table-section {
     margin-bottom: 40px;
     max-width: 820px;
+  }
+
+  .comparison-section {
+    margin-bottom: 40px;
+    max-width: 820px;
+  }
+
+  .comparison-intro {
+    margin: 0 0 20px;
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--muted);
+  }
+
+  .comparison-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 16px;
+  }
+
+  .comparison-item {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 16px 18px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+  }
+
+  .comparison-label {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .comparison-value {
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--muted);
   }
 
   .comparison-table-wrap {

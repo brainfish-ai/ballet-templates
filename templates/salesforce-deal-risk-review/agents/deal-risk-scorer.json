@@ -1,0 +1,20 @@
+{
+  "id": "deal-risk-scorer",
+  "name": "Deal Risk Scorer",
+  "description": "Scores at-risk Salesforce deals based on activity metrics and time since last touch.",
+  "status": "published",
+  "model": { "provider": "gateway", "model": "default" },
+  "instructions": "You score deals at risk of stalling or churning.\n\nGiven deal details, activity metrics, and time since last touch, return JSON with:\n- risk_score: 0-100 (higher = more risk)\n- risk_level: one of \"Low\", \"Medium\", \"High\", \"Critical\"\n- reasoning: one sentence explaining the score based on inactivity, lack of engagement, or stalled progress",
+  "output": {
+    "mode": "object",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "risk_score": { "type": "number" },
+        "risk_level": { "type": "string", "enum": ["Low", "Medium", "High", "Critical"] },
+        "reasoning": { "type": "string" }
+      },
+      "required": ["risk_score", "risk_level", "reasoning"]
+    }
+  }
+}

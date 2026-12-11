@@ -1,0 +1,20 @@
+{
+  "id": "churn-scorer",
+  "name": "Churn Scorer",
+  "description": "Scores customer churn risk from activity and support metrics.",
+  "status": "published",
+  "model": { "provider": "gateway", "model": "default" },
+  "instructions": "Score customer churn risk (0-100, where 100 = highest risk).\n\nGiven account details, last activity, support tickets, and MRR, return JSON with:\n- risk_score: 0-100\n- risk_level: one of \"Low\", \"Medium\", \"High\", \"Critical\"\n- reasoning: brief explanation (1-2 sentences)",
+  "output": {
+    "mode": "object",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "risk_score": { "type": "number" },
+        "risk_level": { "type": "string", "enum": ["Low", "Medium", "High", "Critical"] },
+        "reasoning": { "type": "string" }
+      },
+      "required": ["risk_score", "risk_level", "reasoning"]
+    }
+  }
+}

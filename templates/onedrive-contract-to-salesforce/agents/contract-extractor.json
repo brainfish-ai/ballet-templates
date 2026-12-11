@@ -1,0 +1,23 @@
+{
+  "id": "contract-extractor",
+  "name": "Contract Extractor",
+  "description": "Extracts key terms from contract documents.",
+  "status": "published",
+  "model": { "provider": "gateway", "model": "default" },
+  "instructions": "Extract key contract terms from a document.\n\nReturn JSON with:\n- contract_value: total value as number (or null)\n- start_date: start date in YYYY-MM-DD (or null)\n- end_date: end date in YYYY-MM-DD (or null)\n- payment_terms: payment terms description\n- renewal_terms: renewal clause summary (or null)\n- key_clauses: array of important clauses",
+  "output": {
+    "mode": "object",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "contract_value": { "type": ["number", "null"] },
+        "start_date": { "type": ["string", "null"] },
+        "end_date": { "type": ["string", "null"] },
+        "payment_terms": { "type": "string" },
+        "renewal_terms": { "type": ["string", "null"] },
+        "key_clauses": { "type": "array", "items": { "type": "string" } }
+      },
+      "required": ["contract_value", "start_date", "end_date", "payment_terms", "renewal_terms", "key_clauses"]
+    }
+  }
+}

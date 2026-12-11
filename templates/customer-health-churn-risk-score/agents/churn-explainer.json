@@ -1,0 +1,18 @@
+{
+  "id": "churn-explainer",
+  "name": "Churn Explainer",
+  "description": "Explains churn risk in plain language for CS teams.",
+  "status": "published",
+  "model": { "provider": "gateway", "model": "default" },
+  "instructions": "Explain churn risk for a customer in 1-2 sentences for a CS team member.\n\nReturn JSON with:\n- explanation: brief, actionable explanation",
+  "output": {
+    "mode": "object",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "explanation": { "type": "string" }
+      },
+      "required": ["explanation"]
+    }
+  }
+}

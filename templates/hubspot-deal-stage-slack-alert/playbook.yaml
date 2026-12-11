@@ -1,0 +1,69 @@
+apiVersion: metaphor.run/v1
+kind: Playbook
+metadata:
+  id: hubspot-deal-stage-slack-alert
+  name: HubSpot Deal Stage Change to Slack
+  description: Post HubSpot deal stage changes to Slack with deterministic stage rules in code, AI writes a next-step note only for stuck deals.
+spec:
+  trigger:
+    type: webhook
+    webhook:
+      provider: generic
+      token: ""
+      responseMode: immediate
+  inputSchema:
+    type: object
+    properties:
+      deal_id:
+        type: string
+        description: HubSpot deal ID from webhook
+    required:
+      - deal_id
+  steps:
+    - id: fetch_deal
+      type: code
+      language: typescript
+      codeFile: steps/fetch_deal.ts
+      description: Fetch HubSpot deal details including stage, amount, owner, and account information.
+      friendlyMessage: Fetching deal details
+      input:
+        deal_id: "{{ flow.input.deal_id }}"
+      output:
+        variable: result
+        format: json
+    - id: check_stuck
+      type: code
+      language: typescript
+      codeFile: steps/check_stuck.ts
+      description: Check if deal is stuck in current stage longer than expected with deterministic rules.
+      friendlyMessage: Checking if deal is stuck
+      input:
+        deal: "{{ steps.fetch_deal.output.deal }}"
+      output:
+        variable: result
+        format: json
+    - id: write_next_step
+      type: code
+      language: typescript
+      codeFile: steps/write_next_step.ts
+      description: AI writes a next-step note only for stuck deals based on stage and account context.
+      friendlyMessage: Writing next-step note
+      input:
+        deal: "{{ steps.fetch_deal.output.deal }}"
+        is_stuck: "{{ steps.check_stuck.output.is_stuck }}"
+      output:
+        variable: result
+        format: json
+    - id: post_to_slack
+      type: code
+      language: typescript
+      codeFile: steps/post_to_slack.ts
+      description: Post deal stage change to Slack with next-step note if the deal is stuck.
+      friendlyMessage: Posting to Slack
+      input:
+        deal: "{{ steps.fetch_deal.output.deal }}"
+        is_stuck: "{{ steps.check_stuck.output.is_stuck }}"
+        next_step: "{{ steps.write_next_step.output.next_step }}"
+      output:
+        variable: result
+        format: json

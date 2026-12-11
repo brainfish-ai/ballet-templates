@@ -1,0 +1,51 @@
+{
+  "id": "salesforce-to-hubspot-sync",
+  "title": "Salesforce to HubSpot Account and Contact Sync",
+  "summary": "Sync Salesforce Accounts and Contacts to HubSpot with deterministic field mapping, dedupe by email or domain, and approval before overwrites.",
+  "category": "sales",
+  "tags": ["salesforce", "hubspot", "sales", "sync", "manual", "approval"],
+  "difficulty": "intermediate",
+  "trigger": "Manual run (sync since date)",
+  "integrations": ["salesforce", "hubspot"],
+  "primaryKeyword": "salesforce hubspot sync automation",
+  "seoTitle": "Keep Salesforce and HubSpot accounts in sync",
+  "metaDescription": "Ballet syncs Salesforce Accounts and Contacts to HubSpot with deterministic field mapping, dedupe rules, and approval before overwrites. Every change is logged.",
+  "answer": "This automation fetches Salesforce Accounts and Contacts modified since a specified date using deterministic SOQL queries. It maps Salesforce fields to HubSpot fields with transparent field mapping rules and dedupes records by email (for Contacts) or domain (for Companies). Records that would overwrite existing HubSpot data are flagged for approval. After approval, the records are upserted to HubSpot and a full change log is returned for audit.",
+  "faq": [
+    {
+      "q": "How does Ballet dedupe records?",
+      "a": "Contacts are deduped by email address, and Companies are deduped by domain. If a matching record exists in HubSpot, it is flagged as a conflict and requires approval before overwrite."
+    },
+    {
+      "q": "What happens if I do not approve overwrites?",
+      "a": "Only new records (no conflicts) are synced to HubSpot. Conflicting records are skipped and not updated."
+    },
+    {
+      "q": "Can I customize the field mapping?",
+      "a": "Yes. Edit the map_and_dedupe and sync_to_hubspot steps to change which Salesforce fields map to which HubSpot properties."
+    },
+    {
+      "q": "Does this template sync bidirectionally?",
+      "a": "No. This template syncs from Salesforce to HubSpot only. For bidirectional sync, create a second automation that syncs HubSpot changes back to Salesforce."
+    }
+  ],
+  "sampleOutput": "Synced 12 companies and 24 contacts to HubSpot. 3 companies and 5 contacts updated, 9 companies and 19 contacts created.",
+  "setupMinutes": 15,
+  "whatYouNeed": "Salesforce integration connected in Ballet, HubSpot integration connected",
+  "failureHandling": "If Salesforce query or HubSpot upsert fails, the error appears in run history and no partial updates are made. Approval step prevents unintended overwrites.",
+  "nativeVsTemplate": "If HubSpot's Salesforce integration already covers this, use that. Use this template when you want custom field mapping, transparent dedupe rules, and approval gates before overwrites.",
+  "related": ["salesforce-lead-enrichment", "crm-hygiene", "salesforce-deal-risk-review"],
+  "secrets": [],
+  "setup": [
+    "Connect the Salesforce and HubSpot integrations in Ballet once.",
+    "Run the automation with a sync_since date (e.g. 2026-12-01).",
+    "Review the records that would overwrite existing HubSpot data and approve or reject.",
+    "If approved, the records are synced to HubSpot and a change log is returned."
+  ],
+  "notes": [
+    "The field mapping in this template is an example. Customize it in the map_and_dedupe and sync_to_hubspot steps to match your Salesforce and HubSpot schemas.",
+    "This template syncs Salesforce to HubSpot only. For bidirectional sync, create a second automation.",
+    "The 100-record limit is for safety. Increase it in the fetch_salesforce step for production use."
+  ],
+  "lastValidated": null
+}

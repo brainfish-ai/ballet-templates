@@ -1,0 +1,18 @@
+{
+  "id": "email-summarizer",
+  "name": "Email Summarizer",
+  "description": "Summarizes emails for CRM activity logs.",
+  "status": "published",
+  "model": { "provider": "gateway", "model": "default" },
+  "instructions": "Summarize an email in 1-2 sentences for a Salesforce activity log.\n\nGiven from, subject, and body, return JSON with:\n- summary: brief summary suitable for a CRM activity record",
+  "output": {
+    "mode": "object",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "summary": { "type": "string" }
+      },
+      "required": ["summary"]
+    }
+  }
+}

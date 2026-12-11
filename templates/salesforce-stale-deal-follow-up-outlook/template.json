@@ -1,0 +1,50 @@
+{
+  "id": "salesforce-stale-deal-follow-up-outlook",
+  "title": "Salesforce Stale Deal Follow-up Drafts in Outlook",
+  "summary": "Find stalled Salesforce opportunities with SOQL, AI drafts follow-up emails, rep approves before emails are sent via Outlook.",
+  "category": "sales",
+  "tags": ["salesforce", "outlook", "sales", "follow-up", "manual", "llm", "approval"],
+  "difficulty": "beginner",
+  "trigger": "Manual run (days stale threshold)",
+  "integrations": ["salesforce", "outlook"],
+  "primaryKeyword": "salesforce stale opportunity follow up automation",
+  "seoTitle": "Auto-draft follow-ups for stalled Salesforce deals",
+  "metaDescription": "Ballet finds stalled Salesforce deals with SOQL rules, AI drafts follow-up emails, and rep approves before anything is saved to Outlook.",
+  "answer": "This automation queries Salesforce for opportunities with no activity in the last N days using deterministic SOQL rules. For each stalled deal, an AI agent drafts a personalized follow-up email based on the account context, opportunity stage, and deal description. The rep reviews and approves all drafts in an approval gate. After approval, the follow-up emails are sent via Outlook. No emails are sent without explicit human approval.",
+  "faq": [
+    {
+      "q": "How does Ballet find stalled deals?",
+      "a": "Ballet uses a SOQL query to find Salesforce opportunities where LastActivityDate is older than the specified threshold (default 14 days). The query is deterministic and transparent."
+    },
+    {
+      "q": "Are the emails sent automatically?",
+      "a": "No. All follow-up emails require explicit human approval before Ballet sends them via Outlook. This ensures no email is sent without the rep's final review and approval."
+    },
+    {
+      "q": "Can I customize the email content or tone?",
+      "a": "Yes. Edit the follow-up-drafter agent instructions to change the email tone, length, or content. You can also add more context fields from Salesforce in the find_stale_deals step."
+    },
+    {
+      "q": "What happens if drafts are not approved?",
+      "a": "If you do not approve, no emails are sent. The run completes without sending anything, and the AI-generated drafts are still available in run history for reference."
+    }
+  ],
+  "sampleOutput": "3 follow-up emails sent via Outlook: Acme Corp (Subject: Following up on our conversation), Brightwave (Subject: Checking in on your evaluation), Lumen (Subject: Next steps for your team)",
+  "setupMinutes": 10,
+  "whatYouNeed": "Salesforce integration connected in Ballet, Outlook integration connected",
+  "failureHandling": "If Salesforce query or Outlook send fails, the error appears in run history and no emails are sent. Approval step prevents partial sends.",
+  "nativeVsTemplate": "If Salesforce High Velocity Sales or Outlook's own follow-up reminders already cover this, use that. Use this template when you want AI-drafted follow-ups with approval gates and transparent SOQL rules.",
+  "related": ["salesforce-deal-risk-review", "meeting-prep-brief", "renewal-radar"],
+  "secrets": [],
+  "setup": [
+    "Connect the Salesforce and Outlook integrations in Ballet once.",
+    "Run the automation with a stale threshold (e.g. 14 days).",
+    "Review the AI-drafted follow-ups and approve or reject them.",
+    "If approved, the follow-up emails are sent via Outlook."
+  ],
+  "notes": [
+    "The 14-day stale threshold is a default. Change it at runtime or edit the SOQL query in the find_stale_deals step.",
+    "Follow-up emails are sent from the Outlook account connected in Ballet, not the opportunity owner's mailbox. Configure Outlook shared mailbox if needed."
+  ],
+  "lastValidated": null
+}

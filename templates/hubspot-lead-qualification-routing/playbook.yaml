@@ -1,0 +1,81 @@
+apiVersion: metaphor.run/v1
+kind: Playbook
+metadata:
+  id: hubspot-lead-qualification-routing
+  name: HubSpot Lead Qualification and Routing
+  description: Score and route inbound HubSpot leads with transparent rubric in code, AI extracts fields only, dead-letter logging for unmatched leads.
+spec:
+  trigger:
+    type: webhook
+    webhook:
+      provider: generic
+      token: ""
+      responseMode: immediate
+  inputSchema:
+    type: object
+    properties:
+      contact_id:
+        type: string
+        description: HubSpot contact ID from webhook
+    required:
+      - contact_id
+  steps:
+    - id: fetch_lead
+      type: code
+      language: typescript
+      codeFile: steps/fetch_lead.ts
+      description: Fetch HubSpot contact details and company firmographics for scoring.
+      friendlyMessage: Fetching lead details
+      input:
+        contact_id: "{{ flow.input.contact_id }}"
+      output:
+        variable: result
+        format: json
+    - id: extract_signals
+      type: code
+      language: typescript
+      codeFile: steps/extract_signals.ts
+      description: AI extracts job title seniority, buying intent signals, and pain points from form submission text.
+      friendlyMessage: Extracting signals
+      input:
+        lead: "{{ steps.fetch_lead.output.lead }}"
+      output:
+        variable: result
+        format: json
+    - id: score_lead
+      type: code
+      language: typescript
+      codeFile: steps/score_lead.ts
+      description: Score lead with transparent rubric in code using firmographics and AI-extracted signals.
+      friendlyMessage: Scoring lead
+      input:
+        lead: "{{ steps.fetch_lead.output.lead }}"
+        signals: "{{ steps.extract_signals.output.signals }}"
+      output:
+        variable: result
+        format: json
+    - id: route_lead
+      type: code
+      language: typescript
+      codeFile: steps/route_lead.ts
+      description: Route high-scoring leads to sales queue, low-scoring to nurture, unmatched to dead-letter for review.
+      friendlyMessage: Routing lead
+      input:
+        lead: "{{ steps.fetch_lead.output.lead }}"
+        score: "{{ steps.score_lead.output.score }}"
+      output:
+        variable: result
+        format: json
+    - id: notify_slack
+      type: code
+      language: typescript
+      codeFile: steps/notify_slack.ts
+      description: Post high-scoring leads to Slack with owner assignment.
+      friendlyMessage: Posting to Slack
+      input:
+        lead: "{{ steps.fetch_lead.output.lead }}"
+        score: "{{ steps.score_lead.output.score }}"
+        route: "{{ steps.route_lead.output.route }}"
+      output:
+        variable: result
+        format: json

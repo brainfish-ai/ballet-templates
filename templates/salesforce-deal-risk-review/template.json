@@ -1,0 +1,52 @@
+{
+  "id": "salesforce-deal-risk-review",
+  "title": "Salesforce Deal Risk Review",
+  "summary": "Score at-risk Salesforce opportunities from email activity and AI-flagged deal patterns, with approval required before Salesforce writeback.",
+  "category": "sales",
+  "tags": ["salesforce", "sales", "risk-scoring", "manual", "llm", "approval"],
+  "difficulty": "intermediate",
+  "trigger": "Manual run (stage filter)",
+  "integrations": ["salesforce", "slack_bot"],
+  "primaryKeyword": "salesforce deal risk ai automation",
+  "seoTitle": "Score Salesforce deal risk with AI",
+  "metaDescription": "Ballet computes activity metrics deterministically, AI scores only flagged deals, and Salesforce writeback requires approval.",
+  "answer": "This automation fetches Salesforce opportunities in a specified stage and computes activity metrics such as days since last touch, days to close, and engagement patterns. Deals that are silent for more than 7 days and closing in less than 14 days are flagged for AI scoring. An AI agent scores only the flagged deals and provides a risk reason. Human approval is required before any Salesforce updates are made. After approval, risk scores are written to Salesforce custom fields and a summary is posted to Slack.",
+  "faq": [
+    {
+      "q": "How does Ballet compute activity metrics?",
+      "a": "Activity metrics such as days since last touch and days to close are computed deterministically from Salesforce fields. AI is only used to score deals that are flagged by these rules."
+    },
+    {
+      "q": "What happens if I do not approve the updates?",
+      "a": "If you do not approve, no Salesforce updates are made. The run completes without writing to Salesforce, and the scored deals are still available in run history."
+    },
+    {
+      "q": "Can I customize the flagging rules?",
+      "a": "Yes. Edit the fetch_deals step to change the thresholds for days since last touch, days to close, or add other activity metrics from Salesforce."
+    },
+    {
+      "q": "What Salesforce fields does this template write to?",
+      "a": "This template writes to custom fields Risk_Score__c and Risk_Reason__c. Create these fields in Salesforce before running, or edit the update_salesforce step to map to your own fields."
+    }
+  ],
+  "sampleOutput": "3 at-risk deals need attention: Acme Corp (Risk: 9/10) - No activity in 14 days, closes in 10 days, low engagement - Owner: rep@example.com",
+  "setupMinutes": 20,
+  "whatYouNeed": "Salesforce integration connected in Ballet, Slack Bot integration connected, custom fields Risk_Score__c and Risk_Reason__c created in Salesforce",
+  "failureHandling": "If Salesforce query or update fails, the error appears in run history and no updates are made. Approval step prevents partial writes.",
+  "nativeVsTemplate": "If Salesforce Einstein Opportunity Scoring already covers this, use that. Use this template when you want custom activity rules, transparent scoring logic, and approval gates before Salesforce writeback.",
+  "related": ["salesforce-lead-enrichment", "closed-won-cs-handoff", "renewal-radar"],
+  "secrets": [],
+  "setup": [
+    "Connect the Salesforce and Slack Bot integrations in Ballet once.",
+    "Create custom fields Risk_Score__c (Number) and Risk_Reason__c (Text) in Salesforce Opportunity object.",
+    "Edit the fetch_deals step to adjust the stage filter or activity thresholds.",
+    "Run the automation with a stage filter such as Proposal or Negotiation.",
+    "Review the flagged deals and approve or reject the Salesforce updates."
+  ],
+  "notes": [
+    "The flagging rules (silent >7 days, closing <14 days) are examples. Adjust them in the fetch_deals step.",
+    "The Slack channel #sales-pipeline is hardcoded in this template. Change it in the notify_slack step.",
+    "Risk_Score__c and Risk_Reason__c are custom fields. Create them in Salesforce or map to your own fields in the update_salesforce step."
+  ],
+  "lastValidated": null
+}
