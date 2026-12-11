@@ -83,8 +83,6 @@ const breadcrumbStructured = {
     },
   ],
 };
-
-const structured = [itemListStructured, breadcrumbStructured];
 ---
 
 <Base 
@@ -92,9 +90,8 @@ const structured = [itemListStructured, breadcrumbStructured];
   description={metaDescription}
 >
   <Fragment slot="head">
-    {structured.map(schema => (
-      <script type="application/ld+json" set:html={JSON.stringify(schema)} />
-    ))}
+    <script type="application/ld+json" set:html={JSON.stringify(itemListStructured)} />
+    <script type="application/ld+json" set:html={JSON.stringify(breadcrumbStructured)} />
   </Fragment>
 
   <SiteHeader />
