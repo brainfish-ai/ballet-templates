@@ -57,21 +57,6 @@
   ],
   "headers": [
     {
-      "source": "/(.*)",
-      "has": [
-        {
-          "type": "host",
-          "value": "(?<hostname>.*)\\.vercel\\.app"
-        }
-      ],
-      "headers": [
-        {
-          "key": "X-Robots-Tag",
-          "value": "noindex"
-        }
-      ]
-    },
-    {
       "source": "/templates/_astro/(.*)",
       "headers": [
         {
