@@ -1,0 +1,66 @@
+apiVersion: metaphor.run/v1
+kind: Playbook
+metadata:
+  id: tls-certificate-expiry-crypto-watch
+  name: TLS Certificate Expiry and Crypto Inventory Watch
+  description: Probe host TLS certificates with deterministic checks, build a crypto inventory, and post Slack alerts for certificates expiring within N days.
+spec:
+  trigger:
+    type: manual
+  inputSchema:
+    type: object
+    properties:
+      hosts:
+        type: array
+        description: Hostnames to scan on port 443
+        items:
+          type: string
+      expiry_days_threshold:
+        type: number
+        description: Alert when certificate expires within this many days (default 30)
+      slack_channel:
+        type: string
+        description: Slack channel id or name for expiry alerts
+    required:
+      - hosts
+      - slack_channel
+  steps:
+    - id: scan_hosts
+      type: code
+      language: typescript
+      codeFile: steps/scan_hosts.ts
+      description: Probe each host for TLS certificate expiry and basic crypto details.
+      friendlyMessage: Scanning TLS certificates
+      input:
+        hosts: "{{ flow.input.hosts }}"
+      output:
+        variable: result
+        format: json
+      sandbox:
+        allowNetwork: true
+    - id: build_inventory
+      type: code
+      language: typescript
+      codeFile: steps/build_inventory.ts
+      description: Build a crypto inventory and flag certificates inside the expiry threshold.
+      friendlyMessage: Building crypto inventory
+      input:
+        scans: "{{ steps.scan_hosts.output.scans }}"
+        expiry_days_threshold: "{{ flow.input.expiry_days_threshold }}"
+      output:
+        variable: result
+        format: json
+    - id: post_slack_alerts
+      type: code
+      language: typescript
+      codeFile: steps/post_slack_alerts.ts
+      description: Post Slack alerts for certificates expiring within the threshold.
+      friendlyMessage: Posting Slack expiry alerts
+      input:
+        inventory: "{{ steps.build_inventory.output.inventory }}"
+        alerts: "{{ steps.build_inventory.output.alerts }}"
+        slack_channel: "{{ flow.input.slack_channel }}"
+        expiry_days_threshold: "{{ flow.input.expiry_days_threshold }}"
+      output:
+        variable: result
+        format: json

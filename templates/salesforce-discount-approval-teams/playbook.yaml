@@ -1,0 +1,98 @@
+apiVersion: metaphor.run/v1
+kind: Playbook
+metadata:
+  id: salesforce-discount-approval-teams
+  name: Salesforce Discount Approval in Microsoft Teams
+  description: Fetch a Salesforce opportunity, compute a discount tier from fixed thresholds, post a Teams Adaptive Card, wait for a named approver, and write the outcome back to Salesforce.
+spec:
+  trigger:
+    type: webhook
+    webhook:
+      provider: salesforce
+      token: ""
+      responseMode: immediate
+  inputSchema:
+    type: object
+    properties:
+      opportunity_id:
+        type: string
+        description: Salesforce Opportunity ID
+      requested_discount_percent:
+        type: number
+        description: Requested discount as a percent (for example 15 for 15%)
+      approver_email:
+        type: string
+        description: Named approver email shown in Teams and waitForInput
+    required:
+      - opportunity_id
+      - requested_discount_percent
+      - approver_email
+  steps:
+    - id: fetch_opportunity
+      type: code
+      language: typescript
+      codeFile: steps/fetch_opportunity.ts
+      description: Fetch Salesforce Opportunity details for the discount request.
+      friendlyMessage: Fetching opportunity details
+      input:
+        opportunity_id: "{{ flow.input.opportunity_id }}"
+      output:
+        variable: result
+        format: json
+    - id: compute_discount_tier
+      type: code
+      language: typescript
+      codeFile: steps/compute_discount_tier.ts
+      description: Map the requested discount percent to a tier using deterministic thresholds in code.
+      friendlyMessage: Computing discount tier
+      input:
+        opportunity: "{{ steps.fetch_opportunity.output.opportunity }}"
+        requested_discount_percent: "{{ flow.input.requested_discount_percent }}"
+        approver_email: "{{ flow.input.approver_email }}"
+      output:
+        variable: result
+        format: json
+    - id: post_teams_request
+      type: code
+      language: typescript
+      codeFile: steps/post_teams_request.ts
+      description: Post an Adaptive Card discount request to Microsoft Teams via Graph.
+      friendlyMessage: Posting Teams approval request
+      input:
+        opportunity: "{{ steps.fetch_opportunity.output.opportunity }}"
+        tier: "{{ steps.compute_discount_tier.output.tier }}"
+        requested_discount_percent: "{{ flow.input.requested_discount_percent }}"
+        approver_email: "{{ flow.input.approver_email }}"
+      output:
+        variable: result
+        format: json
+    - id: approval
+      type: code
+      language: typescript
+      codeFile: steps/approval.ts
+      description: Wait for the named approver to approve or deny the discount.
+      friendlyMessage: Waiting for named approver
+      input:
+        opportunity: "{{ steps.fetch_opportunity.output.opportunity }}"
+        tier: "{{ steps.compute_discount_tier.output.tier }}"
+        requested_discount_percent: "{{ flow.input.requested_discount_percent }}"
+        approver_email: "{{ flow.input.approver_email }}"
+        teams_message_id: "{{ steps.post_teams_request.output.message_id }}"
+      output:
+        variable: result
+        format: json
+    - id: writeback_salesforce
+      type: code
+      language: typescript
+      codeFile: steps/writeback_salesforce.ts
+      description: Write the discount decision and percent back to Salesforce Opportunity fields.
+      friendlyMessage: Writing decision to Salesforce
+      input:
+        opportunity: "{{ steps.fetch_opportunity.output.opportunity }}"
+        decision: "{{ steps.approval.output.decision }}"
+        requested_discount_percent: "{{ flow.input.requested_discount_percent }}"
+        approver_email: "{{ flow.input.approver_email }}"
+        tier: "{{ steps.compute_discount_tier.output.tier }}"
+      output:
+        variable: result
+        format: json

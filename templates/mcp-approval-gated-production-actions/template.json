@@ -1,0 +1,60 @@
+{
+  "id": "mcp-approval-gated-production-actions",
+  "title": "MCP Approval-Gated Production Actions",
+  "summary": "Read a Slack request through MCP, draft a Linear change with AI, require human approval, then create or update Linear only if approved; denials are logged.",
+  "category": "mcp",
+  "tags": ["mcp", "slack", "linear", "approval", "human-in-the-loop", "llm"],
+  "difficulty": "intermediate",
+  "trigger": "Manual run",
+  "integrations": [],
+  "primaryKeyword": "mcp human in the loop approval workflow",
+  "seoTitle": "Gate MCP tool calls behind human approval",
+  "metaDescription": "Ballet reads Slack through MCP, drafts a Linear change, parks on a built-in approval step, and only calls Linear MCP when approved. Denials are logged in the run.",
+  "answer": "This automation calls the Slack MCP server to read a channel request or thread, uses an AI agent to draft a Linear issue title and description, then parks on metaphor.waitForInput. If approved, it creates or updates the Linear issue through the Linear MCP server. If denied, it routes to log_denial and records the reason without calling the production Linear write.",
+  "faq": [
+    {
+      "q": "How do I put a human approval step in front of MCP tool calls?",
+      "a": "Use metaphor.waitForInput after drafting and before the MCP write. This template reads Slack via MCP, drafts with an agent, waits for approval, then calls Linear MCP only on approve. Denials go to log_denial."
+    },
+    {
+      "q": "What happens when the approver denies?",
+      "a": "The approval step sets __next to log_denial. Linear is not created or updated. The denial reason and draft are stored in run history."
+    },
+    {
+      "q": "Which MCP tools does this template call?",
+      "a": "Slack: slack_read_thread. Linear: save_issue. If your server uses different names, update steps/read_slack_request.ts and steps/create_or_update_linear.ts from Studio's tool list."
+    },
+    {
+      "q": "Can I reuse this pattern for other MCP servers?",
+      "a": "Yes. Keep draft then waitForInput then production MCP write. Route denials with __next so the write step never runs."
+    }
+  ],
+  "sampleOutput": "Approved: Linear ENG-482 created from Slack thread about checkout 500s. Denied example: denial logged with reason Needs more repro steps; save_issue not called.",
+  "setupMinutes": 10,
+  "whatYouNeed": "Slack MCP server connected (OAuth), Linear MCP server connected (OAuth), Slack channel ID and thread timestamp, Linear team key, named approver identity for the wait step",
+  "failureHandling": "If Slack or Linear MCP calls fail, the error appears in run history. A denial is not a failure; log_denial completes the run without a Linear write.",
+  "nativeVsTemplate": "If Linear's Slack integration already creates issues without review, use that. Use this template when MCP production writes must wait for a human, and denials must be logged.",
+  "related": ["mcp-slack-thread-to-linear", "mcp-linear-weekly-digest"],
+  "mcpServers": [
+    {
+      "id": "slack",
+      "tools": ["slack_read_thread"]
+    },
+    {
+      "id": "linear",
+      "tools": ["save_issue"]
+    }
+  ],
+  "secrets": [],
+  "setup": [
+    "In Studio, open MCP Servers and connect Slack and Linear from the registry. Keep the server ids slack and linear.",
+    "Run with channel_id, thread_ts, Linear team, and approver_name.",
+    "Approve or deny in Studio Continue. Only approvals call Linear save_issue.",
+    "If a tool name differs in your MCP server version, update the calls in steps/*.ts."
+  ],
+  "notes": [
+    "Approvals are a built-in metaphor.waitForInput step, not a separate product feature to buy.",
+    "create_or_update_linear is skipped on denial via __next routing to log_denial."
+  ],
+  "lastValidated": null
+}

@@ -1,0 +1,63 @@
+{
+  "id": "zendesk-to-jira-bug-escalation",
+  "title": "Zendesk Ticket to Jira Bug Escalation",
+  "summary": "Classify a Zendesk ticket as bug versus question with AI, search Jira for duplicates, require approval, then create the Jira issue and note Zendesk.",
+  "category": "support",
+  "tags": ["zendesk", "jira", "support", "bug", "escalation", "approval", "webhook", "llm"],
+  "difficulty": "intermediate",
+  "trigger": "Zendesk webhook (ticket created or updated) or manual run",
+  "integrations": ["zendesk", "jira"],
+  "primaryKeyword": "zendesk to jira automation template",
+  "seoTitle": "Create a Jira bug from a Zendesk ticket",
+  "metaDescription": "Ballet classifies Zendesk tickets with AI, searches Jira for duplicates, waits for approval, then creates the bug and leaves a Zendesk note.",
+  "answer": "This automation fetches a Zendesk ticket, uses an AI agent to classify bug versus question, searches Jira over custom HTTP for likely duplicates, parks on metaphor.waitForInput before create, creates the Jira issue with Basic auth when approved, and posts an internal Zendesk note with the Jira key.",
+  "faq": [
+    {
+      "q": "How do I auto-create a Jira bug from a Zendesk ticket?",
+      "a": "Connect Zendesk, store JIRA_BASE_URL, JIRA_EMAIL, and JIRA_API_TOKEN, publish this automation, and send ticket_id. Ballet classifies the ticket, searches for Jira duplicates, waits for approval, creates the bug, and notes Zendesk."
+    },
+    {
+      "q": "What if the ticket is not a bug?",
+      "a": "If the classifier returns question or other, the run stops before Jira create and records the classification in run history. Only bug classifications continue to duplicate search and approval."
+    },
+    {
+      "q": "How does Jira dedupe work?",
+      "a": "search_jira_duplicates runs a JQL text search from the ticket subject. Matches are shown in the approval step so a human can cancel or proceed."
+    },
+    {
+      "q": "How is Jira authenticated?",
+      "a": "Custom HTTP with Basic auth using JIRA_EMAIL and JIRA_API_TOKEN against JIRA_BASE_URL. Jira is not a Ballet native OAuth connector in this template."
+    }
+  ],
+  "sampleOutput": "Jira BUG-1842 created from Zendesk #12345 after approval. Duplicate search returned 0 open matches. Internal Zendesk note posted with Jira link.",
+  "setupMinutes": 20,
+  "whatYouNeed": "Zendesk integration connected, Jira Cloud site URL, Jira API token for a service user email, Jira project key",
+  "failureHandling": "If Zendesk or Jira HTTP calls fail, the error appears in run history. Denial skips Jira create. Non-bug classifications skip create without failing the run.",
+  "nativeVsTemplate": "If Zendesk's native Jira integration already creates bugs the way you need, use that. Use this template when AI classification, duplicate search, and approval must happen before create.",
+  "related": ["zendesk-ticket-triage", "l1-ticket-triage", "outlook-support-inbox-to-zendesk"],
+  "secrets": [
+    {
+      "name": "JIRA_BASE_URL",
+      "description": "Jira Cloud base URL, for example https://your-domain.atlassian.net"
+    },
+    {
+      "name": "JIRA_EMAIL",
+      "description": "Atlassian account email for Basic auth with the API token"
+    },
+    {
+      "name": "JIRA_API_TOKEN",
+      "description": "Atlassian API token paired with JIRA_EMAIL"
+    }
+  ],
+  "setup": [
+    "Connect the Zendesk integration in Ballet once.",
+    "Create a Jira API token and store JIRA_BASE_URL, JIRA_EMAIL, and JIRA_API_TOKEN as Ballet secrets.",
+    "Publish the automation and pass ticket_id plus jira_project_key.",
+    "Approve a test bug create and confirm the Zendesk internal note."
+  ],
+  "notes": [
+    "jira is listed for hub discovery. Runtime Jira calls use metaphor.secret plus fetch.",
+    "Edit search_jira_duplicates JQL if your project uses different issue types or statuses."
+  ],
+  "lastValidated": null
+}

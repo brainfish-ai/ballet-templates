@@ -1,0 +1,116 @@
+apiVersion: metaphor.run/v1
+kind: Playbook
+metadata:
+  id: zendesk-to-jira-bug-escalation
+  name: Zendesk Ticket to Jira Bug Escalation
+  description: Fetch a Zendesk ticket, classify bug versus question with AI, search Jira for duplicates, wait for approval, create the Jira issue, and note Zendesk.
+spec:
+  trigger:
+    type: webhook
+    webhook:
+      provider: zendesk
+      integrationId: zendesk
+      token: ""
+      responseMode: immediate
+  inputSchema:
+    type: object
+    properties:
+      ticket_id:
+        type: string
+        description: Zendesk ticket id
+      jira_project_key:
+        type: string
+        description: Jira project key for new bugs (for example ENG)
+      issue_type:
+        type: string
+        description: Jira issue type name (default Bug)
+    required:
+      - ticket_id
+      - jira_project_key
+  steps:
+    - id: fetch_ticket
+      type: code
+      language: typescript
+      codeFile: steps/fetch_ticket.ts
+      description: Fetch the Zendesk ticket subject, description, and metadata.
+      friendlyMessage: Fetching Zendesk ticket
+      input:
+        ticket_id: "{{ flow.input.ticket_id }}"
+      output:
+        variable: result
+        format: json
+    - id: classify
+      type: code
+      language: typescript
+      codeFile: steps/classify.ts
+      description: AI classifies the ticket as bug, question, or other.
+      friendlyMessage: Classifying ticket
+      input:
+        ticket: "{{ steps.fetch_ticket.output.ticket }}"
+      output:
+        variable: result
+        format: json
+      routing:
+        hints:
+          - target: search_jira_duplicates
+          - target: note_zendesk
+    - id: search_jira_duplicates
+      type: code
+      language: typescript
+      codeFile: steps/search_jira_duplicates.ts
+      description: Search Jira for open issues that may already cover this bug.
+      friendlyMessage: Searching Jira for duplicates
+      input:
+        ticket: "{{ steps.fetch_ticket.output.ticket }}"
+        classification: "{{ steps.classify.output.classification }}"
+        jira_project_key: "{{ flow.input.jira_project_key }}"
+      output:
+        variable: result
+        format: json
+    - id: approval
+      type: code
+      language: typescript
+      codeFile: steps/approval.ts
+      description: Wait for approval before creating a Jira issue.
+      friendlyMessage: Waiting for escalation approval
+      input:
+        ticket: "{{ steps.fetch_ticket.output.ticket }}"
+        classification: "{{ steps.classify.output.classification }}"
+        duplicates: "{{ steps.search_jira_duplicates.output.duplicates }}"
+        jira_project_key: "{{ flow.input.jira_project_key }}"
+      output:
+        variable: result
+        format: json
+      routing:
+        hints:
+          - target: create_jira_issue
+          - target: note_zendesk
+    - id: create_jira_issue
+      type: code
+      language: typescript
+      codeFile: steps/create_jira_issue.ts
+      description: Create the Jira bug with Basic auth after approval.
+      friendlyMessage: Creating Jira issue
+      input:
+        ticket: "{{ steps.fetch_ticket.output.ticket }}"
+        classification: "{{ steps.classify.output.classification }}"
+        decision: "{{ steps.approval.output.decision }}"
+        jira_project_key: "{{ flow.input.jira_project_key }}"
+        issue_type: "{{ flow.input.issue_type }}"
+      output:
+        variable: result
+        format: json
+    - id: note_zendesk
+      type: code
+      language: typescript
+      codeFile: steps/note_zendesk.ts
+      description: Post an internal Zendesk note with the classification and Jira result.
+      friendlyMessage: Noting Zendesk
+      input:
+        ticket: "{{ steps.fetch_ticket.output.ticket }}"
+        classification: "{{ steps.classify.output.classification }}"
+        decision: "{{ steps.approval.output.decision }}"
+        jira: "{{ steps.create_jira_issue.output.jira }}"
+      output:
+        variable: result
+        format: json
