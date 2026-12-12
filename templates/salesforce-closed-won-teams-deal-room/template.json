@@ -1,0 +1,62 @@
+{
+  "id": "salesforce-closed-won-teams-deal-room",
+  "title": "Salesforce Closed Won Microsoft Teams Deal Room",
+  "summary": "Create a Microsoft Teams deal room for Salesforce closed won deals with an AI handoff brief and approval before inviting customer-facing staff.",
+  "category": "support",
+  "tags": ["salesforce", "microsoft-teams", "support", "customer-success", "webhook", "llm", "approval"],
+  "difficulty": "intermediate",
+  "trigger": "Salesforce webhook (opportunity stage changed to Closed Won)",
+  "integrations": ["salesforce", "microsoft-teams"],
+  "primaryKeyword": "salesforce closed won microsoft teams deal room",
+  "seoTitle": "Create a Microsoft Teams deal room for Salesforce closed won",
+  "metaDescription": "Ballet creates a Microsoft Teams channel for Salesforce closed won opportunities, writes an AI handoff brief, and waits for approval before inviting customer-facing staff.",
+  "answer": "This automation fetches a Salesforce closed won opportunity, creates a Microsoft Teams channel by naming rules, writes an AI handoff brief for customer-facing staff, waits for human approval, then invites members through Microsoft Graph so incomplete handoffs never reach the customer team early.",
+  "faq": [
+    {
+      "q": "How is the Microsoft Teams channel named?",
+      "a": "create_teams_channel builds a deal room name from the account or opportunity name with a deal- prefix, lowercase letters, numbers, and hyphens. Edit the naming rule in that step if your team uses a different convention."
+    },
+    {
+      "q": "Why is approval required before invites?",
+      "a": "The approval step lets you review the AI handoff brief and channel before customer-facing staff are invited. Rejected runs stop without sending invites."
+    },
+    {
+      "q": "What Microsoft Graph permissions are required?",
+      "a": "Channel.Create, ChannelMessage.Send, and TeamMember.ReadWrite.All (or ChannelMember.ReadWrite.All) for the target team. Store MICROSOFT_GRAPH_TOKEN and TEAMS_TEAM_ID as Ballet secrets."
+    },
+    {
+      "q": "How does this relate to closed-won-cs-handoff?",
+      "a": "closed-won-cs-handoff is the Slack and HubSpot version. This template is the Salesforce plus Microsoft Teams deal room equivalent with the same approval wedge."
+    }
+  ],
+  "sampleOutput": "Microsoft Teams channel deal-acme-corp created. Handoff brief posted after approval. Invited 3 customer-facing staff. Summary: Welcome Acme Corp, ARR $80,000, prioritize onboarding and Q1 EBR.",
+  "setupMinutes": 25,
+  "whatYouNeed": "Salesforce integration connected in Ballet, Microsoft Graph app with Channel.Create, ChannelMessage.Send, and channel member write permissions, secrets MICROSOFT_GRAPH_TOKEN and TEAMS_TEAM_ID, member_emails list for invites",
+  "failureHandling": "If Salesforce, channel create, or Graph invites fail, the error appears in run history. If approval is rejected, invites are not sent.",
+  "nativeVsTemplate": "If Salesforce native Microsoft Teams collaboration already covers deal rooms, use that. Use this template when you need rule-based channel creation, an AI handoff brief, and approval before customer-facing invites.",
+  "related": ["closed-won-cs-handoff", "salesforce-closed-won-slack-alert", "salesforce-opportunity-to-microsoft-teams"],
+  "secrets": [
+    {
+      "name": "MICROSOFT_GRAPH_TOKEN",
+      "description": "Bearer token for Microsoft Graph with channel create, message, and member permissions."
+    },
+    {
+      "name": "TEAMS_TEAM_ID",
+      "description": "Microsoft Teams team ID where deal room channels are created."
+    }
+  ],
+  "setup": [
+    "Connect the Salesforce integration in Ballet once.",
+    "Create an Entra ID app with Channel.Create, ChannelMessage.Send, and ChannelMember.ReadWrite.All (or TeamMember.ReadWrite.All), then store MICROSOFT_GRAPH_TOKEN and TEAMS_TEAM_ID.",
+    "Publish the automation and copy its webhook URL.",
+    "In Salesforce, create a Flow that triggers when Opportunity stage becomes Closed Won and sends opportunity_id plus member_emails.",
+    "Test with a closed won opportunity, review the approval prompt, then confirm invites in Microsoft Teams."
+  ],
+  "notes": [
+    "Microsoft Graph permissions required: Channel.Create, ChannelMessage.Send, and ChannelMember.ReadWrite.All or TeamMember.ReadWrite.All.",
+    "Member invites resolve users by email through Microsoft Graph. Users must already exist in the tenant.",
+    "Channel naming rules are in create_teams_channel. Customize the prefix or normalization as needed.",
+    "Category is support because the deal room is for customer-facing handoff after the win."
+  ],
+  "lastValidated": null
+}

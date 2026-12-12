@@ -1,0 +1,67 @@
+{
+  "id": "hubspot-form-submission-to-microsoft-teams",
+  "title": "HubSpot Form Submission to Microsoft Teams",
+  "summary": "Post HubSpot form submissions to Microsoft Teams with deterministic duplicate suppression and an optional AI intent tag.",
+  "category": "sales",
+  "tags": ["hubspot", "microsoft-teams", "sales", "forms", "webhook", "llm"],
+  "difficulty": "intermediate",
+  "trigger": "HubSpot webhook (form submission)",
+  "integrations": ["hubspot", "microsoft-teams"],
+  "primaryKeyword": "hubspot form submission microsoft teams notification",
+  "seoTitle": "Post HubSpot form submissions to Microsoft Teams",
+  "metaDescription": "Ballet posts HubSpot form submissions to Microsoft Teams with email-plus-form duplicate suppression in code and an optional AI intent tag on each Adaptive Card.",
+  "answer": "This automation fetches a HubSpot form submission, suppresses duplicates with a deterministic email and form hash check via HubSpot search, optionally tags buying intent with AI, and posts a Microsoft Teams Adaptive Card only for unique submissions so sales is not flooded with repeats.",
+  "faq": [
+    {
+      "q": "How are duplicate form submissions suppressed?",
+      "a": "The suppress_duplicates step builds a hash from email plus form_id and searches HubSpot for a recent matching contact or submission signal. Exact duplicates are skipped before Microsoft Teams is notified."
+    },
+    {
+      "q": "Is the AI intent tag required?",
+      "a": "No. Set tag_intent to true in the webhook payload to run the intent-tagger agent. Otherwise the Adaptive Card posts without an intent label."
+    },
+    {
+      "q": "What fields appear in Microsoft Teams?",
+      "a": "Form name or id, submitter email and name, company when available, key submitted fields, optional intent tag, and a HubSpot contact link when contact_id is present."
+    },
+    {
+      "q": "What Microsoft Graph permissions are required?",
+      "a": "ChannelMessage.Send for the target team. Store MICROSOFT_GRAPH_TOKEN, TEAMS_TEAM_ID, and TEAMS_CHANNEL_ID as Ballet secrets."
+    }
+  ],
+  "sampleOutput": "Adaptive Card in Inbound: New HubSpot form submission from sarah@acme.com (Acme Corp). Intent: demo request. Fields: company size 250, message asking about SSO. Open contact in HubSpot.",
+  "setupMinutes": 20,
+  "whatYouNeed": "HubSpot integration connected in Ballet, Microsoft Graph app with ChannelMessage.Send, secrets MICROSOFT_GRAPH_TOKEN, TEAMS_TEAM_ID, and TEAMS_CHANNEL_ID, HubSpot workflow sending submission_id and form_id",
+  "failureHandling": "If HubSpot search or Microsoft Graph fails, the error appears in run history. Duplicate submissions exit cleanly without posting to Microsoft Teams.",
+  "nativeVsTemplate": "If HubSpot native Microsoft Teams form alerts already cover this, use that. Use this template when you need duplicate suppression in code and an optional AI intent tag on each Adaptive Card.",
+  "related": ["inbound-lead-slack-alert", "hubspot-lead-qualification-routing", "hubspot-deal-stage-to-microsoft-teams"],
+  "secrets": [
+    {
+      "name": "MICROSOFT_GRAPH_TOKEN",
+      "description": "Bearer token for Microsoft Graph with ChannelMessage.Send permission."
+    },
+    {
+      "name": "TEAMS_TEAM_ID",
+      "description": "Microsoft Teams team ID that owns the inbound alerts channel."
+    },
+    {
+      "name": "TEAMS_CHANNEL_ID",
+      "description": "Microsoft Teams channel ID for form submission alerts."
+    }
+  ],
+  "setup": [
+    "Connect the HubSpot integration in Ballet once.",
+    "Create an Entra ID app with ChannelMessage.Send, then store MICROSOFT_GRAPH_TOKEN, TEAMS_TEAM_ID, and TEAMS_CHANNEL_ID as Ballet secrets.",
+    "Publish the automation and copy its webhook URL.",
+    "In HubSpot, create a workflow that triggers on form submission and sends submission_id, form_id, and optional contact_id.",
+    "Optionally send tag_intent true when you want AI intent tags.",
+    "Submit a test form twice and confirm only the first Adaptive Card posts."
+  ],
+  "notes": [
+    "Microsoft Graph permission required: ChannelMessage.Send.",
+    "Duplicate suppression looks back about 24 hours for the same email and form_id. Adjust the window in suppress_duplicates if needed.",
+    "HubSpot marketing form submission APIs vary by portal. Edit fetch_submission if your portal stores submissions differently.",
+    "Intent tagging is optional and skipped for duplicates."
+  ],
+  "lastValidated": null
+}

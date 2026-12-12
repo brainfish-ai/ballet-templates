@@ -1,0 +1,19 @@
+{
+  "id": "intent-tagger",
+  "name": "Intent Tagger",
+  "description": "Tags HubSpot form submissions with a short buying-intent label for Microsoft Teams alerts.",
+  "status": "published",
+  "model": { "provider": "gateway", "model": "default" },
+  "instructions": "Classify the buying intent of a HubSpot form submission.\n\nGiven form fields such as email, company, message, and other answers, return JSON with:\n- intent: a short lowercase label such as demo request, pricing question, support, partnership, or spam\n- confidence: high, medium, or low\n\nDo not invent fields that were not provided. Keep labels short and sentence case where needed.",
+  "output": {
+    "mode": "object",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "intent": { "type": "string" },
+        "confidence": { "type": "string" }
+      },
+      "required": ["intent", "confidence"]
+    }
+  }
+}

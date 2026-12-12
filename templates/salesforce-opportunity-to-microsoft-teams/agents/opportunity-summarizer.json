@@ -1,0 +1,18 @@
+{
+  "id": "opportunity-summarizer",
+  "name": "Opportunity Summarizer",
+  "description": "Writes a short sales summary for large Salesforce opportunities posted to Microsoft Teams.",
+  "status": "published",
+  "model": { "provider": "gateway", "model": "default" },
+  "instructions": "Write a concise opportunity summary for a sales Microsoft Teams post.\n\nGiven opportunity name, amount, account, region, owner, and stage, return JSON with:\n- summary: 1-2 sentences highlighting deal importance and a suggested next action\n\nKeep the tone professional and sentence case. Do not invent facts that were not provided.",
+  "output": {
+    "mode": "object",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "summary": { "type": "string" }
+      },
+      "required": ["summary"]
+    }
+  }
+}

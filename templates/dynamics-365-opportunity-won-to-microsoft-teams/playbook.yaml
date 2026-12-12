@@ -1,0 +1,57 @@
+apiVersion: metaphor.run/v1
+kind: Playbook
+metadata:
+  id: dynamics-365-opportunity-won-to-microsoft-teams
+  name: Dynamics 365 Opportunity Won to Microsoft Teams
+  description: Post Dynamics 365 won opportunities to Microsoft Teams with a deterministic status filter in code, Adaptive Cards, and a full run log.
+spec:
+  trigger:
+    type: webhook
+    webhook:
+      provider: generic
+      token: ""
+      responseMode: immediate
+  inputSchema:
+    type: object
+    properties:
+      opportunity_id:
+        type: string
+        description: Dynamics 365 opportunity GUID from webhook
+    required:
+      - opportunity_id
+  steps:
+    - id: fetch_opportunity
+      type: code
+      language: typescript
+      codeFile: steps/fetch_opportunity.ts
+      description: Fetch the Dynamics 365 opportunity from Dataverse Web API with deterministic field selection.
+      friendlyMessage: Fetching Dynamics opportunity
+      input:
+        opportunity_id: "{{ flow.input.opportunity_id }}"
+      output:
+        variable: result
+        format: json
+    - id: filter_won
+      type: code
+      language: typescript
+      codeFile: steps/filter_won.ts
+      description: Filter to won opportunities using deterministic status codes in code and skip all others.
+      friendlyMessage: Filtering won opportunities
+      input:
+        opportunity: "{{ steps.fetch_opportunity.output.opportunity }}"
+      output:
+        variable: result
+        format: json
+    - id: post_to_teams
+      type: code
+      language: typescript
+      codeFile: steps/post_to_teams.ts
+      description: Post a Microsoft Teams Adaptive Card for won opportunities and log the full run decision.
+      friendlyMessage: Posting to Microsoft Teams
+      input:
+        opportunity: "{{ steps.fetch_opportunity.output.opportunity }}"
+        is_won: "{{ steps.filter_won.output.is_won }}"
+        filter: "{{ steps.filter_won.output }}"
+      output:
+        variable: result
+        format: json

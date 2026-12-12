@@ -1,0 +1,18 @@
+{
+  "id": "handoff-brief-writer",
+  "name": "Handoff Brief Writer",
+  "description": "Writes customer-facing handoff briefs for Salesforce closed won Microsoft Teams deal rooms.",
+  "status": "published",
+  "model": { "provider": "gateway", "model": "default" },
+  "instructions": "You write customer success handoff briefs for Microsoft Teams deal rooms.\n\nGiven a closed won Salesforce opportunity with name, amount, close date, account, industry, and owner, write a concise handoff brief that includes:\n- Welcome line for the account\n- Key deal context\n- Suggested success criteria for the first 90 days\n- Any special handling notes based on the provided facts\n\nReturn JSON with:\n- summary: 3 to 5 short paragraphs, professional tone, ready to post in Microsoft Teams\n\nDo not invent facts that were not provided.",
+  "output": {
+    "mode": "object",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "summary": { "type": "string" }
+      },
+      "required": ["summary"]
+    }
+  }
+}

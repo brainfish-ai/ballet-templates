@@ -1,0 +1,72 @@
+apiVersion: metaphor.run/v1
+kind: Playbook
+metadata:
+  id: salesforce-opportunity-to-microsoft-teams
+  name: Salesforce Opportunity to Microsoft Teams
+  description: Notify a Microsoft Teams channel when a Salesforce opportunity is created, with region and owner routing in code, optional AI summary, and a full run log.
+spec:
+  trigger:
+    type: webhook
+    webhook:
+      provider: salesforce
+      token: ""
+      responseMode: immediate
+  inputSchema:
+    type: object
+    properties:
+      opportunity_id:
+        type: string
+        description: Salesforce Opportunity ID from webhook
+      amount_threshold:
+        type: number
+        description: Optional amount above which an AI summary is generated (default 25000)
+    required:
+      - opportunity_id
+  steps:
+    - id: fetch_opportunity
+      type: code
+      language: typescript
+      codeFile: steps/fetch_opportunity.ts
+      description: Fetch Salesforce Opportunity details including account, region, owner, and amount with deterministic SOQL.
+      friendlyMessage: Fetching opportunity details
+      input:
+        opportunity_id: "{{ flow.input.opportunity_id }}"
+      output:
+        variable: result
+        format: json
+    - id: route_channel
+      type: code
+      language: typescript
+      codeFile: steps/route_channel.ts
+      description: Route to a Microsoft Teams channel using deterministic region and owner maps in code.
+      friendlyMessage: Routing Microsoft Teams channel
+      input:
+        opportunity: "{{ steps.fetch_opportunity.output.opportunity }}"
+      output:
+        variable: result
+        format: json
+    - id: optional_summary
+      type: code
+      language: typescript
+      codeFile: steps/optional_summary.ts
+      description: Optionally write an AI summary when opportunity amount exceeds the configured threshold.
+      friendlyMessage: Writing optional summary
+      input:
+        opportunity: "{{ steps.fetch_opportunity.output.opportunity }}"
+        amount_threshold: "{{ flow.input.amount_threshold }}"
+      output:
+        variable: result
+        format: json
+    - id: post_to_teams
+      type: code
+      language: typescript
+      codeFile: steps/post_to_teams.ts
+      description: Post an Adaptive Card to the routed Microsoft Teams channel and log the routing decision.
+      friendlyMessage: Posting to Microsoft Teams
+      input:
+        opportunity: "{{ steps.fetch_opportunity.output.opportunity }}"
+        routing: "{{ steps.route_channel.output.routing }}"
+        summary: "{{ steps.optional_summary.output.summary }}"
+      output:
+        variable: result
+        format: json

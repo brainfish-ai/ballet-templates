@@ -1,0 +1,67 @@
+{
+  "id": "salesforce-opportunity-to-microsoft-teams",
+  "title": "Salesforce Opportunity to Microsoft Teams",
+  "summary": "Notify Microsoft Teams when a Salesforce opportunity is created, with region and owner routing in code, optional AI summary, and a full run log.",
+  "category": "sales",
+  "tags": ["salesforce", "microsoft-teams", "sales", "webhook", "llm"],
+  "difficulty": "intermediate",
+  "trigger": "Salesforce webhook (opportunity created)",
+  "integrations": ["salesforce", "microsoft-teams"],
+  "primaryKeyword": "salesforce opportunity microsoft teams notification",
+  "seoTitle": "Notify Microsoft Teams when a Salesforce opportunity is created",
+  "metaDescription": "Ballet notifies a Microsoft Teams channel when a Salesforce opportunity is created. Region and owner routing stay in code, with an optional AI summary and a logged Adaptive Card post.",
+  "answer": "This automation triggers when a Salesforce opportunity is created, fetches opportunity details with SOQL, routes the Microsoft Teams channel by region and owner in code, optionally summarizes large deals with AI, and posts an Adaptive Card so every notification is logged with the routing decision.",
+  "faq": [
+    {
+      "q": "How do I notify a Microsoft Teams channel when a Salesforce opportunity is created?",
+      "a": "Connect Salesforce and store a Microsoft Graph token plus team and channel secrets in Ballet. Publish this automation, point a Salesforce Flow at its webhook with the opportunity_id, and Ballet routes and posts the Adaptive Card for you."
+    },
+    {
+      "q": "How does channel routing work?",
+      "a": "The route_channel step maps BillingCountry or Region__c and owner email to a Microsoft Teams channel ID in code. Unmatched opportunities fall back to the TEAMS_CHANNEL_ID secret."
+    },
+    {
+      "q": "When is the AI summary generated?",
+      "a": "Only when the opportunity amount is greater than the amount_threshold input (default 25000). Smaller deals skip the agent and post the Adaptive Card with account context only."
+    },
+    {
+      "q": "What Microsoft Graph permissions are required?",
+      "a": "The app needs ChannelMessage.Send (application or delegated) for the target team. Store the token as MICROSOFT_GRAPH_TOKEN and set TEAMS_TEAM_ID plus a default TEAMS_CHANNEL_ID."
+    }
+  ],
+  "sampleOutput": "Adaptive Card in EMEA Sales: New opportunity Acme Corp - Enterprise Plan - $52,000 - Owner: Jane Doe - Region: EMEA. Summary: Strategic expansion deal with multi-year potential; prioritize discovery this week.",
+  "setupMinutes": 20,
+  "whatYouNeed": "Salesforce integration connected in Ballet, Microsoft Graph app with ChannelMessage.Send, secrets MICROSOFT_GRAPH_TOKEN, TEAMS_TEAM_ID, and TEAMS_CHANNEL_ID, Salesforce Flow sending opportunity_id on create",
+  "failureHandling": "If Salesforce SOQL or the Microsoft Graph post fails, the error appears in run history and no message is sent. Routing decisions are logged on every successful post.",
+  "nativeVsTemplate": "If Salesforce native Microsoft Teams alerts already cover this, use that. Use this template when you need region and owner routing in code, optional AI summaries for large deals, and a logged Adaptive Card on every post.",
+  "related": ["salesforce-closed-won-slack-alert", "salesforce-closed-won-teams-deal-room", "hubspot-deal-stage-to-microsoft-teams"],
+  "secrets": [
+    {
+      "name": "MICROSOFT_GRAPH_TOKEN",
+      "description": "Bearer token for Microsoft Graph with ChannelMessage.Send permission."
+    },
+    {
+      "name": "TEAMS_TEAM_ID",
+      "description": "Microsoft Teams team ID that owns the notification channels."
+    },
+    {
+      "name": "TEAMS_CHANNEL_ID",
+      "description": "Default Microsoft Teams channel ID used when region or owner routing does not match."
+    }
+  ],
+  "setup": [
+    "Connect the Salesforce integration in Ballet once.",
+    "Create an Entra ID app with ChannelMessage.Send, then store MICROSOFT_GRAPH_TOKEN, TEAMS_TEAM_ID, and TEAMS_CHANNEL_ID as Ballet secrets.",
+    "Edit the route_channel step maps to match your regions, owners, and Microsoft Teams channel IDs.",
+    "Publish the automation and copy its webhook URL.",
+    "In Salesforce, create a Flow that triggers on Opportunity create and sends a webhook with opportunity_id.",
+    "Create a test opportunity and confirm the Adaptive Card appears in the routed Microsoft Teams channel."
+  ],
+  "notes": [
+    "Microsoft Graph permission required: ChannelMessage.Send on the target team.",
+    "Region routing prefers Account.BillingCountry, then Region__c if present. Customize the maps in route_channel.",
+    "Routing may override TEAMS_CHANNEL_ID when a region or owner match is found.",
+    "The amount_threshold input defaults to 25000 when omitted."
+  ],
+  "lastValidated": null
+}

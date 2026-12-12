@@ -1,0 +1,83 @@
+apiVersion: metaphor.run/v1
+kind: Playbook
+metadata:
+  id: hubspot-form-submission-to-microsoft-teams
+  name: HubSpot Form Submission to Microsoft Teams
+  description: Post HubSpot form submissions to Microsoft Teams with deterministic duplicate suppression and an optional AI intent tag.
+spec:
+  trigger:
+    type: webhook
+    webhook:
+      provider: generic
+      token: ""
+      responseMode: immediate
+  inputSchema:
+    type: object
+    properties:
+      submission_id:
+        type: string
+        description: HubSpot form submission ID from webhook
+      form_id:
+        type: string
+        description: HubSpot form ID
+      contact_id:
+        type: string
+        description: Optional HubSpot contact ID associated with the submission
+      tag_intent:
+        type: boolean
+        description: When true, run the intent-tagger agent before posting
+    required:
+      - submission_id
+      - form_id
+  steps:
+    - id: fetch_submission
+      type: code
+      language: typescript
+      codeFile: steps/fetch_submission.ts
+      description: Fetch HubSpot form submission details including email, form id, and submitted fields.
+      friendlyMessage: Fetching form submission
+      input:
+        submission_id: "{{ flow.input.submission_id }}"
+        form_id: "{{ flow.input.form_id }}"
+        contact_id: "{{ flow.input.contact_id }}"
+      output:
+        variable: result
+        format: json
+    - id: suppress_duplicates
+      type: code
+      language: typescript
+      codeFile: steps/suppress_duplicates.ts
+      description: Suppress duplicate submissions with a deterministic email plus form hash check via HubSpot search.
+      friendlyMessage: Checking for duplicates
+      input:
+        submission: "{{ steps.fetch_submission.output.submission }}"
+      output:
+        variable: result
+        format: json
+    - id: tag_intent
+      type: code
+      language: typescript
+      codeFile: steps/tag_intent.ts
+      description: Optionally tag submission intent with AI when enabled and the submission is not a duplicate.
+      friendlyMessage: Tagging intent
+      input:
+        submission: "{{ steps.fetch_submission.output.submission }}"
+        is_duplicate: "{{ steps.suppress_duplicates.output.is_duplicate }}"
+        tag_intent: "{{ flow.input.tag_intent }}"
+      output:
+        variable: result
+        format: json
+    - id: post_to_teams
+      type: code
+      language: typescript
+      codeFile: steps/post_to_teams.ts
+      description: Post a Microsoft Teams Adaptive Card for unique submissions, or skip when suppressed as duplicate.
+      friendlyMessage: Posting to Microsoft Teams
+      input:
+        submission: "{{ steps.fetch_submission.output.submission }}"
+        is_duplicate: "{{ steps.suppress_duplicates.output.is_duplicate }}"
+        duplicate_reason: "{{ steps.suppress_duplicates.output.reason }}"
+        intent: "{{ steps.tag_intent.output.intent }}"
+      output:
+        variable: result
+        format: json
