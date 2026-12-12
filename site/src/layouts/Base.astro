@@ -112,6 +112,35 @@ const geistFontFace = `@font-face{font-family:"Geist Variable";font-style:normal
         clearTimeout(window.__balletToastTimer);
         window.__balletToastTimer = setTimeout(() => el.classList.remove('is-visible'), 2200);
       };
+
+      // Safe PostHog wrapper — no-ops when PostHog is blocked, opt-out, or unloaded.
+      window.balletCapture = function (event, props) {
+        try {
+          window.posthog?.capture?.(event, props || {});
+        } catch (_) {}
+      };
+
+      // Declarative conversion tracking via data-ph-event + data-ph-* properties.
+      document.addEventListener(
+        'click',
+        function (e) {
+          const el = e.target && e.target.closest && e.target.closest('[data-ph-event]');
+          if (!el) return;
+          const eventName = el.getAttribute('data-ph-event');
+          if (!eventName) return;
+          const props = {};
+          for (let i = 0; i < el.attributes.length; i++) {
+            const attr = el.attributes[i];
+            if (!attr.name.startsWith('data-ph-') || attr.name === 'data-ph-event') continue;
+            props[attr.name.slice(8).replace(/-/g, '_')] = attr.value;
+          }
+          if (el.tagName === 'A' && el.href) {
+            props.destination_url = props.destination_url || el.href;
+          }
+          window.balletCapture(eventName, props);
+        },
+        true,
+      );
     </script>
   </body>
 </html>

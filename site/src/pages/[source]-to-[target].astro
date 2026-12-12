@@ -154,7 +154,16 @@ const breadcrumbStructured = {
     <section class="integration-cta-section">
       <h2>Ready to connect {appALabel} and {appBLabel}?</h2>
       <p>Import any template, connect your accounts with one-click OAuth, and it's ready to run.</p>
-      <a href="https://ballet.run/signup" class="cta-button">Start free</a>
+      <a
+        href="https://app.ballet.dev/signup"
+        class="cta-button"
+        data-ph-event="studio_cta_clicked"
+        data-ph-cta-location="app_pair_cta"
+        data-ph-cta-label="Start free"
+        data-ph-category={`${appA}-to-${appB}`}
+      >
+        Start free
+      </a>
     </section>
   </main>
 
