@@ -1,0 +1,70 @@
+{
+  "id": "microsoft-365-employee-onboarding",
+  "title": "Microsoft 365 Employee Onboarding",
+  "summary": "Provision a new hire in Microsoft Entra ID, Microsoft SharePoint and Microsoft Teams, draft a welcome note with AI, approve licences, then send Outlook and Teams intros.",
+  "category": "it-ops",
+  "tags": ["microsoft-365", "entra-id", "sharepoint", "microsoft-teams", "outlook", "onedrive", "onboarding", "approval", "llm"],
+  "difficulty": "advanced",
+  "trigger": "Manual run or webhook with new hire payload",
+  "integrations": ["entra-id", "sharepoint", "microsoft-teams", "outlook", "onedrive"],
+  "primaryKeyword": "microsoft 365 onboarding automation",
+  "seoTitle": "Automate Microsoft 365 new hire onboarding",
+  "metaDescription": "Ballet provisions Microsoft Entra ID users deterministically, prepares OneDrive and SharePoint, drafts a welcome note with AI, and requires IT approval before licences and sends.",
+  "answer": "This automation creates a Microsoft Entra ID user from a new hire payload, adds group memberships, provisions Microsoft OneDrive and Microsoft SharePoint folders, drafts a welcome note with AI, waits for IT to approve licences, then sends the welcome email through Microsoft Outlook and posts a Microsoft Teams intro. Provisioning steps are deterministic and verified before AI writes the note and before licences are assigned.",
+  "faq": [
+    {
+      "q": "How do I automate new hire setup across Entra ID, Teams and SharePoint?",
+      "a": "Store a Microsoft Graph token plus Microsoft Teams and Microsoft SharePoint secrets in Ballet, connect Microsoft Outlook and Microsoft OneDrive, then run this automation with the new hire payload or send the same payload to its webhook."
+    },
+    {
+      "q": "Which steps use Microsoft Graph versus native connectors?",
+      "a": "Microsoft Entra ID, Microsoft SharePoint and Microsoft Teams calls use Microsoft Graph with MICROSOFT_GRAPH_TOKEN. Microsoft Outlook and Microsoft OneDrive use Ballet native integrations."
+    },
+    {
+      "q": "When are licences assigned?",
+      "a": "Only after the approval_licences step. IT reviews the drafted welcome note and selected licence SKUs, then Ballet continues to send Outlook and post to Microsoft Teams."
+    },
+    {
+      "q": "What Microsoft Graph permissions are required?",
+      "a": "User.ReadWrite.All, GroupMember.ReadWrite.All, Sites.ReadWrite.All, and ChannelMessage.Send. Document the app permissions in your Entra ID app registration and store the token as MICROSOFT_GRAPH_TOKEN."
+    }
+  ],
+  "sampleOutput": "User alex.rivera@contoso.com created, added to All Staff and Engineering, OneDrive welcome folder ready, SharePoint site folder provisioned, licences approved, Outlook welcome sent, Teams intro posted.",
+  "setupMinutes": 30,
+  "whatYouNeed": "Microsoft Graph app with User.ReadWrite.All, GroupMember.ReadWrite.All, Sites.ReadWrite.All, and ChannelMessage.Send; secrets MICROSOFT_GRAPH_TOKEN, TEAMS_TEAM_ID, TEAMS_CHANNEL_ID, SHAREPOINT_SITE_ID; Outlook and OneDrive connected in Ballet",
+  "failureHandling": "If Microsoft Graph, Outlook or OneDrive fails, the error appears in run history and later steps do not run. Licence assignment and sends wait on the approval step so unverified accounts are not licensed.",
+  "nativeVsTemplate": "If Microsoft Entra ID lifecycle workflows already cover your onboarding, use that. Use this template when you want verified provisioning, AI welcome copy, and an IT approval gate before licences and messaging.",
+  "related": ["entra-id-offboarding-access-revocation", "entra-id-stale-guest-review", "quarterly-user-access-review"],
+  "secrets": [
+    {
+      "name": "MICROSOFT_GRAPH_TOKEN",
+      "description": "Bearer token for Microsoft Graph with User.ReadWrite.All, GroupMember.ReadWrite.All, Sites.ReadWrite.All, and ChannelMessage.Send."
+    },
+    {
+      "name": "TEAMS_TEAM_ID",
+      "description": "Microsoft Teams team ID for the new hire intro channel."
+    },
+    {
+      "name": "TEAMS_CHANNEL_ID",
+      "description": "Microsoft Teams channel ID where the intro Adaptive Card is posted."
+    },
+    {
+      "name": "SHAREPOINT_SITE_ID",
+      "description": "Microsoft SharePoint site ID used to create the new hire folder."
+    }
+  ],
+  "setup": [
+    "Connect the Microsoft Outlook and Microsoft OneDrive integrations in Ballet once.",
+    "Create an Entra ID app with User.ReadWrite.All, GroupMember.ReadWrite.All, Sites.ReadWrite.All, and ChannelMessage.Send, then store MICROSOFT_GRAPH_TOKEN, TEAMS_TEAM_ID, TEAMS_CHANNEL_ID, and SHAREPOINT_SITE_ID as Ballet secrets.",
+    "Edit add_to_groups with your Microsoft Entra ID group IDs and approval_licences with your licence SKUs.",
+    "Publish the automation. Run it manually with a new hire payload, or copy the webhook URL and send the same payload from your HRIS.",
+    "Approve licences in Studio, then confirm the Outlook welcome and Microsoft Teams intro."
+  ],
+  "notes": [
+    "Microsoft Graph permissions required: User.ReadWrite.All, GroupMember.ReadWrite.All, Sites.ReadWrite.All, ChannelMessage.Send.",
+    "Only Outlook and OneDrive use metaphor.integration. Entra ID, SharePoint and Teams use Microsoft Graph with MICROSOFT_GRAPH_TOKEN.",
+    "Replace the sample group IDs and licence SKUs in add_to_groups and approval_licences before production use.",
+    "Temporary passwords from create_entra_user should be rotated through your normal identity process."
+  ],
+  "lastValidated": null
+}

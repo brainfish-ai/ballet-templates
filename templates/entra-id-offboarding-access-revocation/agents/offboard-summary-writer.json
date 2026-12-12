@@ -1,0 +1,19 @@
+{
+  "id": "offboard-summary-writer",
+  "name": "Offboard Summary Writer",
+  "description": "Writes a short manager note summarizing Microsoft Entra ID offboarding actions.",
+  "status": "published",
+  "model": { "provider": "gateway", "model": "default" },
+  "instructions": "Write a concise manager notification for an employee offboarding.\n\nGiven display name, UPN, disabled status, revoked sessions count, removed groups count, and whether deletion was approved, return JSON with:\n- subject: email subject\n- body: 3-5 sentence plain-text note summarizing access revocation without sharing secrets or tokens\n\nKeep the tone factual and professional. Do not invent HR reasons for departure.",
+  "output": {
+    "mode": "object",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "subject": { "type": "string" },
+        "body": { "type": "string" }
+      },
+      "required": ["subject", "body"]
+    }
+  }
+}

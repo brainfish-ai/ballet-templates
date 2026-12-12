@@ -1,0 +1,91 @@
+apiVersion: metaphor.run/v1
+kind: Playbook
+metadata:
+  id: entra-id-stale-guest-review
+  name: Microsoft Entra ID Stale Guest Review
+  description: Find stale Microsoft Entra ID guest accounts by last sign-in, collect sponsor approval, remove approved guests, and write Teams plus SharePoint audit records.
+spec:
+  trigger:
+    type: manual
+  inputSchema:
+    type: object
+    properties:
+      stale_days:
+        type: number
+        description: Guests with lastSignInDateTime older than this many days are stale (default 90)
+      max_guests:
+        type: number
+        description: Maximum guests to include in one review packet (default 50)
+    required: []
+  steps:
+    - id: list_stale_guests
+      type: code
+      language: typescript
+      codeFile: steps/list_stale_guests.ts
+      description: List Microsoft Entra ID guest users whose lastSignInDateTime is older than the threshold.
+      friendlyMessage: Listing stale guests
+      input:
+        stale_days: "{{ flow.input.stale_days }}"
+        max_guests: "{{ flow.input.max_guests }}"
+      output:
+        variable: result
+        format: json
+    - id: build_review_packet
+      type: code
+      language: typescript
+      codeFile: steps/build_review_packet.ts
+      description: Build a deterministic sponsor review packet from the stale guest list.
+      friendlyMessage: Building review packet
+      input:
+        guests: "{{ steps.list_stale_guests.output.guests }}"
+        threshold: "{{ steps.list_stale_guests.output.threshold }}"
+      output:
+        variable: result
+        format: json
+    - id: sponsor_approval
+      type: code
+      language: typescript
+      codeFile: steps/sponsor_approval.ts
+      description: Collect sponsor approval for each stale guest with waitForInput.
+      friendlyMessage: Waiting for sponsor approval
+      input:
+        packet: "{{ steps.build_review_packet.output.packet }}"
+      output:
+        variable: result
+        format: json
+    - id: remove_approved_guests
+      type: code
+      language: typescript
+      codeFile: steps/remove_approved_guests.ts
+      description: Remove only the Microsoft Entra ID guests approved by the sponsor.
+      friendlyMessage: Removing approved guests
+      input:
+        decisions: "{{ steps.sponsor_approval.output.decisions }}"
+      output:
+        variable: result
+        format: json
+    - id: post_teams_audit
+      type: code
+      language: typescript
+      codeFile: steps/post_teams_audit.ts
+      description: Post a Microsoft Teams Adaptive Card summarizing guest review decisions.
+      friendlyMessage: Posting Teams audit
+      input:
+        packet: "{{ steps.build_review_packet.output.packet }}"
+        decisions: "{{ steps.sponsor_approval.output.decisions }}"
+        removals: "{{ steps.remove_approved_guests.output.removals }}"
+      output:
+        variable: result
+        format: json
+    - id: log_sharepoint_audit
+      type: code
+      language: typescript
+      codeFile: steps/log_sharepoint_audit.ts
+      description: Append guest review audit rows to a Microsoft SharePoint list.
+      friendlyMessage: Logging SharePoint audit
+      input:
+        decisions: "{{ steps.sponsor_approval.output.decisions }}"
+        removals: "{{ steps.remove_approved_guests.output.removals }}"
+      output:
+        variable: result
+        format: json

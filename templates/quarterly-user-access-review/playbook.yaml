@@ -1,0 +1,96 @@
+apiVersion: metaphor.run/v1
+kind: Playbook
+metadata:
+  id: quarterly-user-access-review
+  name: Quarterly User Access Review
+  description: Collect Microsoft Entra ID, Salesforce and HubSpot access, gather manager attestations, sign off deprovisioning, then apply approved revocations.
+spec:
+  trigger:
+    type: manual
+  inputSchema:
+    type: object
+    properties:
+      quarter_label:
+        type: string
+        description: Optional label for this review cycle, for example 2026-Q1
+    required: []
+  steps:
+    - id: collect_entra_access
+      type: code
+      language: typescript
+      codeFile: steps/collect_entra_access.ts
+      description: Collect active Microsoft Entra ID users for the access review matrix.
+      friendlyMessage: Collecting Entra ID access
+      input: {}
+      output:
+        variable: result
+        format: json
+    - id: collect_salesforce_users
+      type: code
+      language: typescript
+      codeFile: steps/collect_salesforce_users.ts
+      description: Collect Salesforce users with profile and active status.
+      friendlyMessage: Collecting Salesforce users
+      input: {}
+      output:
+        variable: result
+        format: json
+    - id: collect_hubspot_users
+      type: code
+      language: typescript
+      codeFile: steps/collect_hubspot_users.ts
+      description: Collect HubSpot owners for the access review matrix.
+      friendlyMessage: Collecting HubSpot users
+      input: {}
+      output:
+        variable: result
+        format: json
+    - id: build_review_matrix
+      type: code
+      language: typescript
+      codeFile: steps/build_review_matrix.ts
+      description: Merge Entra ID, Salesforce and HubSpot users into one review matrix by email.
+      friendlyMessage: Building review matrix
+      input:
+        entra: "{{ steps.collect_entra_access.output.users }}"
+        salesforce: "{{ steps.collect_salesforce_users.output.users }}"
+        hubspot: "{{ steps.collect_hubspot_users.output.users }}"
+        quarter_label: "{{ flow.input.quarter_label }}"
+      output:
+        variable: result
+        format: json
+    - id: manager_attestation
+      type: code
+      language: typescript
+      codeFile: steps/manager_attestation.ts
+      description: Collect manager attestation decisions for each identity in the matrix.
+      friendlyMessage: Waiting for manager attestation
+      input:
+        matrix: "{{ steps.build_review_matrix.output.matrix }}"
+      output:
+        variable: result
+        format: json
+    - id: deprovision_signoff
+      type: code
+      language: typescript
+      codeFile: steps/deprovision_signoff.ts
+      description: Require a second sign-off on the proposed deprovisioning list before revocations.
+      friendlyMessage: Waiting for deprovisioning sign-off
+      input:
+        matrix: "{{ steps.build_review_matrix.output.matrix }}"
+        attestation: "{{ steps.manager_attestation.output.attestation }}"
+      output:
+        variable: result
+        format: json
+    - id: apply_revocations
+      type: code
+      language: typescript
+      codeFile: steps/apply_revocations.ts
+      description: Apply approved revocations across Microsoft Entra ID, Salesforce and HubSpot.
+      friendlyMessage: Applying revocations
+      input:
+        signoff: "{{ steps.deprovision_signoff.output.signoff }}"
+        matrix: "{{ steps.build_review_matrix.output.matrix }}"
+      output:
+        variable: result
+        format: json

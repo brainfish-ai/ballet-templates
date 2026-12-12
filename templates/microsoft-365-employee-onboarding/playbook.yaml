@@ -1,0 +1,154 @@
+apiVersion: metaphor.run/v1
+kind: Playbook
+metadata:
+  id: microsoft-365-employee-onboarding
+  name: Microsoft 365 Employee Onboarding
+  description: Provision a new hire across Microsoft Entra ID, OneDrive, SharePoint and Teams, draft a welcome note with AI, approve licences, then send Outlook and Teams intros.
+spec:
+  trigger:
+    type: webhook
+    webhook:
+      provider: generic
+      token: ""
+      responseMode: immediate
+  inputSchema:
+    type: object
+    properties:
+      given_name:
+        type: string
+        description: New hire given name
+      surname:
+        type: string
+        description: New hire surname
+      display_name:
+        type: string
+        description: Display name for Microsoft Entra ID
+      user_principal_name:
+        type: string
+        description: User principal name, for example alex.rivera@contoso.com
+      mail_nickname:
+        type: string
+        description: Mail nickname / alias
+      job_title:
+        type: string
+        description: Job title for the welcome note
+      department:
+        type: string
+        description: Department for grouping and intro copy
+      manager_email:
+        type: string
+        description: Manager email for the welcome note and Teams intro
+      group_ids:
+        type: array
+        items:
+          type: string
+        description: Optional Microsoft Entra ID group object IDs to join
+      licence_skus:
+        type: array
+        items:
+          type: string
+        description: Optional licence SKU IDs for IT approval
+    required:
+      - given_name
+      - surname
+      - display_name
+      - user_principal_name
+      - mail_nickname
+  steps:
+    - id: create_entra_user
+      type: code
+      language: typescript
+      codeFile: steps/create_entra_user.ts
+      description: Create the Microsoft Entra ID user from the new hire payload and verify the account exists.
+      friendlyMessage: Creating Entra ID user
+      input:
+        given_name: "{{ flow.input.given_name }}"
+        surname: "{{ flow.input.surname }}"
+        display_name: "{{ flow.input.display_name }}"
+        user_principal_name: "{{ flow.input.user_principal_name }}"
+        mail_nickname: "{{ flow.input.mail_nickname }}"
+        job_title: "{{ flow.input.job_title }}"
+        department: "{{ flow.input.department }}"
+      output:
+        variable: result
+        format: json
+    - id: add_to_groups
+      type: code
+      language: typescript
+      codeFile: steps/add_to_groups.ts
+      description: Add the new user to Microsoft Entra ID groups from input or template defaults.
+      friendlyMessage: Adding group memberships
+      input:
+        user: "{{ steps.create_entra_user.output.user }}"
+        group_ids: "{{ flow.input.group_ids }}"
+      output:
+        variable: result
+        format: json
+    - id: provision_onedrive_sharepoint
+      type: code
+      language: typescript
+      codeFile: steps/provision_onedrive_sharepoint.ts
+      description: Create a Microsoft OneDrive welcome folder and a Microsoft SharePoint site folder for the new hire.
+      friendlyMessage: Provisioning OneDrive and SharePoint
+      input:
+        user: "{{ steps.create_entra_user.output.user }}"
+      output:
+        variable: result
+        format: json
+    - id: draft_welcome
+      type: code
+      language: typescript
+      codeFile: steps/draft_welcome.ts
+      description: Draft a welcome note with AI for Outlook and Microsoft Teams intro copy.
+      friendlyMessage: Drafting welcome note
+      input:
+        user: "{{ steps.create_entra_user.output.user }}"
+        job_title: "{{ flow.input.job_title }}"
+        department: "{{ flow.input.department }}"
+        manager_email: "{{ flow.input.manager_email }}"
+        provision: "{{ steps.provision_onedrive_sharepoint.output.provision }}"
+      output:
+        variable: result
+        format: json
+    - id: approval_licences
+      type: code
+      language: typescript
+      codeFile: steps/approval_licences.ts
+      description: IT reviews the welcome draft and approves licence SKUs before assignment and sends.
+      friendlyMessage: Waiting for licence approval
+      input:
+        user: "{{ steps.create_entra_user.output.user }}"
+        welcome: "{{ steps.draft_welcome.output.welcome }}"
+        licence_skus: "{{ flow.input.licence_skus }}"
+        groups: "{{ steps.add_to_groups.output.groups }}"
+        provision: "{{ steps.provision_onedrive_sharepoint.output.provision }}"
+      output:
+        variable: result
+        format: json
+    - id: send_welcome_outlook
+      type: code
+      language: typescript
+      codeFile: steps/send_welcome_outlook.ts
+      description: Send the approved welcome email through Microsoft Outlook.
+      friendlyMessage: Sending Outlook welcome
+      input:
+        user: "{{ steps.create_entra_user.output.user }}"
+        welcome: "{{ steps.draft_welcome.output.welcome }}"
+        approval: "{{ steps.approval_licences.output.approval }}"
+      output:
+        variable: result
+        format: json
+    - id: post_teams_intro
+      type: code
+      language: typescript
+      codeFile: steps/post_teams_intro.ts
+      description: Post a Microsoft Teams intro Adaptive Card for the new hire.
+      friendlyMessage: Posting Teams intro
+      input:
+        user: "{{ steps.create_entra_user.output.user }}"
+        welcome: "{{ steps.draft_welcome.output.welcome }}"
+        approval: "{{ steps.approval_licences.output.approval }}"
+        manager_email: "{{ flow.input.manager_email }}"
+      output:
+        variable: result
+        format: json

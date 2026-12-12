@@ -1,0 +1,20 @@
+{
+  "id": "welcome-note-writer",
+  "name": "Welcome Note Writer",
+  "description": "Writes a short new hire welcome note for Microsoft Outlook and Microsoft Teams.",
+  "status": "published",
+  "model": { "provider": "gateway", "model": "default" },
+  "instructions": "Write a concise new hire welcome note for IT onboarding.\n\nGiven display name, job title, department, manager email, and provisioned folder names, return JSON with:\n- subject: email subject line\n- body: short plain-text welcome email (3-5 sentences)\n- teams_intro: 1-2 sentence Microsoft Teams intro mentioning role and manager when provided\n\nKeep the tone warm and professional. Do not invent systems, dates, or benefits that were not provided. Do not include licence SKUs or temporary passwords.",
+  "output": {
+    "mode": "object",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "subject": { "type": "string" },
+        "body": { "type": "string" },
+        "teams_intro": { "type": "string" }
+      },
+      "required": ["subject", "body", "teams_intro"]
+    }
+  }
+}

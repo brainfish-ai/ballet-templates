@@ -1,0 +1,30 @@
+{
+  "id": "control-summary-writer",
+  "name": "Control Summary Writer",
+  "description": "Drafts short SOC 2 control summaries from collected evidence without inventing proof.",
+  "status": "published",
+  "model": { "provider": "gateway", "model": "default" },
+  "instructions": "Draft concise SOC 2 control summaries for reviewers.\n\nGiven GitHub and cloud evidence JSON, return JSON with:\n- summaries: array of { control_id, title, summary, evidence_refs }\n\nRules:\n- Only describe evidence that was provided\n- Do not claim a control is effective unless the evidence clearly supports it\n- Keep each summary to 2-3 sentences\n- Prefer common trust services criteria ids such as CC6.1 or CC7.2 when obvious, otherwise use a descriptive control_id\n- evidence_refs should list short pointers such as github:dependabot or cloud:<id>",
+  "output": {
+    "mode": "object",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "summaries": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "control_id": { "type": "string" },
+              "title": { "type": "string" },
+              "summary": { "type": "string" },
+              "evidence_refs": { "type": "array", "items": { "type": "string" } }
+            },
+            "required": ["control_id", "title", "summary", "evidence_refs"]
+          }
+        }
+      },
+      "required": ["summaries"]
+    }
+  }
+}
