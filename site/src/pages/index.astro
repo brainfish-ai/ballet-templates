@@ -304,12 +304,29 @@ const accentOf = (useCase: string) => USE_CASES.find(u => u.id === useCase)?.acc
                     type="button"
                     class="icon-btn js-copy-link"
                     data-share-path={path(`/${t.id}/`)}
+                    data-ph-event="template_link_copied"
+                    data-ph-template-slug={t.id}
+                    data-ph-template-name={t.title}
+                    data-ph-category={t.useCase}
+                    data-ph-cta-location="hub_card"
                     aria-label={`Copy share link for ${t.title}`}
                     title="Copy share link"
                   >
                     <Icon name="link" size={14} />
                   </button>
-                  <a href={t.primaryCtaUrl} target="_blank" rel="noopener" class="tc-cta">
+                  <a
+                    href={t.primaryCtaUrl}
+                    target="_blank"
+                    rel="noopener"
+                    class="tc-cta"
+                    data-ph-event="template_import_clicked"
+                    data-ph-template-slug={t.id}
+                    data-ph-template-name={t.title}
+                    data-ph-category={t.useCase}
+                    data-ph-cta-location="hub_card"
+                    data-ph-cta-type={t.remixUrl ? 'remix' : 'import'}
+                    data-ph-cta-label={t.remixUrl ? 'Remix' : 'Import'}
+                  >
                     {t.remixUrl ? 'Remix' : 'Import'}
                   </a>
                 </div>
@@ -342,10 +359,21 @@ const accentOf = (useCase: string) => USE_CASES.find(u => u.id === useCase)?.acc
             target="_blank"
             rel="noopener"
             class="btn-ink"
+            data-ph-event="github_link_clicked"
+            data-ph-cta-location="hub_contribute"
+            data-ph-cta-label="Read the contributing guide"
           >
             Read the contributing guide
           </a>
-          <a href="https://app.ballet.dev" target="_blank" rel="noopener" class="btn-outline">
+          <a
+            href="https://app.ballet.dev"
+            target="_blank"
+            rel="noopener"
+            class="btn-outline"
+            data-ph-event="studio_cta_clicked"
+            data-ph-cta-location="hub_contribute"
+            data-ph-cta-label="Open Ballet Studio"
+          >
             Open Ballet Studio
           </a>
         </div>
@@ -2106,6 +2134,9 @@ const accentOf = (useCase: string) => USE_CASES.find(u => u.id === useCase)?.acc
       go.href = signupUrl;
       go.target = '_blank';
       go.rel = 'noopener';
+      go.setAttribute('data-ph-event', 'studio_cta_clicked');
+      go.setAttribute('data-ph-cta-location', 'ask_prompt');
+      go.setAttribute('data-ph-cta-label', 'Sign up and build it');
       go.appendChild(document.createTextNode('Sign up and build it'));
       go.appendChild(svgIcon('arrow-up-right'));
       go.addEventListener('click', function (e) {
@@ -2114,10 +2145,17 @@ const accentOf = (useCase: string) => USE_CASES.find(u => u.id === useCase)?.acc
           return;
         }
         copyText(currentPrompt, 'Prompt copied. Paste it into Ballet after you sign up.');
+        window.balletCapture && window.balletCapture('prompt_copied', {
+          cta_location: 'ask_prompt',
+          copy_context: 'signup_and_build',
+        });
       });
 
       var copy = el('button', 'btn-ghost-light');
       copy.type = 'button';
+      copy.setAttribute('data-ph-event', 'prompt_copied');
+      copy.setAttribute('data-ph-cta-location', 'ask_prompt');
+      copy.setAttribute('data-ph-copy-context', 'copy_prompt');
       var copyIcon = svgIcon('copy');
       var copyLabel = el('span', '', 'Copy prompt');
       copy.appendChild(copyIcon);
@@ -2515,6 +2553,8 @@ const accentOf = (useCase: string) => USE_CASES.find(u => u.id === useCase)?.acc
       var agentCopyLabel = agentCopy && agentCopy.querySelector('span');
       if (agentCopy && agentCopyLabel && navigator.clipboard) {
         agentCopy.hidden = false;
+        agentCopy.setAttribute('data-ph-event', 'agent_install_copied');
+        agentCopy.setAttribute('data-ph-cta-location', 'hub_agent');
         agentCopy.addEventListener('click', function () {
           navigator.clipboard.writeText((agentText.textContent || '').trim()).then(
             function () { agentCopyLabel.textContent = 'Copied'; },

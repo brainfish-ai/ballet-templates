@@ -46,10 +46,21 @@ const { showBackToCatalog = false } = Astro.props;
         rel="noopener"
         aria-label="GitHub repository"
         title="GitHub repository"
+        data-ph-event="github_link_clicked"
+        data-ph-cta-location="header"
+        data-ph-cta-label="GitHub repository"
       >
         <Icon name="github-logo" size={16} />
       </a>
-      <a class="btn-ink btn-sm" href="https://app.ballet.dev" target="_blank" rel="noopener">
+      <a
+        class="btn-ink btn-sm"
+        href="https://app.ballet.dev"
+        target="_blank"
+        rel="noopener"
+        data-ph-event="studio_cta_clicked"
+        data-ph-cta-location="header"
+        data-ph-cta-label="Open Studio"
+      >
         Open Studio
       </a>
     </div>
