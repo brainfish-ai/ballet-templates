@@ -1,0 +1,85 @@
+apiVersion: metaphor.run/v1
+kind: Playbook
+metadata:
+  id: hubspot-meeting-follow-up-outlook
+  name: HubSpot Meeting Follow-up Drafts in Outlook
+  description: After a HubSpot meeting, AI drafts an Outlook follow-up, the rep approves, Ballet saves it through Outlook, and the activity is logged back to HubSpot.
+spec:
+  trigger:
+    type: webhook
+    webhook:
+      provider: generic
+      token: ""
+      responseMode: immediate
+  inputSchema:
+    type: object
+    properties:
+      meeting_id:
+        type: string
+        description: HubSpot meeting object ID
+    required:
+      - meeting_id
+  steps:
+    - id: fetch_meeting
+      type: code
+      language: typescript
+      codeFile: steps/fetch_meeting.ts
+      description: Fetch the HubSpot meeting and associated contact details.
+      friendlyMessage: Fetching HubSpot meeting
+      input:
+        meeting_id: "{{ flow.input.meeting_id }}"
+      output:
+        variable: result
+        format: json
+    - id: draft_follow_up
+      type: code
+      language: typescript
+      codeFile: steps/draft_follow_up.ts
+      description: AI drafts a personalized Outlook follow-up email from the meeting context.
+      friendlyMessage: Drafting follow-up email
+      input:
+        meeting: "{{ steps.fetch_meeting.output.meeting }}"
+        contact: "{{ steps.fetch_meeting.output.contact }}"
+      output:
+        variable: result
+        format: json
+    - id: approval
+      type: code
+      language: typescript
+      codeFile: steps/approval.ts
+      description: Rep reviews and approves the AI follow-up before Outlook is called.
+      friendlyMessage: Waiting for approval
+      input:
+        draft: "{{ steps.draft_follow_up.output.draft }}"
+        meeting: "{{ steps.fetch_meeting.output.meeting }}"
+        contact: "{{ steps.fetch_meeting.output.contact }}"
+      output:
+        variable: result
+        format: json
+    - id: save_outlook_draft
+      type: code
+      language: typescript
+      codeFile: steps/save_outlook_draft.ts
+      description: Save the approved follow-up through Outlook after human approval.
+      friendlyMessage: Saving Outlook follow-up
+      input:
+        draft: "{{ steps.draft_follow_up.output.draft }}"
+        approved: "{{ steps.approval.output.approved }}"
+      output:
+        variable: result
+        format: json
+    - id: log_hubspot_activity
+      type: code
+      language: typescript
+      codeFile: steps/log_hubspot_activity.ts
+      description: Log the approved follow-up activity back to the HubSpot contact.
+      friendlyMessage: Logging HubSpot activity
+      input:
+        contact: "{{ steps.fetch_meeting.output.contact }}"
+        meeting: "{{ steps.fetch_meeting.output.meeting }}"
+        draft: "{{ steps.draft_follow_up.output.draft }}"
+        approved: "{{ steps.approval.output.approved }}"
+        outlook: "{{ steps.save_outlook_draft.output }}"
+      output:
+        variable: result
+        format: json

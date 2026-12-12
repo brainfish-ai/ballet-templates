@@ -1,0 +1,74 @@
+{
+  "id": "salesforce-weekly-pipeline-excel-report",
+  "title": "Salesforce Weekly Pipeline Report in Excel",
+  "summary": "Pull Salesforce pipeline weekly, compute stage metrics in code, write them to Excel via Microsoft Graph, AI narrative only, then post to Microsoft Teams.",
+  "category": "sales",
+  "tags": ["salesforce", "excel", "microsoft-teams", "sales", "schedule", "llm"],
+  "difficulty": "intermediate",
+  "trigger": "Manual (attach a weekly schedule in Studio)",
+  "integrations": ["salesforce", "excel", "microsoft-teams"],
+  "primaryKeyword": "salesforce weekly pipeline report excel automation",
+  "seoTitle": "Send a weekly Salesforce pipeline report to Excel and Teams",
+  "metaDescription": "Ballet pulls open Salesforce opportunities, computes stage metrics in code, writes them to an Excel workbook, adds an AI narrative, and posts the report to Microsoft Teams.",
+  "answer": "This automation queries open Salesforce opportunities with SOQL, computes stage totals and weighted pipeline in deterministic code, writes the metrics into an Excel worksheet through Microsoft Graph, asks an AI agent for a short narrative only, and posts the report to a Microsoft Teams channel.",
+  "faq": [
+    {
+      "q": "How do I send a weekly Salesforce pipeline report to Excel and Teams?",
+      "a": "Connect Salesforce, store MICROSOFT_GRAPH_TOKEN with Excel workbook and Teams secrets, run this automation manually once, then attach a weekly schedule in Studio so Ballet refreshes Excel and posts the narrative."
+    },
+    {
+      "q": "Where are the numbers calculated?",
+      "a": "compute_metrics calculates stage counts, amounts, and weighted pipeline in TypeScript. The AI agent only writes the narrative from those numbers."
+    },
+    {
+      "q": "What Microsoft Graph permissions are required?",
+      "a": "Files.ReadWrite for the Excel workbook range update, plus ChannelMessage.Send for Microsoft Teams. Store MICROSOFT_GRAPH_TOKEN, EXCEL_WORKBOOK_ID, EXCEL_WORKSHEET_NAME, TEAMS_TEAM_ID, and TEAMS_CHANNEL_ID."
+    },
+    {
+      "q": "Can I change the schedule?",
+      "a": "Yes. The trigger is manual by default. Attach a schedule in Studio (for example Monday 9 AM) without changing the step code."
+    }
+  ],
+  "sampleOutput": "Excel Pipeline sheet updated: 47 open opps, $1.2M total, $780K weighted. Teams post: Pipeline up versus last snapshot with Discovery leading growth; Proposal needs attention this week.",
+  "setupMinutes": 25,
+  "whatYouNeed": "Salesforce integration connected in Ballet, Excel .xlsx workbook in OneDrive or SharePoint, Microsoft Graph app with Files.ReadWrite and ChannelMessage.Send, secrets listed below",
+  "failureHandling": "If Salesforce SOQL, Excel range write, or Teams post fails, the error appears in run history. Metrics are computed before Excel write so a Teams failure does not invent numbers.",
+  "nativeVsTemplate": "If Salesforce dashboards or Power Automate already cover weekly pipeline packs, use that. Use this template when numbers must stay in code, Excel is the system of record, and AI only writes the Teams narrative via Microsoft Graph Custom HTTP.",
+  "related": ["weekly-pipeline-report", "salesforce-opportunity-to-microsoft-teams", "salesforce-deal-risk-review"],
+  "secrets": [
+    {
+      "name": "MICROSOFT_GRAPH_TOKEN",
+      "description": "Bearer token for Microsoft Graph with Files.ReadWrite and ChannelMessage.Send."
+    },
+    {
+      "name": "EXCEL_WORKBOOK_ID",
+      "description": "Drive item ID of the Excel workbook that stores weekly pipeline metrics."
+    },
+    {
+      "name": "EXCEL_WORKSHEET_NAME",
+      "description": "Worksheet name to update, for example Pipeline."
+    },
+    {
+      "name": "TEAMS_TEAM_ID",
+      "description": "Microsoft Teams team ID for the pipeline report channel."
+    },
+    {
+      "name": "TEAMS_CHANNEL_ID",
+      "description": "Microsoft Teams channel ID for the weekly pipeline report."
+    }
+  ],
+  "setup": [
+    "Connect the Salesforce integration in Ballet once.",
+    "Create an Excel workbook with a worksheet such as Pipeline, note the drive item ID, and store EXCEL_WORKBOOK_ID plus EXCEL_WORKSHEET_NAME.",
+    "Create an Entra ID app with Files.ReadWrite and ChannelMessage.Send, then store MICROSOFT_GRAPH_TOKEN, TEAMS_TEAM_ID, and TEAMS_CHANNEL_ID.",
+    "Publish and run the automation manually to seed the Excel range.",
+    "Attach a weekly schedule in Studio for ongoing reports."
+  ],
+  "notes": [
+    "Excel and Microsoft Teams are Custom HTTP via Microsoft Graph. Salesforce uses the Ballet native connector.",
+    "Microsoft Graph permissions required: Files.ReadWrite and ChannelMessage.Send.",
+    "write_excel PATCHes range A1 on the configured worksheet with a header row plus metric rows.",
+    "Attach the schedule in Studio. Cron is not embedded in playbook.yaml."
+  ],
+  "lastValidated": null
+}

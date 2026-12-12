@@ -1,0 +1,93 @@
+apiVersion: metaphor.run/v1
+kind: Playbook
+metadata:
+  id: salesforce-case-to-jira
+  name: Salesforce Case Escalation to Jira
+  description: Fetch a Salesforce case, classify bug versus question with AI, search Jira for duplicates, wait for approval, then create the Jira issue.
+spec:
+  trigger:
+    type: webhook
+    webhook:
+      provider: salesforce
+      token: ""
+      responseMode: immediate
+  inputSchema:
+    type: object
+    properties:
+      case_id:
+        type: string
+        description: Salesforce Case ID
+      jira_project_key:
+        type: string
+        description: Jira project key for new bugs (for example ENG)
+      issue_type:
+        type: string
+        description: Jira issue type name (default Bug)
+    required:
+      - case_id
+      - jira_project_key
+  steps:
+    - id: fetch_case
+      type: code
+      language: typescript
+      codeFile: steps/fetch_case.ts
+      description: Fetch Salesforce Case details with deterministic SOQL.
+      friendlyMessage: Fetching Salesforce case
+      input:
+        case_id: "{{ flow.input.case_id }}"
+      output:
+        variable: result
+        format: json
+    - id: classify_issue
+      type: code
+      language: typescript
+      codeFile: steps/classify_issue.ts
+      description: AI classifies the case as bug or question.
+      friendlyMessage: Classifying case
+      input:
+        case: "{{ steps.fetch_case.output.case }}"
+      output:
+        variable: result
+        format: json
+    - id: search_jira_duplicates
+      type: code
+      language: typescript
+      codeFile: steps/search_jira_duplicates.ts
+      description: Search Jira for open issues that may already cover this case.
+      friendlyMessage: Searching Jira for duplicates
+      input:
+        case: "{{ steps.fetch_case.output.case }}"
+        classification: "{{ steps.classify_issue.output.classification }}"
+        jira_project_key: "{{ flow.input.jira_project_key }}"
+      output:
+        variable: result
+        format: json
+    - id: approval
+      type: code
+      language: typescript
+      codeFile: steps/approval.ts
+      description: Wait for approval before creating a Jira issue.
+      friendlyMessage: Waiting for escalation approval
+      input:
+        case: "{{ steps.fetch_case.output.case }}"
+        classification: "{{ steps.classify_issue.output.classification }}"
+        duplicates: "{{ steps.search_jira_duplicates.output.duplicates }}"
+        jira_project_key: "{{ flow.input.jira_project_key }}"
+      output:
+        variable: result
+        format: json
+    - id: create_jira_issue
+      type: code
+      language: typescript
+      codeFile: steps/create_jira_issue.ts
+      description: Create the Jira issue with Basic auth after approval.
+      friendlyMessage: Creating Jira issue
+      input:
+        case: "{{ steps.fetch_case.output.case }}"
+        classification: "{{ steps.classify_issue.output.classification }}"
+        decision: "{{ steps.approval.output.decision }}"
+        jira_project_key: "{{ flow.input.jira_project_key }}"
+        issue_type: "{{ flow.input.issue_type }}"
+      output:
+        variable: result
+        format: json

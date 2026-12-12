@@ -1,0 +1,53 @@
+{
+  "id": "hubspot-meeting-follow-up-outlook",
+  "title": "HubSpot Meeting Follow-up Drafts in Outlook",
+  "summary": "After a HubSpot meeting, AI drafts an Outlook follow-up, the rep approves, Ballet saves it through Outlook, and the activity is logged back to HubSpot.",
+  "category": "sales",
+  "tags": ["hubspot", "outlook", "sales", "follow-up", "meeting", "webhook", "llm", "approval"],
+  "difficulty": "intermediate",
+  "trigger": "HubSpot webhook (meeting completed) or manual run",
+  "integrations": ["hubspot", "outlook"],
+  "primaryKeyword": "hubspot meeting follow up email automation outlook",
+  "seoTitle": "Auto-draft Outlook follow-ups after HubSpot meetings",
+  "metaDescription": "Ballet drafts Outlook follow-ups after HubSpot meetings with AI, waits for rep approval, saves the message through Outlook, and logs the activity back to HubSpot.",
+  "answer": "This automation fetches a completed HubSpot meeting and its contact, asks an AI agent to draft a follow-up email, pauses on waitForInput so the rep can approve, saves the approved message through Outlook, and logs the follow-up activity back onto the HubSpot contact.",
+  "faq": [
+    {
+      "q": "How do I auto-draft Outlook follow-ups after HubSpot meetings?",
+      "a": "Connect HubSpot and Outlook in Ballet, publish this automation, and send meeting_id from a HubSpot workflow when a meeting completes. Ballet drafts the email, waits for approval, then saves it through Outlook and logs HubSpot."
+    },
+    {
+      "q": "Are follow-ups sent without a person reviewing them?",
+      "a": "No. The approval step uses metaphor.waitForInput. If the rep rejects, Outlook is not called and HubSpot is not updated with a sent follow-up."
+    },
+    {
+      "q": "How is the HubSpot contact chosen?",
+      "a": "fetch_meeting loads the HubSpot meeting, then reads associated contacts and uses the first contact with an email as the follow-up recipient. Edit that step if you prefer company primary contact rules."
+    },
+    {
+      "q": "What is logged back to HubSpot?",
+      "a": "log_hubspot_activity writes a follow-up summary onto the contact via contacts.update (property ballet_meeting_follow_up). Create that property first or map to your own field."
+    }
+  ],
+  "sampleOutput": "Approved follow-up for Jane Doe after Meeting: Q2 roadmap review. Outlook message saved. HubSpot contact 451 logged: Follow-up sent regarding next steps and pricing timeline.",
+  "setupMinutes": 15,
+  "whatYouNeed": "HubSpot and Outlook integrations connected in Ballet, HubSpot contact property ballet_meeting_follow_up (or edit the log step), HubSpot workflow sending meeting_id on meeting completion",
+  "failureHandling": "If HubSpot fetch, Outlook save, or HubSpot update fails, the error appears in run history. Rejected approvals skip Outlook and HubSpot writeback.",
+  "nativeVsTemplate": "If HubSpot native email sequences or Outlook reminders already cover meeting follow-ups, use that. Use this template when you want AI drafts, a Ballet approval gate, Outlook delivery through the native connector, and HubSpot activity writeback.",
+  "related": ["salesforce-stale-deal-follow-up-outlook", "outlook-to-salesforce-activity-logger", "meeting-prep-brief"],
+  "secrets": [],
+  "setup": [
+    "Connect the HubSpot and Outlook integrations in Ballet once.",
+    "Create a HubSpot contact text property named ballet_meeting_follow_up, or edit log_hubspot_activity to use your field.",
+    "Publish the automation and copy its webhook URL or run it manually with meeting_id.",
+    "In HubSpot, create a workflow that triggers when a meeting is completed and sends meeting_id.",
+    "Complete a test meeting, approve the draft in Studio, and confirm Outlook plus the HubSpot contact property."
+  ],
+  "notes": [
+    "HubSpot and Outlook are Ballet native connectors. No Microsoft Graph secrets are required.",
+    "Ballet Outlook exposes messages.send (sendMail). The approval gate ensures nothing is sent until a rep approves the AI draft.",
+    "Edit fetch_meeting if your HubSpot portal uses custom meeting properties.",
+    "Mirror of salesforce-stale-deal-follow-up-outlook, adapted for HubSpot meetings and activity writeback."
+  ],
+  "lastValidated": null
+}

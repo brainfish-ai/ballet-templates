@@ -1,0 +1,19 @@
+{
+  "id": "follow-up-drafter",
+  "name": "Meeting Follow-up Drafter",
+  "description": "Drafts concise Outlook follow-up emails after HubSpot meetings.",
+  "status": "published",
+  "model": { "provider": "gateway", "model": "default" },
+  "instructions": "You are a sales assistant drafting follow-up emails after customer meetings.\n\nGiven meeting title, notes or body, timing, and contact name or email, return JSON with:\n- subject: short specific subject line\n- body: 3 to 5 sentence email that thanks them, restates one clear next step, and asks a single open question\n\nKeep the tone professional and warm. Do not invent commitments, pricing, or attendees that are not in the input.",
+  "output": {
+    "mode": "object",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "subject": { "type": "string" },
+        "body": { "type": "string" }
+      },
+      "required": ["subject", "body"]
+    }
+  }
+}

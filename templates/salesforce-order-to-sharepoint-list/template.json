@@ -1,0 +1,67 @@
+{
+  "id": "salesforce-order-to-sharepoint-list",
+  "title": "Salesforce Order to SharePoint List",
+  "summary": "Create a SharePoint list item when a Salesforce order is added, with deterministic field mapping, retries, and a full run log. No AI required.",
+  "category": "ops",
+  "tags": ["salesforce", "sharepoint", "ops", "webhook", "no-llm"],
+  "difficulty": "beginner",
+  "trigger": "Salesforce webhook (order created)",
+  "integrations": ["salesforce", "sharepoint"],
+  "primaryKeyword": "salesforce to sharepoint list automation",
+  "seoTitle": "Create a SharePoint list item from a Salesforce order",
+  "metaDescription": "Ballet creates a SharePoint list item when a Salesforce order is added. Field mapping stays deterministic in code, with retries and a full run log. No AI required.",
+  "answer": "This automation fetches a Salesforce order with SOQL, maps order fields to SharePoint columns in deterministic code, then POSTs a list item through Microsoft Graph with retries so every create is logged and no generative model sits in the path.",
+  "faq": [
+    {
+      "q": "How do I create a SharePoint list item when a Salesforce order is added?",
+      "a": "Connect Salesforce, store MICROSOFT_GRAPH_TOKEN with SHAREPOINT_SITE_ID and SHAREPOINT_LIST_ID, publish this automation, and point a Salesforce Flow at the webhook with order_id. Ballet maps fields and creates the list item."
+    },
+    {
+      "q": "Is any AI used in this automation?",
+      "a": "No. Mapping is deterministic TypeScript in map_fields. Use this when you want a transparent Salesforce to SharePoint sync without generative steps."
+    },
+    {
+      "q": "What Microsoft Graph permissions are required?",
+      "a": "Sites.ReadWrite.All (or the narrower Sites.Manage.All plus list write) so Ballet can POST to /sites/{siteId}/lists/{listId}/items. Store the token as MICROSOFT_GRAPH_TOKEN."
+    },
+    {
+      "q": "What happens if SharePoint create fails?",
+      "a": "create_list_item retries the Graph POST up to 3 times with exponential backoff. If all attempts fail, the error appears in run history and no silent partial write is assumed."
+    }
+  ],
+  "sampleOutput": "SharePoint list item created for Salesforce Order 00000123. Account Acme Corp, Amount $12,500, Status Activated. Graph item id: 48.",
+  "setupMinutes": 20,
+  "whatYouNeed": "Salesforce integration connected in Ballet, Microsoft Graph app with Sites.ReadWrite.All, secrets MICROSOFT_GRAPH_TOKEN, SHAREPOINT_SITE_ID, SHAREPOINT_LIST_ID, Salesforce Flow sending order_id on Order create",
+  "failureHandling": "If Salesforce SOQL fails, the run stops before SharePoint is touched. create_list_item retries Graph POST up to 3 times with exponential backoff and logs the final error in run history.",
+  "nativeVsTemplate": "If Salesforce Files or Power Automate already sync orders to SharePoint, use that. Use this template when you want deterministic field mapping, retries, and a Ballet run log with SharePoint Custom HTTP via Microsoft Graph.",
+  "related": ["sharepoint-document-approval-teams", "salesforce-to-hubspot-sync", "salesforce-opportunity-to-microsoft-teams"],
+  "secrets": [
+    {
+      "name": "MICROSOFT_GRAPH_TOKEN",
+      "description": "Bearer token for Microsoft Graph with Sites.ReadWrite.All (or equivalent list write) permission."
+    },
+    {
+      "name": "SHAREPOINT_SITE_ID",
+      "description": "SharePoint site ID that hosts the target list."
+    },
+    {
+      "name": "SHAREPOINT_LIST_ID",
+      "description": "SharePoint list ID that receives new order items."
+    }
+  ],
+  "setup": [
+    "Connect the Salesforce integration in Ballet once.",
+    "Create an Entra ID app with Sites.ReadWrite.All, then store MICROSOFT_GRAPH_TOKEN, SHAREPOINT_SITE_ID, and SHAREPOINT_LIST_ID.",
+    "Create SharePoint list columns that match map_fields (OrderNumber, AccountName, Amount, Status, OrderId, EffectiveDate) or edit the mapping.",
+    "Publish the automation and copy its webhook URL.",
+    "In Salesforce, create a Flow on Order create that posts order_id to the webhook.",
+    "Create a test order and confirm the SharePoint list item."
+  ],
+  "notes": [
+    "SharePoint is Custom HTTP via Microsoft Graph in this template. Salesforce uses the Ballet native connector.",
+    "Microsoft Graph permission required: Sites.ReadWrite.All (or Sites.Manage.All with list item create).",
+    "Edit map_fields if your Order object or SharePoint columns use different API names.",
+    "No agents are used. Mapping and retries stay in code for a transparent ops sync."
+  ],
+  "lastValidated": null
+}

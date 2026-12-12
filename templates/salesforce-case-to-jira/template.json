@@ -1,0 +1,65 @@
+{
+  "id": "salesforce-case-to-jira",
+  "title": "Salesforce Case Escalation to Jira",
+  "summary": "Escalate a Salesforce case into a Jira bug with AI bug versus question classification, Jira duplicate search, and approval before create.",
+  "category": "support",
+  "tags": ["salesforce", "jira", "support", "escalation", "webhook", "llm", "approval"],
+  "difficulty": "intermediate",
+  "trigger": "Salesforce webhook (case created or updated) or manual run",
+  "integrations": ["salesforce", "jira"],
+  "primaryKeyword": "salesforce case to jira automation",
+  "seoTitle": "Escalate a Salesforce case into a Jira bug",
+  "metaDescription": "Ballet classifies Salesforce cases with AI, searches Jira for duplicates over custom HTTP, waits for approval, then creates the Jira issue with Basic auth.",
+  "answer": "This automation fetches a Salesforce case with SOQL, uses an AI agent to classify bug versus question, searches Jira for open duplicates over custom HTTP, parks on waitForInput for approval, and creates the Jira issue with Basic auth only when a human approves.",
+  "faq": [
+    {
+      "q": "How do I escalate a Salesforce case into a Jira bug automatically?",
+      "a": "Connect Salesforce, store JIRA_BASE_URL, JIRA_EMAIL, and JIRA_API_TOKEN, publish this automation, and send case_id plus jira_project_key. Ballet classifies the case, searches duplicates, waits for approval, then creates the Jira issue."
+    },
+    {
+      "q": "What if the case is only a question?",
+      "a": "If classify_issue returns question, the run records the classification and skips Jira create after a lightweight approval or skip path. Only bug classifications proceed to duplicate search and create."
+    },
+    {
+      "q": "How does Jira authentication work?",
+      "a": "Custom HTTP Basic auth using Buffer.from(`${email}:${token}`).toString('base64') with JIRA_EMAIL and JIRA_API_TOKEN against JIRA_BASE_URL. Jira is not a Ballet native OAuth connector here."
+    },
+    {
+      "q": "How are duplicates detected?",
+      "a": "search_jira_duplicates runs a JQL text search from the case subject in the target project. Matches are shown in the approval step so a human can cancel or proceed."
+    }
+  ],
+  "sampleOutput": "Jira BUG-204 created from Salesforce Case 00001234 after approval. Duplicate search returned 1 open match (BUG-188) which the approver ignored. Classification: bug.",
+  "setupMinutes": 20,
+  "whatYouNeed": "Salesforce integration connected in Ballet, Jira Cloud site URL, Jira API token for a service user email, Jira project key",
+  "failureHandling": "If Salesforce SOQL or Jira HTTP fails, the error appears in run history. Rejected approvals skip create. Question classifications do not create Jira issues.",
+  "nativeVsTemplate": "If Salesforce native Jira connectors already escalate cases the way you need, use that. Use this template when AI bug versus question classification, duplicate search, and approval must happen before Jira create over Custom HTTP.",
+  "related": ["zendesk-to-jira-bug-escalation", "salesforce-deal-risk-review", "outlook-support-inbox-to-zendesk"],
+  "secrets": [
+    {
+      "name": "JIRA_BASE_URL",
+      "description": "Jira Cloud base URL, for example https://your-domain.atlassian.net"
+    },
+    {
+      "name": "JIRA_EMAIL",
+      "description": "Atlassian account email for Basic auth with the API token"
+    },
+    {
+      "name": "JIRA_API_TOKEN",
+      "description": "Atlassian API token paired with JIRA_EMAIL"
+    }
+  ],
+  "setup": [
+    "Connect the Salesforce integration in Ballet once.",
+    "Create a Jira API token and store JIRA_BASE_URL, JIRA_EMAIL, and JIRA_API_TOKEN as Ballet secrets.",
+    "Publish the automation and pass case_id plus jira_project_key from a Salesforce Flow or manual run.",
+    "Approve a test bug create and confirm the Jira issue key in run history."
+  ],
+  "notes": [
+    "jira is listed for hub discovery. Runtime Jira calls use metaphor.secret plus fetch with Basic auth.",
+    "Salesforce uses the Ballet native connector with SOQL and records reads.",
+    "Edit search_jira_duplicates JQL if your project uses different issue types or statuses.",
+    "Issue type defaults to Bug. Pass issue_type in the run input to override."
+  ],
+  "lastValidated": null
+}
