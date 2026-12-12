@@ -11,6 +11,7 @@ import {
   orderPair,
   getAppPairs,
   getAllTemplates,
+  isNativeIntegration,
   type TemplateDetail,
   getPlaybookLink,
 } from '../lib/templates';
@@ -51,7 +52,16 @@ const templatePairs = allPairs.filter(({ source, target }) =>
 );
 
 // Build dynamic comparison copy
-const hasMicrosoft = template.integrations.some(i => ['outlook', 'onedrive', 'microsoft-teams'].includes(i));
+const microsoftIds = new Set([
+  'outlook',
+  'onedrive',
+  'microsoft-teams',
+  'sharepoint',
+  'entra-id',
+  'excel',
+  'dynamics-365',
+]);
+const hasMicrosoft = template.integrations.some(i => microsoftIds.has(i));
 const hasZapierCrm = template.integrations.some(i => ['salesforce', 'hubspot', 'zendesk'].includes(i));
 const hasSlack = template.integrations.includes('slack_bot');
 
@@ -60,10 +70,35 @@ if (hasMicrosoft) {
   comparisonPlatforms = 'Power Automate, n8n and Zapier';
 }
 
-const nativeConnectors = template.integrations.map(formatIntegration).slice(0, 3).join(', ');
-const comparisonIntro = hasMicrosoft 
-  ? `This automation uses Ballet's native ${nativeConnectors} connectors as a code-transparent alternative to Power Automate, n8n and Zapier.`
-  : `This automation uses Ballet's native ${nativeConnectors} connectors as a code-transparent alternative to n8n and Zapier.`;
+const nativeApps = template.integrations.filter(isNativeIntegration).map(formatIntegration);
+const customHttpApps = template.integrations.filter(i => !isNativeIntegration(i)).map(formatIntegration);
+const connectorSummary = template.integrations.map(formatIntegration).slice(0, 3).join(', ');
+const comparisonIntro = hasMicrosoft
+  ? `This automation uses ${connectorSummary} with transparent code steps as an alternative to Power Automate, n8n and Zapier.`
+  : `This automation uses ${connectorSummary} with transparent code steps as an alternative to n8n and Zapier.`;
+
+function connectorNoteText(): string {
+  const parts: string[] = [];
+  if (nativeApps.length > 0) {
+    parts.push(
+      `Native Ballet connectors: ${nativeApps.join(', ')}.`,
+    );
+  }
+  if (customHttpApps.length > 0) {
+    parts.push(
+      `Custom HTTP (Microsoft Graph, Dataverse, Jira, or similar): ${customHttpApps.join(', ')}.`,
+    );
+  }
+  if (template.mcpServerSpecs.length > 0) {
+    parts.push(
+      `MCP servers: ${template.mcpServerSpecs.length}.`,
+    );
+  }
+  if (template.secretSpecs.length > 0) {
+    parts.push('Custom HTTP steps are secured with secrets you add after import.');
+  }
+  return parts.join(' ');
+}
 
 const agentCount = template.agentSpecs?.length || 0;
 const hasApprovalGate = template.workflowSteps?.some(s => 
@@ -74,7 +109,7 @@ const hasApprovalGate = template.workflowSteps?.some(s =>
 const comparisonItems = [
   {
     label: 'Deterministic steps',
-    value: `Transparent TypeScript code for ${template.integrations.length > 1 ? nativeConnectors + ' API calls' : nativeConnectors + ' API calls'}, data transforms, and business logic`,
+    value: `Transparent TypeScript code for ${connectorSummary} API calls, data transforms, and business logic`,
   },
 ];
 
@@ -368,14 +403,10 @@ const jsonLd = {
         </section>
       )}
 
-      {template.integrations.length > 0 && (
+      {(template.integrations.length > 0 || template.mcpServerSpecs.length > 0) && (
         <section class="connector-note-section">
           <h2 class="section-h2">Connectors</h2>
-          <p class="connector-note-text">
-            This automation uses Ballet's native {template.integrations.map(formatIntegration).join(', ')} {template.integrations.length > 1 ? 'connectors' : 'connector'}. 
-            {template.mcpServerSpecs.length > 0 ? ` It also uses ${template.mcpServerSpecs.length} MCP server${template.mcpServerSpecs.length > 1 ? 's' : ''}.` : ''}
-            {template.secretSpecs.length > 0 ? ` Custom HTTP steps are secured with secrets you add after import.` : ''}
-          </p>
+          <p class="connector-note-text">{connectorNoteText()}</p>
         </section>
       )}
 

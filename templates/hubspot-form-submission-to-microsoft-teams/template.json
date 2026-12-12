@@ -3,11 +3,21 @@
   "title": "HubSpot Form Submission to Microsoft Teams",
   "summary": "Post HubSpot form submissions to Microsoft Teams with deterministic duplicate suppression and an optional AI intent tag.",
   "category": "sales",
-  "tags": ["hubspot", "microsoft-teams", "sales", "forms", "webhook", "llm"],
+  "tags": [
+    "hubspot",
+    "microsoft-teams",
+    "sales",
+    "forms",
+    "webhook",
+    "llm"
+  ],
   "difficulty": "intermediate",
   "trigger": "HubSpot webhook (form submission)",
-  "integrations": ["hubspot", "microsoft-teams"],
-  "primaryKeyword": "hubspot form submission microsoft teams notification",
+  "integrations": [
+    "hubspot",
+    "microsoft-teams"
+  ],
+  "primaryKeyword": "hubspot form submission microsoft teams",
   "seoTitle": "Post HubSpot form submissions to Microsoft Teams",
   "metaDescription": "Ballet posts HubSpot form submissions to Microsoft Teams with email-plus-form duplicate suppression in code and an optional AI intent tag on each Adaptive Card.",
   "answer": "This automation fetches a HubSpot form submission, suppresses duplicates with a deterministic email and form hash check via HubSpot search, optionally tags buying intent with AI, and posts a Microsoft Teams Adaptive Card only for unique submissions so sales is not flooded with repeats.",
@@ -34,7 +44,11 @@
   "whatYouNeed": "HubSpot integration connected in Ballet, Microsoft Graph app with ChannelMessage.Send, secrets MICROSOFT_GRAPH_TOKEN, TEAMS_TEAM_ID, and TEAMS_CHANNEL_ID, HubSpot workflow sending submission_id and form_id",
   "failureHandling": "If HubSpot search or Microsoft Graph fails, the error appears in run history. Duplicate submissions exit cleanly without posting to Microsoft Teams.",
   "nativeVsTemplate": "If HubSpot native Microsoft Teams form alerts already cover this, use that. Use this template when you need duplicate suppression in code and an optional AI intent tag on each Adaptive Card.",
-  "related": ["inbound-lead-slack-alert", "hubspot-lead-qualification-routing", "hubspot-deal-stage-to-microsoft-teams"],
+  "related": [
+    "inbound-lead-slack-alert",
+    "hubspot-lead-qualification-routing",
+    "hubspot-deal-stage-to-microsoft-teams"
+  ],
   "secrets": [
     {
       "name": "MICROSOFT_GRAPH_TOKEN",

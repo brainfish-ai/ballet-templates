@@ -139,6 +139,8 @@ const CATEGORY_LABELS: Record<string, string> = {
   sales: 'Sales',
   ops: 'Ops',
   mcp: 'MCP',
+  'it-ops': 'IT Ops',
+  security: 'Security',
 };
 
 const PERSONA_LABELS: Record<string, string> = {
@@ -167,10 +169,44 @@ const INTEGRATION_LABELS: Record<string, string> = {
   stripe: 'Stripe',
   outlook: 'Outlook',
   onedrive: 'OneDrive',
+  'microsoft-teams': 'Microsoft Teams',
+  sharepoint: 'SharePoint',
+  'entra-id': 'Entra ID',
+  excel: 'Excel',
+  'dynamics-365': 'Dynamics 365',
+  jira: 'Jira',
+  datadog: 'Datadog',
   linkedin: 'LinkedIn',
   'meta-ads': 'Meta Ads',
   'google-ads': 'Google Ads',
 };
+
+/** Ballet native OAuth connectors. Everything else listed on a template is Custom HTTP or MCP. */
+export const NATIVE_INTEGRATIONS = new Set([
+  'slack',
+  'slack_bot',
+  'gmail',
+  'google-calendar',
+  'google_calendar',
+  'google-drive',
+  'google_drive',
+  'google-sheets',
+  'google_sheets',
+  'hubspot',
+  'salesforce',
+  'zendesk',
+  'freshdesk',
+  'intercom',
+  'github',
+  'linear',
+  'stripe',
+  'outlook',
+  'onedrive',
+]);
+
+export function isNativeIntegration(id: string): boolean {
+  return NATIVE_INTEGRATIONS.has(id);
+}
 
 export function formatCategory(category: string): string {
   return CATEGORY_LABELS[category] ?? category;
@@ -210,6 +246,26 @@ const TEMPLATE_USE_CASE: Record<string, string> = {
   'github-issue-triage': 'tickets-incidents',
   'website-outage-response': 'tickets-incidents',
   'zendesk-ticket-triage': 'tickets-incidents',
+  'salesforce-opportunity-to-microsoft-teams': 'sales-pipeline',
+  'hubspot-deal-stage-to-microsoft-teams': 'sales-pipeline',
+  'hubspot-form-submission-to-microsoft-teams': 'lead-management',
+  'salesforce-closed-won-teams-deal-room': 'customer-support',
+  'dynamics-365-opportunity-won-to-microsoft-teams': 'sales-pipeline',
+  'sharepoint-document-approval-teams': 'data-management',
+  'salesforce-order-to-sharepoint-list': 'data-management',
+  'salesforce-weekly-pipeline-excel-report': 'sales-pipeline',
+  'hubspot-meeting-follow-up-outlook': 'sales-pipeline',
+  'salesforce-case-to-jira': 'tickets-incidents',
+  'microsoft-365-employee-onboarding': 'data-management',
+  'entra-id-offboarding-access-revocation': 'data-management',
+  'entra-id-stale-guest-review': 'tickets-incidents',
+  'quarterly-user-access-review': 'tickets-incidents',
+  'soc2-evidence-collection': 'tickets-incidents',
+  'salesforce-discount-approval-teams': 'sales-pipeline',
+  'mcp-approval-gated-production-actions': 'project-management',
+  'mcp-datadog-incident-context-brief': 'tickets-incidents',
+  'zendesk-to-jira-bug-escalation': 'tickets-incidents',
+  'tls-certificate-expiry-crypto-watch': 'tickets-incidents',
 };
 
 const CATEGORY_USE_CASE: Record<string, string> = {
@@ -217,6 +273,8 @@ const CATEGORY_USE_CASE: Record<string, string> = {
   sales: 'sales-pipeline',
   ops: 'data-management',
   mcp: 'project-management',
+  'it-ops': 'data-management',
+  security: 'tickets-incidents',
 };
 
 export function formatUseCase(id: string): string {
@@ -243,6 +301,13 @@ const APP_LOGOS: Record<string, string> = {
   stripe: 'stripe.svg',
   outlook: 'outlook.svg',
   onedrive: 'onedrive.svg',
+  'microsoft-teams': 'microsoft-teams.svg',
+  sharepoint: 'sharepoint.svg',
+  'entra-id': 'entra-id.svg',
+  excel: 'excel.svg',
+  'dynamics-365': 'dynamics-365.svg',
+  jira: 'jira.svg',
+  datadog: 'datadog.svg',
 };
 
 /** Starting points that are not an app: drawn with an icon instead of a logo. */
@@ -438,6 +503,166 @@ const TEMPLATE_SCENES: Record<string, TemplateScene> = {
     chips: ['New', 'Billing'],
     out: { app: 'zendesk', label: 'Internal note', text: 'Priority: High · tag: billing-refund', chips: ['High', 'Note'] },
   },
+  'salesforce-opportunity-to-microsoft-teams': {
+    source: 'salesforce',
+    place: 'Opportunity created',
+    subject: 'Acme Enterprise · $50,000',
+    meta: 'US West · Owner Jane Doe',
+    chips: ['New opp', 'Routed'],
+    out: { app: 'microsoft-teams', label: '#sales-us-west', text: 'Adaptive Card with AI summary', chips: ['Posted'] },
+  },
+  'hubspot-deal-stage-to-microsoft-teams': {
+    source: 'hubspot',
+    place: 'Deal stage change',
+    subject: 'Brightwave · Negotiation',
+    meta: 'Stuck 18 days · $120k',
+    chips: ['Stage', 'Stuck'],
+    out: { app: 'microsoft-teams', label: '#pipeline', text: 'Card + next-step note', chips: ['Posted'] },
+  },
+  'hubspot-form-submission-to-microsoft-teams': {
+    source: 'hubspot',
+    place: 'Demo request form',
+    subject: 'Priya Nair · Lumen Ops',
+    meta: 'Duplicate check passed',
+    chips: ['Form', 'Intent'],
+    out: { app: 'microsoft-teams', label: '#inbound', text: 'Tagged demo_request · alert posted', chips: ['New'] },
+  },
+  'salesforce-closed-won-teams-deal-room': {
+    source: 'salesforce',
+    place: 'Closed Won',
+    subject: 'Acme Corp · Enterprise',
+    meta: 'Channel + handoff brief',
+    chips: ['Won', 'Approval'],
+    out: { app: 'microsoft-teams', label: 'deal-acme', text: 'CS invited after approval', chips: ['Room'] },
+  },
+  'dynamics-365-opportunity-won-to-microsoft-teams': {
+    source: 'dynamics-365',
+    place: 'Opportunity Won',
+    subject: 'Northwind · $85,000',
+    meta: 'Status filter in code',
+    chips: ['Won', 'Dataverse'],
+    out: { app: 'microsoft-teams', label: '#wins', text: 'Adaptive Card posted', chips: ['Logged'] },
+  },
+  'sharepoint-document-approval-teams': {
+    source: 'sharepoint',
+    place: 'Contracts library',
+    subject: 'Acme-MSA-2026.pdf',
+    meta: 'AI review summary drafted',
+    chips: ['New file', 'Approval'],
+    out: { app: 'microsoft-teams', label: '#legal-approvals', text: 'Approved · metadata updated', chips: ['Audit'] },
+  },
+  'salesforce-order-to-sharepoint-list': {
+    source: 'salesforce',
+    place: 'Order ORD-1001',
+    subject: 'Acme renewal order',
+    meta: 'Deterministic field map',
+    chips: ['Order', 'List'],
+    out: { app: 'sharepoint', label: 'Orders list', text: 'List item created with retry', chips: ['Written'] },
+  },
+  'salesforce-weekly-pipeline-excel-report': {
+    source: 'salesforce',
+    place: 'Open pipeline',
+    subject: 'Weekly rollup',
+    meta: 'Numbers in code · AI narrative',
+    chips: ['Excel', 'Teams'],
+    out: { app: 'excel', label: 'Pipeline.xlsx', text: 'Sheet updated · Teams digest posted', chips: ['Weekly'] },
+  },
+  'hubspot-meeting-follow-up-outlook': {
+    source: 'hubspot',
+    place: 'Meeting logged',
+    subject: 'Intro with Brightwave',
+    meta: 'Draft only · rep approves',
+    chips: ['Meeting', 'Draft'],
+    out: { app: 'outlook', label: 'Follow-up draft', text: 'Activity logged back to HubSpot', chips: ['Approved'] },
+  },
+  'salesforce-case-to-jira': {
+    source: 'salesforce',
+    place: 'Case 00012345',
+    subject: 'API timeout on checkout',
+    meta: 'AI: bug · no Jira duplicate',
+    chips: ['Escalation', 'Case'],
+    out: { app: 'jira', label: 'BUG-412', text: 'Created after approval', chips: ['Bug'] },
+  },
+  'microsoft-365-employee-onboarding': {
+    source: 'entra-id',
+    place: 'New hire',
+    subject: 'Alex Rivera · RevOps',
+    meta: 'Groups · OneDrive · SharePoint',
+    chips: ['Provision', 'Licence'],
+    out: { app: 'outlook', label: 'Welcome sent', text: 'Teams intro posted after IT approval', chips: ['Ready'] },
+  },
+  'entra-id-offboarding-access-revocation': {
+    source: 'entra-id',
+    place: 'Departure',
+    subject: 'Sam Lee · Contractor',
+    meta: 'Sign-in disabled · sessions revoked',
+    chips: ['Offboard', 'Evidence'],
+    out: { app: 'microsoft-teams', label: '#it-ops', text: 'Revocation log posted', chips: ['Closed'] },
+  },
+  'entra-id-stale-guest-review': {
+    source: 'entra-id',
+    place: 'Guest accounts',
+    subject: '14 guests idle 90+ days',
+    meta: 'Sponsor approval required',
+    chips: ['Guests', 'Review'],
+    out: { app: 'sharepoint', label: 'Audit list', text: '9 removed · 5 retained', chips: ['Audit'] },
+  },
+  'quarterly-user-access-review': {
+    source: 'entra-id',
+    place: 'Q4 access review',
+    subject: 'Entra · Salesforce · HubSpot',
+    meta: 'Manager attestation + sign-off',
+    chips: ['UAR', 'Approval'],
+    out: { label: 'Deprovision list', text: '12 revocations applied after sign-off', chips: ['Done'] },
+  },
+  'soc2-evidence-collection': {
+    source: 'github',
+    place: 'Control pack',
+    subject: 'Access & change evidence',
+    meta: 'Cloud API + GitHub + Slack',
+    chips: ['SOC 2', 'Evidence'],
+    out: { app: 'slack', label: '#compliance', text: 'Pack ready · AI control summaries', chips: ['Logged'] },
+  },
+  'salesforce-discount-approval-teams': {
+    source: 'salesforce',
+    place: 'Discount request',
+    subject: 'Acme · 18% off list',
+    meta: 'Tier 2 · named approver',
+    chips: ['Threshold', 'Approval'],
+    out: { app: 'salesforce', label: 'Opp updated', text: 'Approved in Teams · writeback done', chips: ['Approved'] },
+  },
+  'mcp-approval-gated-production-actions': {
+    source: 'slack',
+    place: '#prod-changes',
+    subject: 'Rename Linear issue priority',
+    meta: 'Human gate before MCP write',
+    chips: ['MCP', 'Approval'],
+    out: { app: 'linear', label: 'ENG-512', text: 'Updated after approval', chips: ['Allowed'] },
+  },
+  'mcp-datadog-incident-context-brief': {
+    source: 'datadog',
+    place: 'Monitor alert',
+    subject: 'api-gateway p95 latency',
+    meta: 'Context gathered · on-call gate',
+    chips: ['Alert', 'Brief'],
+    out: { app: 'slack', label: '#incidents', text: 'On-call paged after approval', chips: ['Paged'] },
+  },
+  'zendesk-to-jira-bug-escalation': {
+    source: 'zendesk',
+    place: 'Ticket #9042',
+    subject: 'Checkout 500 on Safari',
+    meta: 'AI: bug · Jira dedupe clear',
+    chips: ['Escalate', 'Approval'],
+    out: { app: 'jira', label: 'BUG-881', text: 'Linked note on Zendesk', chips: ['Created'] },
+  },
+  'tls-certificate-expiry-crypto-watch': {
+    source: 'paste',
+    place: 'Host list',
+    subject: 'api.example.com · app.example.com',
+    meta: 'Expiry + crypto inventory',
+    chips: ['TLS', 'Pass/fail'],
+    out: { app: 'slack', label: '#security', text: '2 certs expire in 21 days', chips: ['Watch'] },
+  },
 };
 
 function fallbackScene(entry: CatalogItem): TemplateScene {
@@ -467,10 +692,10 @@ export function formatIntegration(id: string): string {
 
 /** Map integration IDs to clean URL slugs */
 const INTEGRATION_URL_SLUGS: Record<string, string> = {
-  'slack_bot': 'slack',
-  'google_sheets': 'google-sheets',
-  'google_drive': 'google-drive',
-  'google_calendar': 'google-calendar',
+  slack_bot: 'slack',
+  google_sheets: 'google-sheets',
+  google_drive: 'google-drive',
+  google_calendar: 'google-calendar',
 };
 
 export function integrationSlug(id: string): string {
@@ -479,18 +704,25 @@ export function integrationSlug(id: string): string {
 
 /** Canonical ordering for app pairs (CRM/source first, then destination) */
 const INTEGRATION_PRIORITY: Record<string, number> = {
-  'salesforce': 10,
-  'hubspot': 20,
-  'outlook': 30,
-  'onedrive': 40,
-  'stripe': 50,
-  'zendesk': 60,
-  'freshdesk': 70,
-  'github': 80,
+  salesforce: 10,
+  hubspot: 20,
+  'dynamics-365': 25,
+  outlook: 30,
+  onedrive: 40,
+  'entra-id': 45,
+  sharepoint: 48,
+  stripe: 50,
+  zendesk: 60,
+  freshdesk: 70,
+  github: 80,
   'google-calendar': 90,
-  'gmail': 100,
+  gmail: 100,
   'google-sheets': 110,
-  'slack': 200,
+  excel: 120,
+  jira: 150,
+  datadog: 160,
+  'microsoft-teams': 190,
+  slack: 200,
 };
 
 function getIntegrationPriority(slug: string): number {
@@ -504,11 +736,28 @@ export function orderPair(slugA: string, slugB: string): [string, string] {
   return priorityA <= priorityB ? [slugA, slugB] : [slugB, slugA];
 }
 
-/** Get all generated app-pair paths with 2+ templates, in canonical order */
+/**
+ * App pairs that should publish a hub even with a single template (Wave 2/3 SEO plan).
+ * Values are unordered slug pairs; orderPair() canonicalizes them for URLs.
+ */
+const PLANNED_APP_PAIRS: Array<[string, string]> = [
+  ['salesforce', 'microsoft-teams'],
+  ['hubspot', 'microsoft-teams'],
+  ['sharepoint', 'microsoft-teams'],
+  ['entra-id', 'microsoft-teams'],
+  ['salesforce', 'sharepoint'],
+  ['dynamics-365', 'microsoft-teams'],
+  ['salesforce', 'jira'],
+  ['hubspot', 'outlook'],
+  ['salesforce', 'excel'],
+  ['zendesk', 'jira'],
+];
+
+/** Get all generated app-pair paths with 2+ templates (or planned pairs with 1+), in canonical order */
 export function getAppPairs(): Array<{ source: string; target: string; count: number }> {
   const templates = getAllTemplates();
   const pairCounts = new Map<string, number>();
-  
+
   templates.forEach(t => {
     const slugs = t.integrations.map(integrationSlug);
     for (let i = 0; i < slugs.length; i++) {
@@ -519,9 +768,23 @@ export function getAppPairs(): Array<{ source: string; target: string; count: nu
       }
     }
   });
-  
+
+  for (const [a, b] of PLANNED_APP_PAIRS) {
+    const [source, target] = orderPair(a, b);
+    const key = `${source}:${target}`;
+    if (!pairCounts.has(key)) pairCounts.set(key, 0);
+  }
+
   return Array.from(pairCounts.entries())
-    .filter(([_, count]) => count >= 2)
+    .filter(([key, count]) => {
+      if (count >= 2) return true;
+      if (count < 1) return false;
+      const [source, target] = key.split(':') as [string, string];
+      return PLANNED_APP_PAIRS.some(([a, b]) => {
+        const [pa, pb] = orderPair(a, b);
+        return pa === source && pb === target;
+      });
+    })
     .map(([key, count]) => {
       const [source, target] = key.split(':');
       return { source: source!, target: target!, count };

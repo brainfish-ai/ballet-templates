@@ -54,6 +54,14 @@ const APP_ALIASES: Record<string, string[]> = {
   intercom: ['intercom'],
   stripe: ['stripe'],
   outlook: ['outlook'],
+  onedrive: ['onedrive', 'one drive'],
+  'microsoft-teams': ['microsoft teams', 'teams', 'ms teams'],
+  sharepoint: ['sharepoint'],
+  'entra-id': ['entra id', 'entra', 'azure ad', 'azure active directory'],
+  excel: ['excel'],
+  'dynamics-365': ['dynamics 365', 'dynamics', 'dataverse'],
+  jira: ['jira'],
+  datadog: ['datadog'],
   linkedin: ['linkedin'],
 };
 
@@ -62,6 +70,8 @@ const CATEGORY_ALIASES: Record<string, string[]> = {
   sales: ['sales', 'pipeline', 'deals', 'crm', 'leads', 'lead'],
   ops: ['ops', 'operations', 'data', 'webhook', 'api'],
   mcp: ['mcp'],
+  'it-ops': ['it ops', 'it operations', 'onboarding', 'offboarding', 'identity'],
+  security: ['security', 'soc 2', 'soc2', 'access review', 'compliance', 'tls', 'certificate'],
 };
 
 const BROWSE_WORDS = new Set([

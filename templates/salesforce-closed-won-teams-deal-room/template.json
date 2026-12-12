@@ -3,11 +3,22 @@
   "title": "Salesforce Closed Won Microsoft Teams Deal Room",
   "summary": "Create a Microsoft Teams deal room for Salesforce closed won deals with an AI handoff brief and approval before inviting customer-facing staff.",
   "category": "support",
-  "tags": ["salesforce", "microsoft-teams", "support", "customer-success", "webhook", "llm", "approval"],
+  "tags": [
+    "salesforce",
+    "microsoft-teams",
+    "support",
+    "customer-success",
+    "webhook",
+    "llm",
+    "approval"
+  ],
   "difficulty": "intermediate",
   "trigger": "Salesforce webhook (opportunity stage changed to Closed Won)",
-  "integrations": ["salesforce", "microsoft-teams"],
-  "primaryKeyword": "salesforce closed won microsoft teams deal room",
+  "integrations": [
+    "salesforce",
+    "microsoft-teams"
+  ],
+  "primaryKeyword": "create microsoft teams channel for salesforce opportunity",
   "seoTitle": "Create a Microsoft Teams deal room for Salesforce closed won",
   "metaDescription": "Ballet creates a Microsoft Teams channel for Salesforce closed won opportunities, writes an AI handoff brief, and waits for approval before inviting customer-facing staff.",
   "answer": "This automation fetches a Salesforce closed won opportunity, creates a Microsoft Teams channel by naming rules, writes an AI handoff brief for customer-facing staff, waits for human approval, then invites members through Microsoft Graph so incomplete handoffs never reach the customer team early.",
@@ -34,7 +45,11 @@
   "whatYouNeed": "Salesforce integration connected in Ballet, Microsoft Graph app with Channel.Create, ChannelMessage.Send, and channel member write permissions, secrets MICROSOFT_GRAPH_TOKEN and TEAMS_TEAM_ID, member_emails list for invites",
   "failureHandling": "If Salesforce, channel create, or Graph invites fail, the error appears in run history. If approval is rejected, invites are not sent.",
   "nativeVsTemplate": "If Salesforce native Microsoft Teams collaboration already covers deal rooms, use that. Use this template when you need rule-based channel creation, an AI handoff brief, and approval before customer-facing invites.",
-  "related": ["closed-won-cs-handoff", "salesforce-closed-won-slack-alert", "salesforce-opportunity-to-microsoft-teams"],
+  "related": [
+    "closed-won-cs-handoff",
+    "salesforce-closed-won-slack-alert",
+    "salesforce-opportunity-to-microsoft-teams"
+  ],
   "secrets": [
     {
       "name": "MICROSOFT_GRAPH_TOKEN",
