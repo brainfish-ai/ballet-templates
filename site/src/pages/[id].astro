@@ -11,6 +11,7 @@ import {
   getAppPairs,
   getAllTemplates,
   getIntegrationHubs,
+  formatCountPhrase,
   isNativeIntegration,
   withTemplateUtm,
   type TemplateDetail,
@@ -535,7 +536,7 @@ const jsonLd = {
                       <strong class="related-title">{formatIntegration(intg)} automation templates</strong>
                     </div>
                     <p class="related-summary">
-                      {hub.count} template{hub.count === 1 ? '' : 's'} with deterministic steps, approval gates, and full run logs.
+                      {formatCountPhrase(hub.count, 'template')} with deterministic steps, approval gates, and full run logs.
                     </p>
                   </a>
                 </li>
@@ -569,7 +570,7 @@ const jsonLd = {
                       <strong class="related-title">{sourceLabel} to {targetLabel}</strong>
                     </div>
                     <p class="related-summary">
-                      {pairTemplates.length} templates connecting these two apps with deterministic steps and approval gates.
+                      {formatCountPhrase(pairTemplates.length, 'template')} connecting these two apps with deterministic steps and approval gates.
                     </p>
                   </a>
                 </li>

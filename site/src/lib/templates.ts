@@ -826,6 +826,86 @@ export function getCategoryPages(): Array<{ id: string; label: string; count: nu
   })).filter(u => u.count > 0);
 }
 
+/** Speakable count for copy: "one" when singular, otherwise the numeral. */
+export function countWord(n: number): string {
+  return n === 1 ? 'one' : String(n);
+}
+
+export function pluralize(n: number, singular: string, plural = `${singular}s`): string {
+  return n === 1 ? singular : plural;
+}
+
+/** e.g. formatCountPhrase(1, 'OneDrive automation template') → 'one OneDrive automation template' */
+export function formatCountPhrase(
+  n: number,
+  singularNoun: string,
+  pluralNoun = `${singularNoun}s`,
+): string {
+  return `${countWord(n)} ${n === 1 ? singularNoun : pluralNoun}`;
+}
+
+/**
+ * Extra cards for thin hubs/app-pairs/categories so the page shows at least
+ * `minTotal` relevant automations. Prefers app-pair partners, shared use
+ * cases, then shared integrations, then fills from the catalog.
+ */
+export function getRelatedAutomations(
+  primary: TemplateDetail[],
+  opts: {
+    minTotal?: number;
+    preferIntegration?: string;
+    preferUseCases?: string[];
+  } = {},
+): TemplateDetail[] {
+  const minTotal = opts.minTotal ?? 3;
+  const need = Math.max(0, minTotal - primary.length);
+  if (need === 0) return [];
+
+  const primaryIds = new Set(primary.map(t => t.id));
+  const all = getAllTemplates().filter(t => !primaryIds.has(t.id));
+  if (!all.length) return [];
+
+  const partnerSlugs = new Set<string>();
+  if (opts.preferIntegration) {
+    for (const p of getAppPairs()) {
+      if (p.source === opts.preferIntegration) partnerSlugs.add(p.target);
+      if (p.target === opts.preferIntegration) partnerSlugs.add(p.source);
+    }
+  }
+
+  const useCases = new Set(
+    (opts.preferUseCases ?? primary.map(t => t.useCase)).filter(Boolean),
+  );
+  const primaryIntegrations = new Set(
+    primary.flatMap(t => t.integrations.map(integrationSlug)),
+  );
+
+  const scored = all.map(t => {
+    let score = 0;
+    const slugs = t.integrations.map(integrationSlug);
+    if (slugs.some(s => partnerSlugs.has(s))) score += 4;
+    if (useCases.has(t.useCase)) score += 3;
+    if (slugs.some(s => primaryIntegrations.has(s))) score += 2;
+    if (t.related?.some(id => primaryIds.has(id))) score += 1;
+    return { t, score };
+  });
+
+  scored.sort(
+    (a, b) => b.score - a.score || a.t.title.localeCompare(b.t.title),
+  );
+
+  const picked: TemplateDetail[] = [];
+  for (const { t, score } of scored) {
+    if (picked.length >= need) break;
+    if (score > 0) picked.push(t);
+  }
+  for (const { t } of scored) {
+    if (picked.length >= need) break;
+    if (!picked.some(p => p.id === t.id)) picked.push(t);
+  }
+  return picked;
+}
+
 /** Append Ballet templates UTM tags for app.ballet.dev deep links. */
 export function withTemplateUtm(url: string, campaign: string): string {
   try {

@@ -7,9 +7,12 @@ import AppGlyph from '../../components/AppGlyph.astro';
 import {
   getAllTemplates,
   getCategoryPages,
+  getRelatedAutomations,
   USE_CASES,
   formatIntegration,
+  formatCountPhrase,
   integrationSlug,
+  pluralize,
   type TemplateDetail,
 } from '../../lib/templates';
 import { abs, path } from '../../lib/paths';
@@ -31,8 +34,16 @@ const templates = getAllTemplates().filter(t => t.useCase === category);
 const label = useCase?.label ?? category;
 const shareUrl = abs(`/categories/${category}/`);
 
-const pageTitle = `${label} automation templates`;
-const pageDescription = `${templates.length} Ballet ${label.toLowerCase()} automation templates with deterministic steps, approval gates, and full run logs. Import to Ballet and run in minutes.`;
+const pageTitle = `${label} ${pluralize(templates.length || 2, 'automation template')}`;
+const pageDescription = `${formatCountPhrase(templates.length, `Ballet ${label.toLowerCase()} automation template`)} with deterministic steps, approval gates, and full run logs. Import to Ballet and run in minutes.`;
+const hubIntroCount = formatCountPhrase(
+  templates.length,
+  `${label.toLowerCase()} automation template`,
+);
+const relatedAutomations = getRelatedAutomations(templates, {
+  minTotal: 3,
+  preferUseCases: [category],
+});
 
 const jsonLd = {
   breadcrumb: {
@@ -95,16 +106,20 @@ const jsonLd = {
               <Icon name={useCase.icon as any} size={22} />
             </div>
           )}
-          <h1 class="hub-h1">{label} automation templates</h1>
+          <h1 class="hub-h1">{label} {pluralize(templates.length || 2, 'automation template')}</h1>
         </div>
 
         <p class="hub-answer">
-          Ballet runs {templates.length} {label.toLowerCase()} automation templates with deterministic steps, AI only at decision or extraction points, human approval gates before writes or sends, and a full step-level run log. Every automation is readable TypeScript code you can edit before you publish.
+          Ballet runs {hubIntroCount} with deterministic steps, AI only at decision or extraction points, human approval gates before writes or sends, and a full step-level run log. Every automation is readable TypeScript code you can edit before you publish.
         </p>
       </header>
 
       <section class="templates-section">
-        <h2 class="section-h2">All {label.toLowerCase()} templates</h2>
+        <h2 class="section-h2">
+          {templates.length === 1
+            ? `The ${label.toLowerCase()} automation template`
+            : `All ${label.toLowerCase()} templates`}
+        </h2>
         <div class="templates-grid">
           {templates.map(template => {
             const extraCount = template.integrations.length - 3;
@@ -134,6 +149,40 @@ const jsonLd = {
           })}
         </div>
       </section>
+
+      {relatedAutomations.length > 0 && (
+        <section class="templates-section">
+          <h2 class="section-h2">Related automations</h2>
+          <div class="templates-grid">
+            {relatedAutomations.map(template => {
+              const extraCount = template.integrations.length - 3;
+              return (
+                <article class="template-card">
+                  <a href={path('/' + template.id + '/')} class="template-link">
+                    <div class="template-head">
+                      <h3 class="template-title">{template.title}</h3>
+                    </div>
+                    <p class="template-summary">{template.summary}</p>
+                    <div class="template-meta">
+                      <div class="template-integrations">
+                        {template.integrations.slice(0, 3).map(intg => (
+                          <span class="template-integration-chip">
+                            <AppGlyph app={intg} size={12} />
+                            <span>{formatIntegration(integrationSlug(intg))}</span>
+                          </span>
+                        ))}
+                        {extraCount > 0 && (
+                          <span class="template-integration-chip">+{extraCount}</span>
+                        )}
+                      </div>
+                    </div>
+                  </a>
+                </article>
+              );
+            })}
+          </div>
+        </section>
+      )}
     </div>
   </main>
 
