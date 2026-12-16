@@ -7,10 +7,12 @@ import AppGlyph from '../../components/AppGlyph.astro';
 import {
   getAllTemplates,
   USE_CASES,
-  formatIntegration,
+  withTemplateUtm,
   type TemplateDetail,
 } from '../../lib/templates';
-import { abs, path } from '../../lib/paths';
+import { path } from '../../lib/paths';
+
+const browseSignupUrl = withTemplateUtm('https://app.ballet.dev/signup', 'templates-browse');
 
 const templates = getAllTemplates();
 
@@ -111,12 +113,14 @@ const pageDescription = 'Browse Ballet workflow templates for support, sales, Re
           <p class="cta-text">Import any template to your Ballet workspace and start running it in minutes. Free trial, no credit card required.</p>
           <div class="cta-actions">
             <a
-              href="https://app.ballet.dev/signup"
+              href={browseSignupUrl}
               target="_blank"
               rel="noopener"
               class="btn-cta-primary"
-              data-ph-event="studio_cta_clicked"
+              data-ph-event="cta_clicked"
+              data-ph-template-slug="templates-browse"
               data-ph-cta-location="browse_cta"
+              data-ph-destination={browseSignupUrl}
               data-ph-cta-label="Start free trial"
             >
               <Icon name="rocket" size={16} />

@@ -1,0 +1,47 @@
+# After a successful Vercel Production deploy of the templates site, submit
+# https://ballet.dev/templates/... URLs to Bing IndexNow (also feeds ChatGPT
+# search). Ping failures never fail the workflow.
+name: IndexNow
+
+on:
+  deployment_status:
+
+permissions:
+  contents: read
+
+jobs:
+  ping:
+    if: >
+      github.event.deployment_status.state == 'success' &&
+      (
+        github.event.deployment_status.environment == 'Production' ||
+        startsWith(github.event.deployment_status.environment, 'Production')
+      )
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22.24.0'
+
+      - name: Wait for IndexNow key on ballet.dev
+        run: |
+          KEY=ee3aa7eb37137eaa16911d3995545ac9
+          URL="https://ballet.dev/${KEY}.txt"
+          for i in $(seq 1 30); do
+            body=$(curl -fsS -A 'BalletTemplatesIndexNow/1.0' "$URL" 2>/dev/null || true)
+            if [ "$body" = "$KEY" ]; then
+              echo "key file ready at $URL"
+              exit 0
+            fi
+            echo "attempt $i: key file not ready yet"
+            sleep 10
+          done
+          echo "timed out waiting for $URL (will still attempt ping)"
+
+      - name: Submit templates sitemap URLs to IndexNow
+        run: node scripts/indexnow.mjs
+        continue-on-error: true

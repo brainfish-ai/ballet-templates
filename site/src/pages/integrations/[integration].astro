@@ -8,25 +8,16 @@ import {
   integrationSlug,
   getAppPairs,
   getAllTemplates,
+  getIntegrationHubs,
 } from '../../lib/templates';
 import { abs, path } from '../../lib/paths';
 
 export function getStaticPaths() {
-  const templates = getAllTemplates();
-  const integrationsCount: Record<string, number> = {};
-  
-  templates.forEach(t => {
-    t.integrations.forEach(i => {
-      integrationsCount[i] = (integrationsCount[i] || 0) + 1;
-    });
-  });
-  
-  return Object.entries(integrationsCount)
-    .filter(([_, count]) => count >= 1)
-    .map(([integration]) => ({
-      params: { integration: integrationSlug(integration) },
-      props: { integration },
-    }));
+  // Every integration with ≥1 template gets a hub (same list as the sitemap).
+  return getIntegrationHubs().map(({ slug }) => ({
+    params: { integration: slug },
+    props: { integration: slug },
+  }));
 }
 
 interface Props {
@@ -34,8 +25,10 @@ interface Props {
 }
 
 const { integration } = Astro.props;
-const templates = getAllTemplates().filter(t => t.integrations.includes(integration));
 const slug = integrationSlug(integration);
+const templates = getAllTemplates().filter(t =>
+  t.integrations.some(i => integrationSlug(i) === slug),
+);
 const displayName = formatIntegration(slug);
 const shareUrl = abs('/integrations/' + slug + '/');
 
@@ -52,6 +45,7 @@ const INTEGRATION_AEO_COPY: Record<string, string> = {
   'gmail': 'Gmail email automations with deterministic rule-based routing. Send dunning emails after payment failures, relay webhook alerts to email, and compose meeting prep briefs. Each automation uses Ballet\'s native Gmail connector with one-click OAuth and approval gates before sending.',
   'google-calendar': 'Google Calendar meeting automations with context-aware prep briefs. Generate meeting prep notes from CRM data, attendee research, and recent activity. Each automation uses Ballet\'s native Google Calendar connector with one-click OAuth.',
   'google-sheets': 'Google Sheets reporting automations with deterministic data exports. Generate weekly pipeline reports from HubSpot and incident response sheets from Zendesk. Each automation uses Ballet\'s native Google Sheets connector with one-click OAuth and structured row-by-row writes.',
+  'google-drive': 'Google Drive document automations with deterministic file handling and approval gates. Read source docs, generate deliverables, and write results back with a full step-level run log. Each automation uses Ballet\'s native Google Drive connector with one-click OAuth.',
   'freshdesk': 'Freshdesk support triage and SLA monitoring automations. Alert on SLA breaches and summarize ticket threads with AI. Each automation uses Ballet\'s native Freshdesk connector with one-click OAuth and approval gates before posting alerts.',
   'microsoft-teams': 'Microsoft Teams notification and collaboration automations as a code-transparent alternative to Power Automate. Post Salesforce and HubSpot deal updates as Adaptive Cards, create deal rooms on closed won, route SharePoint approvals, and gate discount requests. Teams calls use custom HTTP through Microsoft Graph with listed permissions and full run logs.',
   'sharepoint': 'SharePoint document and list automations with deterministic mapping and durable approval trails. Route new documents for Teams approval, create list items from Salesforce orders, and keep an audit log of every write. SharePoint calls use custom HTTP through Microsoft Graph with listed permissions.',

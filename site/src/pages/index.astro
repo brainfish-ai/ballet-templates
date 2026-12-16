@@ -11,12 +11,13 @@ import {
   formatIntegration,
   getAllTemplates,
   getCatalogFacets,
+  withTemplateUtm,
 } from '../lib/templates';
 import { abs, path } from '../lib/paths';
 
 const templates = getAllTemplates();
 const facets = getCatalogFacets(templates);
-const signupUrl = 'https://app.ballet.dev/signup';
+const signupUrl = withTemplateUtm('https://app.ballet.dev/signup', 'templates-hub');
 const useCases = USE_CASES.map(u => ({
   ...u,
   count: templates.filter(t => t.useCase === u.id).length,
@@ -319,12 +320,10 @@ const accentOf = (useCase: string) => USE_CASES.find(u => u.id === useCase)?.acc
                     target="_blank"
                     rel="noopener"
                     class="tc-cta"
-                    data-ph-event="template_import_clicked"
+                    data-ph-event="cta_clicked"
                     data-ph-template-slug={t.id}
-                    data-ph-template-name={t.title}
-                    data-ph-category={t.useCase}
                     data-ph-cta-location="hub_card"
-                    data-ph-cta-type={t.remixUrl ? 'remix' : 'import'}
+                    data-ph-destination={t.primaryCtaUrl}
                     data-ph-cta-label={t.remixUrl ? 'Remix' : 'Import'}
                   >
                     {t.remixUrl ? 'Remix' : 'Import'}
@@ -366,12 +365,14 @@ const accentOf = (useCase: string) => USE_CASES.find(u => u.id === useCase)?.acc
             Read the contributing guide
           </a>
           <a
-            href="https://app.ballet.dev"
+            href={withTemplateUtm('https://app.ballet.dev/', 'templates-hub')}
             target="_blank"
             rel="noopener"
             class="btn-outline"
-            data-ph-event="studio_cta_clicked"
+            data-ph-event="cta_clicked"
+            data-ph-template-slug="templates-hub"
             data-ph-cta-location="hub_contribute"
+            data-ph-destination={withTemplateUtm('https://app.ballet.dev/', 'templates-hub')}
             data-ph-cta-label="Open Ballet Studio"
           >
             Open Ballet Studio
@@ -2134,8 +2135,10 @@ const accentOf = (useCase: string) => USE_CASES.find(u => u.id === useCase)?.acc
       go.href = signupUrl;
       go.target = '_blank';
       go.rel = 'noopener';
-      go.setAttribute('data-ph-event', 'studio_cta_clicked');
+      go.setAttribute('data-ph-event', 'cta_clicked');
+      go.setAttribute('data-ph-template-slug', 'templates-hub');
       go.setAttribute('data-ph-cta-location', 'ask_prompt');
+      go.setAttribute('data-ph-destination', go.href);
       go.setAttribute('data-ph-cta-label', 'Sign up and build it');
       go.appendChild(document.createTextNode('Sign up and build it'));
       go.appendChild(svgIcon('arrow-up-right'));

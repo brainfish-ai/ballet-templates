@@ -1,5 +1,6 @@
 ---
 import { path } from '../lib/paths';
+import { withTemplateUtm } from '../lib/templates';
 import Icon from './Icon.astro';
 
 interface Props {
@@ -7,6 +8,7 @@ interface Props {
 }
 
 const { showBackToCatalog = false } = Astro.props;
+const studioUrl = withTemplateUtm('https://app.ballet.dev/', 'templates-nav');
 ---
 
 <header class="shd">
@@ -31,10 +33,10 @@ const { showBackToCatalog = false } = Astro.props;
 
     <nav class="shd-nav" aria-label="Main">
       <a href={path('/#catalog')}>Browse</a>
-      <a href={path('/?category=lead-management#catalog')}>Leads</a>
-      <a href={path('/?category=sales-pipeline#catalog')}>Sales</a>
-      <a href={path('/?category=customer-support#catalog')}>Support</a>
-      <a href={path('/?category=tickets-incidents#catalog')}>Tickets</a>
+      <a href={path('/categories/lead-management/')}>Leads</a>
+      <a href={path('/categories/sales-pipeline/')}>Sales</a>
+      <a href={path('/categories/customer-support/')}>Support</a>
+      <a href={path('/categories/tickets-incidents/')}>Tickets</a>
       <a href="https://ballet.dev/automations" target="_blank" rel="noopener">Use cases</a>
     </nav>
 
@@ -54,11 +56,13 @@ const { showBackToCatalog = false } = Astro.props;
       </a>
       <a
         class="btn-ink btn-sm"
-        href="https://app.ballet.dev"
+        href={studioUrl}
         target="_blank"
         rel="noopener"
-        data-ph-event="studio_cta_clicked"
+        data-ph-event="cta_clicked"
+        data-ph-template-slug="templates-nav"
         data-ph-cta-location="header"
+        data-ph-destination={studioUrl}
         data-ph-cta-label="Open Studio"
       >
         Open Studio

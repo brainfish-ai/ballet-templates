@@ -753,7 +753,10 @@ const PLANNED_APP_PAIRS: Array<[string, string]> = [
   ['zendesk', 'jira'],
 ];
 
-/** Integration hub slugs with 1+ templates (same rule as /integrations/[integration].astro). */
+/**
+ * Live integration hubs: every integration that appears on at least one
+ * template. Same source of truth as `/integrations/[integration].astro`.
+ */
 export function getIntegrationHubs(): Array<{ slug: string; count: number }> {
   const templates = getAllTemplates();
   const counts = new Map<string, number>();
@@ -769,7 +772,7 @@ export function getIntegrationHubs(): Array<{ slug: string; count: number }> {
   return Array.from(counts.entries())
     .filter(([, count]) => count >= 1)
     .map(([slug, count]) => ({ slug, count }))
-    .sort((a, b) => a.slug.localeCompare(b.slug));
+    .sort((a, b) => b.count - a.count || a.slug.localeCompare(b.slug));
 }
 
 /** Get all generated app-pair paths with 2+ templates (or planned pairs with 1+), in canonical order */
@@ -810,6 +813,35 @@ export function getAppPairs(): Array<{ source: string; target: string; count: nu
     });
 }
 
+/**
+ * Live category (use-case) pages that the catalog filters by. Same ids as
+ * `USE_CASES` / `/?category=` / `/categories/<id>/`.
+ */
+export function getCategoryPages(): Array<{ id: string; label: string; count: number }> {
+  const templates = getAllTemplates();
+  return USE_CASES.map(u => ({
+    id: u.id,
+    label: u.label,
+    count: templates.filter(t => t.useCase === u.id).length,
+  })).filter(u => u.count > 0);
+}
+
+/** Append Ballet templates UTM tags for app.ballet.dev deep links. */
+export function withTemplateUtm(url: string, campaign: string): string {
+  try {
+    const parsed = new URL(url);
+    if (parsed.hostname !== 'app.ballet.dev') return url;
+    parsed.searchParams.set('utm_source', 'ballet.dev');
+    parsed.searchParams.set('utm_medium', 'templates');
+    parsed.searchParams.set('utm_campaign', campaign);
+    // Keep path separators readable in query values (repo/path), matching
+    // the previous import URL style that the app already accepts.
+    return parsed.toString().replace(/%2F/g, '/');
+  } catch {
+    return url;
+  }
+}
+
 function formatModelLabel(modelId: string): string {
   const bare = modelId.includes('/') ? modelId.split('/').pop()! : modelId;
   const known: Record<string, string> = {
@@ -848,11 +880,17 @@ function buildImportUrl(site: SiteConfig, templateId: string): string {
     path: `templates/${templateId}`,
     ref: site.branch,
   });
-  return `${site.appUrl}/import?${q.toString().replace(/%2F/g, '/')}`;
+  return withTemplateUtm(
+    `${site.appUrl}/import?${q.toString().replace(/%2F/g, '/')}`,
+    templateId,
+  );
 }
 
 function buildRemixUrl(site: SiteConfig, slug: string): string {
-  return `${site.appUrl}/signup?remix=${encodeURIComponent(slug)}`;
+  return withTemplateUtm(
+    `${site.appUrl}/signup?remix=${encodeURIComponent(slug)}`,
+    slug,
+  );
 }
 
 function extractStepCalls(step: Record<string, unknown>, code: string): StepCall[] {

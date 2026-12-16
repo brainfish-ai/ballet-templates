@@ -6,10 +6,10 @@ import AppGlyph from '../components/AppGlyph.astro';
 import {
   formatIntegration,
   integrationSlug,
-  orderPair,
   getAppPairs,
   getAllTemplates,
   isNativeIntegration,
+  withTemplateUtm,
   type TemplateDetail,
 } from '../lib/templates';
 import { abs, path } from '../lib/paths';
@@ -69,7 +69,7 @@ const itemListStructured = {
       '@type': 'SoftwareApplication',
       name: t.title,
       description: t.summary,
-      url: abs(path(`/${t.id}/`)),
+      url: abs(`/${t.id}/`),
       applicationCategory: 'BusinessApplication',
       offers: {
         '@type': 'Offer',
@@ -169,12 +169,13 @@ const breadcrumbStructured = {
       <h2>Ready to connect {appALabel} and {appBLabel}?</h2>
       <p>Import any template, connect your accounts with one-click OAuth, and it's ready to run.</p>
       <a
-        href="https://app.ballet.dev/signup"
+        href={withTemplateUtm('https://app.ballet.dev/signup', `${appA}-to-${appB}`)}
         class="cta-button"
-        data-ph-event="studio_cta_clicked"
+        data-ph-event="cta_clicked"
+        data-ph-template-slug={`${appA}-to-${appB}`}
         data-ph-cta-location="app_pair_cta"
+        data-ph-destination={withTemplateUtm('https://app.ballet.dev/signup', `${appA}-to-${appB}`)}
         data-ph-cta-label="Start free"
-        data-ph-category={`${appA}-to-${appB}`}
       >
         Start free
       </a>
