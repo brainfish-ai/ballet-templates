@@ -18,7 +18,7 @@
     },
     {
       "q": "What is an MCP server?",
-      "a": "MCP (Model Context Protocol) servers expose tools that AI agents can call to read and write data in external services like Linear, Slack, GitHub and more. This template shows how to use two MCP servers in one playbook."
+      "a": "MCP (Model Context Protocol) servers expose tools that AI agents can call to read and write data in external services like Linear, Slack, GitHub and more. This template shows how to use two MCP servers in one automation."
     },
     {
       "q": "How do I connect Linear and Slack MCP servers?",

@@ -22,7 +22,7 @@ export function getStaticPaths() {
   });
   
   return Object.entries(integrationsCount)
-    .filter(([_, count]) => count >= 2)
+    .filter(([_, count]) => count >= 1)
     .map(([integration]) => ({
       params: { integration: integrationSlug(integration) },
       props: { integration },

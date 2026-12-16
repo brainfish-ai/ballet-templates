@@ -524,7 +524,7 @@ const jsonLd = {
           <h2 class="section-h2">Integration hubs</h2>
           <ul class="related-list">
             {template.integrations.filter(intg => {
-              return getAllTemplates().filter(t => t.integrations.includes(intg)).length >= 2;
+              return getAllTemplates().filter(t => t.integrations.includes(intg)).length >= 1;
             }).map(intg => (
               <li class="related-item">
                 <a href={path(`/integrations/${integrationSlug(intg)}/`)} class="related-link">

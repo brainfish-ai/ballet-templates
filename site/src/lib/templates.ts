@@ -753,6 +753,25 @@ const PLANNED_APP_PAIRS: Array<[string, string]> = [
   ['zendesk', 'jira'],
 ];
 
+/** Integration hub slugs with 1+ templates (same rule as /integrations/[integration].astro). */
+export function getIntegrationHubs(): Array<{ slug: string; count: number }> {
+  const templates = getAllTemplates();
+  const counts = new Map<string, number>();
+  for (const t of templates) {
+    const seen = new Set<string>();
+    for (const id of t.integrations) {
+      const slug = integrationSlug(id);
+      if (seen.has(slug)) continue;
+      seen.add(slug);
+      counts.set(slug, (counts.get(slug) || 0) + 1);
+    }
+  }
+  return Array.from(counts.entries())
+    .filter(([, count]) => count >= 1)
+    .map(([slug, count]) => ({ slug, count }))
+    .sort((a, b) => a.slug.localeCompare(b.slug));
+}
+
 /** Get all generated app-pair paths with 2+ templates (or planned pairs with 1+), in canonical order */
 export function getAppPairs(): Array<{ source: string; target: string; count: number }> {
   const templates = getAllTemplates();
