@@ -135,12 +135,33 @@ const geistFontFace = `@font-face{font-family:"Geist Variable";font-style:normal
             props[attr.name.slice(8).replace(/-/g, '_')] = attr.value;
           }
           if (el.tagName === 'A' && el.href) {
+            props.destination = props.destination || el.href;
             props.destination_url = props.destination_url || el.href;
           }
           window.balletCapture(eventName, props);
         },
         true,
       );
+
+      // Tag app.ballet.dev links with templates UTMs when a campaign is known
+      // (data-ph-template-slug) and the link does not already carry UTMs.
+      document.querySelectorAll('a[href^="https://app.ballet.dev"]').forEach(function (a) {
+        try {
+          const url = new URL(a.href);
+          if (url.searchParams.has('utm_source')) return;
+          const campaign =
+            a.getAttribute('data-ph-template-slug') ||
+            location.pathname.replace(/^\/templates\/?/, '').replace(/\/+$/, '') ||
+            'templates';
+          url.searchParams.set('utm_source', 'ballet.dev');
+          url.searchParams.set('utm_medium', 'templates');
+          url.searchParams.set('utm_campaign', campaign);
+          a.href = url.toString();
+          if (a.hasAttribute('data-ph-destination')) {
+            a.setAttribute('data-ph-destination', a.href);
+          }
+        } catch (_) {}
+      });
     </script>
   </body>
 </html>

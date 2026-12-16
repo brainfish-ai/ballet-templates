@@ -26,7 +26,8 @@
     "check": "node scripts/validate.mjs && node scripts/build.mjs --check",
     "test": "node tests/run-all-steps.test.cjs && node tests/website-outage-response.test.cjs && node tests/pqc-readiness-check.test.cjs",
     "sync": "node scripts/sync-repos.mjs",
-    "publish:shares": "node scripts/publish-shares.mjs"
+    "publish:shares": "node scripts/publish-shares.mjs",
+    "indexnow": "node scripts/indexnow.mjs"
   },
   "dependencies": {
     "yaml": "^2.8.3"

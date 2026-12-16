@@ -1,6 +1,12 @@
 import type { APIRoute } from 'astro';
 import { execSync } from 'node:child_process';
-import { getAllTemplates, getAppPairs, getIntegrationHubs } from '@/lib/templates';
+import {
+  getAllTemplates,
+  getAppPairs,
+  getCategoryPages,
+  getIntegrationHubs,
+  integrationSlug,
+} from '@/lib/templates';
 import { abs } from '@/lib/paths';
 
 export const prerender = true;
@@ -26,9 +32,23 @@ function escapeXml(text: string): string {
     .replace(/'/g, '&apos;');
 }
 
+function latestIso(dates: Array<string | null | undefined>, fallback: string): string {
+  const valid = dates.filter((d): d is string => Boolean(d));
+  if (!valid.length) return fallback;
+  return valid.reduce((a, b) => (Date.parse(a) >= Date.parse(b) ? a : b));
+}
+
 export const GET: APIRoute = () => {
   const templates = getAllTemplates();
   const buildTime = new Date().toISOString();
+
+  const templateMeta = new Map(
+    templates.map(t => {
+      const gitLastMod = getGitLastModified(t.path);
+      const lastmod = gitLastMod || t.lastValidated || buildTime;
+      return [t.id, lastmod] as const;
+    }),
+  );
 
   const urls: Array<{ loc: string; lastmod: string; priority: string }> = [];
 
@@ -44,30 +64,46 @@ export const GET: APIRoute = () => {
     priority: '0.9',
   });
 
-  for (const hub of getIntegrationHubs()) {
-    urls.push({
-      loc: abs(`/integrations/${hub.slug}/`),
-      lastmod: buildTime,
-      priority: '0.7',
-    });
-  }
-
-  for (const pair of getAppPairs()) {
-    urls.push({
-      loc: abs(`/${pair.source}-to-${pair.target}/`),
-      lastmod: buildTime,
-      priority: '0.7',
-    });
-  }
-
   for (const template of templates) {
-    const gitLastMod = getGitLastModified(template.path);
-    const lastmod = gitLastMod || template.lastValidated || buildTime;
-
     urls.push({
       loc: abs(`/${template.id}/`),
-      lastmod,
+      lastmod: templateMeta.get(template.id) || buildTime,
       priority: '0.8',
+    });
+  }
+
+  // Same hub list as integrations/[integration].astro getStaticPaths.
+  for (const hub of getIntegrationHubs()) {
+    const members = templates.filter(t =>
+      t.integrations.some(raw => integrationSlug(raw) === hub.slug),
+    );
+    urls.push({
+      loc: abs(`/integrations/${hub.slug}/`),
+      lastmod: latestIso(members.map(t => templateMeta.get(t.id)), buildTime),
+      priority: '0.7',
+    });
+  }
+
+  // Same pair list as [source]-to-[target].astro getStaticPaths.
+  for (const pair of getAppPairs()) {
+    const members = templates.filter(t => {
+      const slugs = t.integrations.map(integrationSlug);
+      return slugs.includes(pair.source) && slugs.includes(pair.target);
+    });
+    urls.push({
+      loc: abs(`/${pair.source}-to-${pair.target}/`),
+      lastmod: latestIso(members.map(t => templateMeta.get(t.id)), buildTime),
+      priority: '0.7',
+    });
+  }
+
+  // Same category list as categories/[category].astro getStaticPaths.
+  for (const cat of getCategoryPages()) {
+    const members = templates.filter(t => t.useCase === cat.id);
+    urls.push({
+      loc: abs(`/categories/${cat.id}/`),
+      lastmod: latestIso(members.map(t => templateMeta.get(t.id)), buildTime),
+      priority: '0.7',
     });
   }
 

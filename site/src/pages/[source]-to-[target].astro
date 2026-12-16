@@ -5,12 +5,14 @@ import SiteFooter from '../components/SiteFooter.astro';
 import AppGlyph from '../components/AppGlyph.astro';
 import {
   formatIntegration,
+  formatCountPhrase,
   integrationSlug,
-  orderPair,
   getAppPairs,
   getAllTemplates,
+  getRelatedAutomations,
   isNativeIntegration,
-  type TemplateDetail,
+  pluralize,
+  withTemplateUtm,
 } from '../lib/templates';
 import { abs, path } from '../lib/paths';
 
@@ -39,7 +41,13 @@ const matchingTemplates = getAllTemplates().filter(t => {
 const pageTitle = `${appALabel} to ${appBLabel} Automation Templates`;
 
 const useCases = matchingTemplates.map(t => t.title).slice(0, 3).join(', ');
-const metaDescription = `${matchingTemplates.length} automation templates connecting ${appALabel} and ${appBLabel}: ${useCases}. Deterministic steps, approval gates, full run logs.`;
+const pairCountPhrase = formatCountPhrase(
+  matchingTemplates.length,
+  'automation template',
+);
+const metaDescription = matchingTemplates.length === 0
+  ? `Automation templates connecting ${appALabel} and ${appBLabel}. Deterministic steps, approval gates, full run logs.`
+  : `${pairCountPhrase} connecting ${appALabel} and ${appBLabel}${useCases ? `: ${useCases}` : ''}. Deterministic steps, approval gates, full run logs.`;
 
 const pairApps = [appA, appB];
 const nativePair = pairApps.filter(isNativeIntegration).map(formatIntegration);
@@ -54,7 +62,19 @@ const microsoftPair = pairApps.some(id =>
   ['outlook', 'onedrive', 'microsoft-teams', 'sharepoint', 'entra-id', 'excel', 'dynamics-365'].includes(id),
 );
 const altPlatforms = microsoftPair ? 'Power Automate, n8n and Zapier' : 'n8n and Zapier';
-const aeoAnswer = `These ${matchingTemplates.length} Ballet automation template${matchingTemplates.length === 1 ? '' : 's'} connect ${appALabel} and ${appBLabel} using ${connectorClause || 'transparent code steps'}. The templates include: ${matchingTemplates.map(t => t.title).join('; ') || 'coming soon'}. Each automation keeps deterministic logic in TypeScript, uses AI only for extraction or drafting, and adds human approval before risky writes. Runs are logged end to end. Import a template, connect the listed apps or Graph secrets, then publish. They are a code-transparent alternative to ${altPlatforms}.`;
+const aeoSubject =
+  matchingTemplates.length === 1
+    ? 'This one Ballet automation template connects'
+    : matchingTemplates.length === 0
+      ? 'Ballet automation templates connect'
+      : `These ${matchingTemplates.length} Ballet automation templates connect`;
+const aeoAnswer = `${aeoSubject} ${appALabel} and ${appBLabel} using ${connectorClause || 'transparent code steps'}. ${matchingTemplates.length ? `The ${pluralize(matchingTemplates.length, 'template')} include: ${matchingTemplates.map(t => t.title).join('; ')}.` : 'More templates for this pair are coming soon.'} Each automation keeps deterministic logic in TypeScript, uses AI only for extraction or drafting, and adds human approval before risky writes. Runs are logged end to end. Import a template, connect the listed apps or Graph secrets, then publish. They are a code-transparent alternative to ${altPlatforms}.`;
+
+const relatedAutomations = getRelatedAutomations(matchingTemplates, {
+  minTotal: 3,
+  preferIntegration: appA,
+  preferUseCases: matchingTemplates.map(t => t.useCase),
+});
 
 const itemListStructured = {
   '@context': 'https://schema.org',
@@ -69,7 +89,7 @@ const itemListStructured = {
       '@type': 'SoftwareApplication',
       name: t.title,
       description: t.summary,
-      url: abs(path(`/${t.id}/`)),
+      url: abs(`/${t.id}/`),
       applicationCategory: 'BusinessApplication',
       offers: {
         '@type': 'Offer',
@@ -123,8 +143,10 @@ const breadcrumbStructured = {
       </div>
       
       <p class="integration-lead">
-        {matchingTemplates.length} automation templates connecting {appALabel} and {appBLabel}. 
-        Each template uses deterministic steps, approval gates, and full run logs.
+        {matchingTemplates.length === 0
+          ? `Automation templates connecting ${appALabel} and ${appBLabel}.`
+          : `${pairCountPhrase} connecting ${appALabel} and ${appBLabel}.`}
+        {' '}Each template uses deterministic steps, approval gates, and full run logs.
       </p>
       
       <div class="aeo-answer">
@@ -165,16 +187,48 @@ const breadcrumbStructured = {
       </ul>
     </section>
 
+    {relatedAutomations.length > 0 && (
+      <section class="template-grid-section related-automations">
+        <h2 class="related-heading">Related automations</h2>
+        <ul class="template-grid">
+          {relatedAutomations.map(t => (
+            <li class="template-card">
+              <a href={path(`/${t.id}/`)} class="card-link">
+                <div class="card-header">
+                  <div class="card-integrations">
+                    {t.integrations.slice(0, 3).map(intg => (
+                      <AppGlyph app={intg} size={20} />
+                    ))}
+                    {t.integrations.length > 3 && (
+                      <span class="card-more">+{t.integrations.length - 3}</span>
+                    )}
+                  </div>
+                  <span class="card-category">{t.category}</span>
+                </div>
+                <h3 class="card-title">{t.title}</h3>
+                <p class="card-summary">{t.summary}</p>
+                <div class="card-meta">
+                  <span class="card-steps">{t.steps} steps</span>
+                  {t.difficulty && <span class="card-difficulty">{t.difficulty}</span>}
+                </div>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
+
     <section class="integration-cta-section">
       <h2>Ready to connect {appALabel} and {appBLabel}?</h2>
       <p>Import any template, connect your accounts with one-click OAuth, and it's ready to run.</p>
       <a
-        href="https://app.ballet.dev/signup"
+        href={withTemplateUtm('https://app.ballet.dev/signup', `${appA}-to-${appB}`)}
         class="cta-button"
-        data-ph-event="studio_cta_clicked"
+        data-ph-event="cta_clicked"
+        data-ph-template-slug={`${appA}-to-${appB}`}
         data-ph-cta-location="app_pair_cta"
+        data-ph-destination={withTemplateUtm('https://app.ballet.dev/signup', `${appA}-to-${appB}`)}
         data-ph-cta-label="Start free"
-        data-ph-category={`${appA}-to-${appB}`}
       >
         Start free
       </a>
@@ -214,6 +268,13 @@ const breadcrumbStructured = {
     color: #475569;
     margin-bottom: 1.5rem;
     line-height: 1.6;
+  }
+
+  .related-heading {
+    margin: 0 0 1.25rem;
+    font-size: 1.35rem;
+    font-weight: 600;
+    color: #0f172a;
   }
 
   .aeo-answer {

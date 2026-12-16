@@ -5,28 +5,22 @@ import SiteFooter from '../../components/SiteFooter.astro';
 import AppGlyph from '../../components/AppGlyph.astro';
 import {
   formatIntegration,
+  formatCountPhrase,
   integrationSlug,
   getAppPairs,
   getAllTemplates,
+  getIntegrationHubs,
+  getRelatedAutomations,
+  pluralize,
 } from '../../lib/templates';
 import { abs, path } from '../../lib/paths';
 
 export function getStaticPaths() {
-  const templates = getAllTemplates();
-  const integrationsCount: Record<string, number> = {};
-  
-  templates.forEach(t => {
-    t.integrations.forEach(i => {
-      integrationsCount[i] = (integrationsCount[i] || 0) + 1;
-    });
-  });
-  
-  return Object.entries(integrationsCount)
-    .filter(([_, count]) => count >= 1)
-    .map(([integration]) => ({
-      params: { integration: integrationSlug(integration) },
-      props: { integration },
-    }));
+  // Every integration with ≥1 template gets a hub (same list as the sitemap).
+  return getIntegrationHubs().map(({ slug }) => ({
+    params: { integration: slug },
+    props: { integration: slug },
+  }));
 }
 
 interface Props {
@@ -34,12 +28,14 @@ interface Props {
 }
 
 const { integration } = Astro.props;
-const templates = getAllTemplates().filter(t => t.integrations.includes(integration));
 const slug = integrationSlug(integration);
+const templates = getAllTemplates().filter(t =>
+  t.integrations.some(i => integrationSlug(i) === slug),
+);
 const displayName = formatIntegration(slug);
 const shareUrl = abs('/integrations/' + slug + '/');
 
-const pageTitle = displayName + ' automation templates';
+const pageTitle = `${displayName} ${pluralize(templates.length || 2, 'automation template')}`;
 
 const INTEGRATION_AEO_COPY: Record<string, string> = {
   'salesforce': 'Salesforce RevOps and CRM governance automations with approval gates before record writes. Score at-risk deals, sync to HubSpot with field mapping, log Outlook emails to the right record, post closed-won alerts to Slack or Microsoft Teams, and escalate cases to Jira. Each automation uses Ballet\'s native Salesforce connector with one-click OAuth, deterministic SOQL queries in code, and full run logs.',
@@ -52,6 +48,7 @@ const INTEGRATION_AEO_COPY: Record<string, string> = {
   'gmail': 'Gmail email automations with deterministic rule-based routing. Send dunning emails after payment failures, relay webhook alerts to email, and compose meeting prep briefs. Each automation uses Ballet\'s native Gmail connector with one-click OAuth and approval gates before sending.',
   'google-calendar': 'Google Calendar meeting automations with context-aware prep briefs. Generate meeting prep notes from CRM data, attendee research, and recent activity. Each automation uses Ballet\'s native Google Calendar connector with one-click OAuth.',
   'google-sheets': 'Google Sheets reporting automations with deterministic data exports. Generate weekly pipeline reports from HubSpot and incident response sheets from Zendesk. Each automation uses Ballet\'s native Google Sheets connector with one-click OAuth and structured row-by-row writes.',
+  'google-drive': 'Google Drive document automations with deterministic file handling and approval gates. Read source docs, generate deliverables, and write results back with a full step-level run log. Each automation uses Ballet\'s native Google Drive connector with one-click OAuth.',
   'freshdesk': 'Freshdesk support triage and SLA monitoring automations. Alert on SLA breaches and summarize ticket threads with AI. Each automation uses Ballet\'s native Freshdesk connector with one-click OAuth and approval gates before posting alerts.',
   'microsoft-teams': 'Microsoft Teams notification and collaboration automations as a code-transparent alternative to Power Automate. Post Salesforce and HubSpot deal updates as Adaptive Cards, create deal rooms on closed won, route SharePoint approvals, and gate discount requests. Teams calls use custom HTTP through Microsoft Graph with listed permissions and full run logs.',
   'sharepoint': 'SharePoint document and list automations with deterministic mapping and durable approval trails. Route new documents for Teams approval, create list items from Salesforce orders, and keep an audit log of every write. SharePoint calls use custom HTTP through Microsoft Graph with listed permissions.',
@@ -63,10 +60,20 @@ const INTEGRATION_AEO_COPY: Record<string, string> = {
   'onedrive': 'OneDrive file automations as a code-transparent alternative to Power Automate. Match signed contracts to Salesforce opportunities by filename and extract terms with AI before an approval-gated writeback. Each automation uses Ballet\'s native OneDrive connector with one-click OAuth.',
 };
 
-const pageDescription = INTEGRATION_AEO_COPY[slug] ?? 
-  `${templates.length} ${displayName} automation templates with deterministic steps, approval gates, and full run logs.`;
+const pageDescription = INTEGRATION_AEO_COPY[slug] ??
+  `${formatCountPhrase(templates.length, `${displayName} automation template`)} with deterministic steps, approval gates, and full run logs.`;
 
-const relevantPairs = getAppPairs().filter(p => 
+const hubIntroCount = formatCountPhrase(
+  templates.length,
+  `${displayName} automation template`,
+);
+
+const relatedAutomations = getRelatedAutomations(templates, {
+  minTotal: 3,
+  preferIntegration: slug,
+});
+
+const relevantPairs = getAppPairs().filter(p =>
   p.source === slug || p.target === slug
 );
 
@@ -125,16 +132,20 @@ const jsonLd = {
 
         <div class="hub-title-row">
           <AppGlyph app={integration} size={40} />
-          <h1 class="hub-h1">{displayName} automation templates</h1>
+          <h1 class="hub-h1">{displayName} {pluralize(templates.length || 2, 'automation template')}</h1>
         </div>
-        
+
         <p class="hub-answer">
-          Ballet runs {templates.length} {displayName} automation templates with deterministic steps, AI only at decision or extraction points, human approval gates before writes or sends, and a full step-level run log. Every automation is readable TypeScript code you can edit before you publish.
+          Ballet runs {hubIntroCount} with deterministic steps, AI only at decision or extraction points, human approval gates before writes or sends, and a full step-level run log. Every automation is readable TypeScript code you can edit before you publish.
         </p>
       </header>
 
       <section class="templates-section">
-        <h2 class="section-h2">All {displayName} automation templates</h2>
+        <h2 class="section-h2">
+          {templates.length === 1
+            ? `The ${displayName} automation template`
+            : `All ${displayName} automation templates`}
+        </h2>
         <div class="templates-grid">
           {templates.map(template => {
             const extraCount = template.integrations.length - 3;
@@ -167,6 +178,43 @@ const jsonLd = {
           })}
         </div>
       </section>
+
+      {relatedAutomations.length > 0 && (
+        <section class="templates-section">
+          <h2 class="section-h2">Related automations</h2>
+          <div class="templates-grid">
+            {relatedAutomations.map(template => {
+              const extraCount = template.integrations.length - 3;
+              return (
+                <article class="template-card">
+                  <a href={path('/' + template.id + '/')} class="template-link">
+                    <div class="template-head">
+                      <h3 class="template-title">{template.title}</h3>
+                      <span class="template-category">{template.useCaseLabel}</span>
+                    </div>
+                    <p class="template-summary">{template.summary}</p>
+                    <div class="template-meta">
+                      <div class="template-integrations">
+                        {template.integrations.slice(0, 3).map(intg => (
+                          <span class="template-integration-chip">
+                            <AppGlyph app={intg} size={12} />
+                            <span>{formatIntegration(integrationSlug(intg))}</span>
+                          </span>
+                        ))}
+                        {extraCount > 0 && (
+                          <span class="template-integration-chip">
+                            +{extraCount}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  </a>
+                </article>
+              );
+            })}
+          </div>
+        </section>
+      )}
 
       {relevantPairs.length > 0 && (
         <section class="app-pairs-section">

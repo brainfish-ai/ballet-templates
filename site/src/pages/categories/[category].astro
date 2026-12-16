@@ -1,0 +1,327 @@
+---
+import Base from '../../layouts/Base.astro';
+import SiteHeader from '../../components/SiteHeader.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
+import Icon from '../../components/Icon.astro';
+import AppGlyph from '../../components/AppGlyph.astro';
+import {
+  getAllTemplates,
+  getCategoryPages,
+  getRelatedAutomations,
+  USE_CASES,
+  formatIntegration,
+  formatCountPhrase,
+  integrationSlug,
+  pluralize,
+  type TemplateDetail,
+} from '../../lib/templates';
+import { abs, path } from '../../lib/paths';
+
+export function getStaticPaths() {
+  return getCategoryPages().map(({ id }) => ({
+    params: { category: id },
+    props: { category: id },
+  }));
+}
+
+interface Props {
+  category: string;
+}
+
+const { category } = Astro.props;
+const useCase = USE_CASES.find(u => u.id === category);
+const templates = getAllTemplates().filter(t => t.useCase === category);
+const label = useCase?.label ?? category;
+const shareUrl = abs(`/categories/${category}/`);
+
+const pageTitle = `${label} ${pluralize(templates.length || 2, 'automation template')}`;
+const pageDescription = `${formatCountPhrase(templates.length, `Ballet ${label.toLowerCase()} automation template`)} with deterministic steps, approval gates, and full run logs. Import to Ballet and run in minutes.`;
+const hubIntroCount = formatCountPhrase(
+  templates.length,
+  `${label.toLowerCase()} automation template`,
+);
+const relatedAutomations = getRelatedAutomations(templates, {
+  minTotal: 3,
+  preferUseCases: [category],
+});
+
+const jsonLd = {
+  breadcrumb: {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      {
+        '@type': 'ListItem',
+        position: 1,
+        name: 'Templates',
+        item: abs('/'),
+      },
+      {
+        '@type': 'ListItem',
+        position: 2,
+        name: label,
+        item: shareUrl,
+      },
+    ],
+  },
+  itemList: {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name: pageTitle,
+    numberOfItems: templates.length,
+    itemListElement: templates.map((t: TemplateDetail, idx: number) => ({
+      '@type': 'ListItem',
+      position: idx + 1,
+      name: t.title,
+      url: abs('/' + t.id + '/'),
+    })),
+  },
+};
+---
+
+<Base
+  title={`${pageTitle} | Ballet`}
+  description={pageDescription}
+  ogType="website"
+>
+  <Fragment slot="head">
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd.breadcrumb)} />
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd.itemList)} />
+  </Fragment>
+
+  <SiteHeader showBackToCatalog />
+
+  <main id="main" class="hub-main">
+    <div class="wrap hub-wrap">
+      <header class="hub-header">
+        <p class="hub-eyebrow">
+          <a href={path('/')} class="eyebrow-link">Templates</a>
+          <span class="eyebrow-sep">/</span>
+          <span>Category</span>
+        </p>
+
+        <div class="hub-title-row">
+          {useCase && (
+            <div class="hub-icon" style={`background: ${useCase.accent}18; color: ${useCase.accent}`}>
+              <Icon name={useCase.icon as any} size={22} />
+            </div>
+          )}
+          <h1 class="hub-h1">{label} {pluralize(templates.length || 2, 'automation template')}</h1>
+        </div>
+
+        <p class="hub-answer">
+          Ballet runs {hubIntroCount} with deterministic steps, AI only at decision or extraction points, human approval gates before writes or sends, and a full step-level run log. Every automation is readable TypeScript code you can edit before you publish.
+        </p>
+      </header>
+
+      <section class="templates-section">
+        <h2 class="section-h2">
+          {templates.length === 1
+            ? `The ${label.toLowerCase()} automation template`
+            : `All ${label.toLowerCase()} templates`}
+        </h2>
+        <div class="templates-grid">
+          {templates.map(template => {
+            const extraCount = template.integrations.length - 3;
+            return (
+              <article class="template-card">
+                <a href={path('/' + template.id + '/')} class="template-link">
+                  <div class="template-head">
+                    <h3 class="template-title">{template.title}</h3>
+                  </div>
+                  <p class="template-summary">{template.summary}</p>
+                  <div class="template-meta">
+                    <div class="template-integrations">
+                      {template.integrations.slice(0, 3).map(intg => (
+                        <span class="template-integration-chip">
+                          <AppGlyph app={intg} size={12} />
+                          <span>{formatIntegration(integrationSlug(intg))}</span>
+                        </span>
+                      ))}
+                      {extraCount > 0 && (
+                        <span class="template-integration-chip">+{extraCount}</span>
+                      )}
+                    </div>
+                  </div>
+                </a>
+              </article>
+            );
+          })}
+        </div>
+      </section>
+
+      {relatedAutomations.length > 0 && (
+        <section class="templates-section">
+          <h2 class="section-h2">Related automations</h2>
+          <div class="templates-grid">
+            {relatedAutomations.map(template => {
+              const extraCount = template.integrations.length - 3;
+              return (
+                <article class="template-card">
+                  <a href={path('/' + template.id + '/')} class="template-link">
+                    <div class="template-head">
+                      <h3 class="template-title">{template.title}</h3>
+                    </div>
+                    <p class="template-summary">{template.summary}</p>
+                    <div class="template-meta">
+                      <div class="template-integrations">
+                        {template.integrations.slice(0, 3).map(intg => (
+                          <span class="template-integration-chip">
+                            <AppGlyph app={intg} size={12} />
+                            <span>{formatIntegration(integrationSlug(intg))}</span>
+                          </span>
+                        ))}
+                        {extraCount > 0 && (
+                          <span class="template-integration-chip">+{extraCount}</span>
+                        )}
+                      </div>
+                    </div>
+                  </a>
+                </article>
+              );
+            })}
+          </div>
+        </section>
+      )}
+    </div>
+  </main>
+
+  <SiteFooter compact />
+</Base>
+
+<style>
+  .hub-main {
+    padding: 24px 0 48px;
+  }
+
+  .hub-wrap {
+    max-width: 1200px;
+  }
+
+  .hub-header {
+    margin-bottom: 40px;
+  }
+
+  .hub-eyebrow {
+    margin: 0 0 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11.5px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted-2);
+  }
+
+  .eyebrow-link {
+    color: var(--brand-soft);
+    text-decoration: none;
+  }
+
+  .eyebrow-link:hover {
+    text-decoration: underline;
+  }
+
+  .eyebrow-sep {
+    opacity: 0.5;
+  }
+
+  .hub-title-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 14px;
+  }
+
+  .hub-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+
+  .hub-h1 {
+    margin: 0;
+    font-size: clamp(1.6rem, 2.4vw, 2.1rem);
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+  }
+
+  .hub-answer {
+    margin: 0;
+    max-width: 62ch;
+    font-size: 15.5px;
+    line-height: 1.55;
+    color: var(--muted);
+  }
+
+  .section-h2 {
+    margin: 0 0 16px;
+    font-size: 1.15rem;
+    letter-spacing: -0.01em;
+  }
+
+  .templates-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 14px;
+  }
+
+  .template-card {
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--surface);
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .template-card:hover {
+    border-color: color-mix(in srgb, var(--brand) 35%, var(--line));
+    box-shadow: 0 8px 24px rgba(27, 22, 49, 0.06);
+  }
+
+  .template-link {
+    display: block;
+    padding: 16px;
+    text-decoration: none;
+    color: inherit;
+    height: 100%;
+  }
+
+  .template-head {
+    margin-bottom: 8px;
+  }
+
+  .template-title {
+    margin: 0;
+    font-size: 15.5px;
+    line-height: 1.35;
+    letter-spacing: -0.01em;
+  }
+
+  .template-summary {
+    margin: 0 0 12px;
+    font-size: 13.5px;
+    line-height: 1.45;
+    color: var(--muted);
+  }
+
+  .template-integrations {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .template-integration-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: var(--wash);
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+</style>
