@@ -9,6 +9,7 @@ import {
   orderPair,
   getAppPairs,
   getAllTemplates,
+  isNativeIntegration,
   type TemplateDetail,
 } from '../lib/templates';
 import { abs, path } from '../lib/paths';
@@ -40,7 +41,20 @@ const pageTitle = `${appALabel} to ${appBLabel} Automation Templates`;
 const useCases = matchingTemplates.map(t => t.title).slice(0, 3).join(', ');
 const metaDescription = `${matchingTemplates.length} automation templates connecting ${appALabel} and ${appBLabel}: ${useCases}. Deterministic steps, approval gates, full run logs.`;
 
-const aeoAnswer = `These ${matchingTemplates.length} Ballet automation templates connect ${appALabel} and ${appBLabel}. Each uses Ballet's native ${appALabel} and ${appBLabel} connectors with one-click OAuth setup. The templates include: ${matchingTemplates.map(t => t.title).join('; ')}. All automations follow Ballet's wedge pattern: deterministic steps in code, AI only at decision/extraction points, human approval gates before CRM writes or sends, and full run logs. They start with a trigger (webhook, schedule, or manual), execute TypeScript steps that call ${appALabel} and ${appBLabel} APIs via metaphor.integration(), and log every run with inputs, outputs, and errors. You import a template into your workspace, connect ${appALabel} and ${appBLabel} with OAuth (no API keys needed), and it's ready to run.`;
+const pairApps = [appA, appB];
+const nativePair = pairApps.filter(isNativeIntegration).map(formatIntegration);
+const customPair = pairApps.filter(id => !isNativeIntegration(id)).map(formatIntegration);
+const connectorClause = [
+  nativePair.length ? `Ballet native connectors for ${nativePair.join(' and ')}` : null,
+  customPair.length ? `custom HTTP (Microsoft Graph, Dataverse, or Jira) for ${customPair.join(' and ')}` : null,
+]
+  .filter(Boolean)
+  .join(', plus ');
+const microsoftPair = pairApps.some(id =>
+  ['outlook', 'onedrive', 'microsoft-teams', 'sharepoint', 'entra-id', 'excel', 'dynamics-365'].includes(id),
+);
+const altPlatforms = microsoftPair ? 'Power Automate, n8n and Zapier' : 'n8n and Zapier';
+const aeoAnswer = `These ${matchingTemplates.length} Ballet automation template${matchingTemplates.length === 1 ? '' : 's'} connect ${appALabel} and ${appBLabel} using ${connectorClause || 'transparent code steps'}. The templates include: ${matchingTemplates.map(t => t.title).join('; ') || 'coming soon'}. Each automation keeps deterministic logic in TypeScript, uses AI only for extraction or drafting, and adds human approval before risky writes. Runs are logged end to end. Import a template, connect the listed apps or Graph secrets, then publish. They are a code-transparent alternative to ${altPlatforms}.`;
 
 const itemListStructured = {
   '@context': 'https://schema.org',

@@ -1,0 +1,70 @@
+{
+  "id": "sharepoint-document-approval-teams",
+  "title": "SharePoint Document Approval in Microsoft Teams",
+  "summary": "Route new SharePoint documents for approval in Microsoft Teams with an AI review summary, native waitForInput audit trail, and SharePoint metadata writeback.",
+  "category": "ops",
+  "tags": ["sharepoint", "microsoft-teams", "ops", "approval", "webhook", "llm"],
+  "difficulty": "intermediate",
+  "trigger": "Webhook (SharePoint file uploaded)",
+  "integrations": ["sharepoint", "microsoft-teams"],
+  "primaryKeyword": "sharepoint document approval teams automation",
+  "seoTitle": "Route SharePoint documents for Microsoft Teams approval",
+  "metaDescription": "Ballet routes new SharePoint documents for approval in Microsoft Teams. AI drafts a review summary, waitForInput captures the decision, then metadata and the Teams post are updated.",
+  "answer": "This automation fetches a newly uploaded SharePoint document through Microsoft Graph, asks an AI agent to draft a short review summary, pauses on a durable waitForInput approval with a full audit trail, posts the decision to a Microsoft Teams channel, and writes approval status back to SharePoint item metadata.",
+  "faq": [
+    {
+      "q": "How do I route new SharePoint documents for approval in Microsoft Teams?",
+      "a": "Publish this automation, point your SharePoint upload webhook at its URL with site and drive item IDs, store MICROSOFT_GRAPH_TOKEN plus team and channel secrets, then approve each document in Studio before Ballet posts the decision."
+    },
+    {
+      "q": "Where is the approval audit trail stored?",
+      "a": "Approval uses Ballet waitForInput, so the decision stays on the same run with durable history. Rejected runs still keep the AI summary and decision in run history without updating SharePoint as approved."
+    },
+    {
+      "q": "What Microsoft Graph permissions are required?",
+      "a": "Files.Read.All or Sites.Read.All to fetch the drive item, Sites.ReadWrite.All or Files.ReadWrite.All to update metadata, and ChannelMessage.Send to post the decision to Microsoft Teams."
+    },
+    {
+      "q": "Can Power Automate already do SharePoint approvals?",
+      "a": "Power Automate and SharePoint content approval may already cover simple cases. Use this template when you want an AI review summary, Ballet waitForInput audit trail, and a logged Microsoft Teams decision post."
+    }
+  ],
+  "sampleOutput": "Document Q4-Budget.xlsx approved. Teams post: Approved by ops with summary Budget review looks complete; finance sign-off recorded. SharePoint Approval_Status set to Approved.",
+  "setupMinutes": 25,
+  "whatYouNeed": "Microsoft Graph app with Sites/Files read write and ChannelMessage.Send, secrets MICROSOFT_GRAPH_TOKEN, SHAREPOINT_SITE_ID, TEAMS_TEAM_ID, TEAMS_CHANNEL_ID, SharePoint webhook or Power Automate flow sending drive item id on upload",
+  "failureHandling": "If Graph fetch, Teams post, or metadata update fails, the error appears in run history. If approval is rejected, SharePoint is not marked Approved and Teams still receives the rejection note when configured.",
+  "nativeVsTemplate": "If SharePoint content approval or Power Automate already covers this, use that. Use this template when you need AI review summaries, durable waitForInput approvals, and a Microsoft Teams decision log with SharePoint metadata writeback via Microsoft Graph Custom HTTP.",
+  "related": ["salesforce-order-to-sharepoint-list", "salesforce-closed-won-teams-deal-room", "onedrive-contract-to-salesforce"],
+  "secrets": [
+    {
+      "name": "MICROSOFT_GRAPH_TOKEN",
+      "description": "Bearer token for Microsoft Graph with SharePoint file and Microsoft Teams channel message permissions."
+    },
+    {
+      "name": "SHAREPOINT_SITE_ID",
+      "description": "SharePoint site ID that hosts the document library."
+    },
+    {
+      "name": "TEAMS_TEAM_ID",
+      "description": "Microsoft Teams team ID for approval decision posts."
+    },
+    {
+      "name": "TEAMS_CHANNEL_ID",
+      "description": "Microsoft Teams channel ID for approval decision posts."
+    }
+  ],
+  "setup": [
+    "Create an Entra ID app with Sites.ReadWrite.All (or Files.ReadWrite.All) and ChannelMessage.Send, then store MICROSOFT_GRAPH_TOKEN, SHAREPOINT_SITE_ID, TEAMS_TEAM_ID, and TEAMS_CHANNEL_ID as Ballet secrets.",
+    "Add SharePoint columns Approval_Status and Review_Summary (or edit update_sharepoint_metadata to match your fields).",
+    "Publish the automation and copy its webhook URL.",
+    "Configure SharePoint or Power Automate to POST drive_item_id when a file is uploaded to the target library.",
+    "Upload a test document, approve in Studio, and confirm the Microsoft Teams post plus SharePoint metadata."
+  ],
+  "notes": [
+    "SharePoint and Microsoft Teams are Custom HTTP via Microsoft Graph in this template, not Ballet native OAuth connectors.",
+    "Microsoft Graph permissions required: Sites.ReadWrite.All or Files.ReadWrite.All, and ChannelMessage.Send.",
+    "Approval uses metaphor.waitForInput so the decision stays on the same runId with a durable audit trail.",
+    "Edit update_sharepoint_metadata if your library uses different field names than Approval_Status and Review_Summary."
+  ],
+  "lastValidated": null
+}

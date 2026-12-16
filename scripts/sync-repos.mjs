@@ -113,7 +113,7 @@ function baseTokens(extra = {}) {
     join(dest, 'README.md'),
     fill(readFileSync(join(root, 'starters', starterName, 'README.md'), 'utf8'), tokens),
   );
-  const description = 'GitHub template repository for publishing Ballet playbook templates with a one-click import button.';
+  const description = 'GitHub template repository for publishing Ballet automation templates with a one-click import button.';
   writeSettings(dest, {
     description,
     topics: ['ai-agents', 'workflow-automation', 'playbook-templates', 'template-repository', 'ballet'],
@@ -145,12 +145,12 @@ function baseTokens(extra = {}) {
 }
 
 writeSettings(root, {
-  description: 'Importable Ballet playbook templates for support, sales, ops and MCP workflows.',
+  description: 'Importable Ballet automation templates for support, sales, ops, IT Ops, security and MCP workflows.',
   topics: repos.hubTopics,
 });
 writeSocialPreview(join(root, 'assets', 'social-preview'), {
   title: 'Ballet Templates',
-  tagline: 'Importable playbook templates for support, sales, ops and MCP workflows.',
+  tagline: 'Importable automation templates for support, sales, ops, IT Ops, security and MCP workflows.',
 });
 
 console.log(`\nSynced 2 repos into ${out} (import mode: ${importMode}, ref: ${ref}).`);

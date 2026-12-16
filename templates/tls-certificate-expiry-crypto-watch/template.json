@@ -1,0 +1,50 @@
+{
+  "id": "tls-certificate-expiry-crypto-watch",
+  "title": "TLS Certificate Expiry and Crypto Inventory Watch",
+  "summary": "Scan host TLS certificates with deterministic checks, build a crypto inventory, and alert Slack when certificates expire within N days. No AI required.",
+  "category": "security",
+  "tags": ["security", "tls", "certificate", "expiry", "crypto-inventory", "slack", "manual"],
+  "difficulty": "beginner",
+  "trigger": "Manual run (add a schedule in Studio)",
+  "integrations": ["slack_bot"],
+  "primaryKeyword": "tls certificate expiry monitoring automation",
+  "seoTitle": "Alert before TLS certificates expire",
+  "metaDescription": "Ballet probes host certificates with deterministic TLS checks, builds a crypto inventory, and posts Slack alerts for certs expiring within N days.",
+  "answer": "This automation takes a list of hosts, opens TLS connections to read peer certificate expiry and crypto details with fixed pass or fail rules, builds an inventory table, and posts Slack alerts for certificates expiring within the configured day threshold. There is no AI agent; every check is deterministic and logged.",
+  "faq": [
+    {
+      "q": "How do I get alerted before TLS certificates expire and keep a crypto inventory?",
+      "a": "Run this automation with your host list and expiry_days_threshold. Ballet probes each host on port 443, builds an inventory, and posts Slack alerts for certificates inside the threshold."
+    },
+    {
+      "q": "Does this use AI?",
+      "a": "No. Pass and fail checks are pure deterministic TLS probes and date math. That keeps expiry alerting auditable next to the post-quantum readiness cluster."
+    },
+    {
+      "q": "How do I run it on a schedule?",
+      "a": "Keep the trigger as manual and attach a schedule in Studio, for example daily. Each run stands alone and posts only hosts that match the alert rule."
+    },
+    {
+      "q": "How does this relate to pqc-readiness-check?",
+      "a": "pqc-readiness-check focuses on hybrid ML-KEM readiness. This template watches classical certificate expiry and a simple crypto inventory so the security cluster covers both readiness and operational expiry."
+    }
+  ],
+  "sampleOutput": "Slack #security: 2 certificates expire within 30 days: api.example.com (12 days, TLS 1.3, ECDSA), www.example.com (27 days, TLS 1.2, RSA). Inventory: 8 hosts scanned, 0 probe failures.",
+  "setupMinutes": 10,
+  "whatYouNeed": "Slack Bot integration connected, list of hostnames to scan, Slack channel id",
+  "failureHandling": "Hosts that fail DNS or TLS are marked failed in the inventory and do not block other hosts. Slack errors stop the run and appear in run history.",
+  "nativeVsTemplate": "If your CDN or cert manager already emails expiry notices, use that. Use this template when you want a multi-host inventory in Ballet with Slack alerts and transparent pass or fail rules.",
+  "related": ["pqc-readiness-check"],
+  "secrets": [],
+  "setup": [
+    "Connect the Slack Bot integration in Ballet once.",
+    "Run with a hosts array, slack_channel, and expiry_days_threshold (default 30).",
+    "Confirm Slack alerts for near-expiry certificates and review the inventory in run output.",
+    "Add a schedule in Studio for recurring scans."
+  ],
+  "notes": [
+    "Probes use rejectUnauthorized false so expiry is still reported for hosts with currently invalid trust chains.",
+    "Private or blocked addresses are not probed and are marked blocked in the inventory."
+  ],
+  "lastValidated": null
+}

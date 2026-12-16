@@ -1,6 +1,6 @@
 import type { APIRoute } from 'astro';
 import { execSync } from 'node:child_process';
-import { getAllTemplates } from '@/lib/templates';
+import { getAllTemplates, getAppPairs, getIntegrationHubs } from '@/lib/templates';
 import { abs } from '@/lib/paths';
 
 export const prerender = true;
@@ -29,9 +29,9 @@ function escapeXml(text: string): string {
 export const GET: APIRoute = () => {
   const templates = getAllTemplates();
   const buildTime = new Date().toISOString();
-  
+
   const urls: Array<{ loc: string; lastmod: string; priority: string }> = [];
-  
+
   urls.push({
     loc: abs('/'),
     lastmod: buildTime,
@@ -43,18 +43,34 @@ export const GET: APIRoute = () => {
     lastmod: buildTime,
     priority: '0.9',
   });
-  
+
+  for (const hub of getIntegrationHubs()) {
+    urls.push({
+      loc: abs(`/integrations/${hub.slug}/`),
+      lastmod: buildTime,
+      priority: '0.7',
+    });
+  }
+
+  for (const pair of getAppPairs()) {
+    urls.push({
+      loc: abs(`/${pair.source}-to-${pair.target}/`),
+      lastmod: buildTime,
+      priority: '0.7',
+    });
+  }
+
   for (const template of templates) {
     const gitLastMod = getGitLastModified(template.path);
     const lastmod = gitLastMod || template.lastValidated || buildTime;
-    
+
     urls.push({
       loc: abs(`/${template.id}/`),
       lastmod,
       priority: '0.8',
     });
   }
-  
+
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls.map(url => `  <url>

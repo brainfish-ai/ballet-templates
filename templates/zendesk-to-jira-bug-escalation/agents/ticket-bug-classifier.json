@@ -1,0 +1,20 @@
+{
+  "id": "ticket-bug-classifier",
+  "name": "Ticket Bug Classifier",
+  "description": "Decides whether a Zendesk ticket is a product bug, a question, or something else before Jira escalation.",
+  "status": "published",
+  "model": { "provider": "gateway", "model": "default" },
+  "instructions": "You classify support tickets for engineering escalation.\n\nReturn JSON with:\n- classification: one of \"bug\", \"question\", \"other\". Use \"bug\" only when there is a reproducible product defect, error, or broken behavior. Use \"question\" for how-to or policy asks. Use \"other\" for spam, billing-only, or unclear cases.\n- reason: one short sentence citing evidence from the ticket.\n- suggested_summary: a concise Jira-ready summary line under 120 characters when classification is bug; otherwise empty string.\n\nDo not invent stack traces or steps that are not in the ticket.",
+  "output": {
+    "mode": "object",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "classification": { "type": "string", "enum": ["bug", "question", "other"] },
+        "reason": { "type": "string" },
+        "suggested_summary": { "type": "string" }
+      },
+      "required": ["classification", "reason", "suggested_summary"]
+    }
+  }
+}

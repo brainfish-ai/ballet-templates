@@ -1,0 +1,114 @@
+apiVersion: metaphor.run/v1
+kind: Playbook
+metadata:
+  id: entra-id-offboarding-access-revocation
+  name: Microsoft Entra ID Offboarding Access Revocation
+  description: Disable Microsoft Entra ID sign-in, revoke sessions, remove groups, approve before delete, notify the manager in Outlook, and post Teams evidence.
+spec:
+  trigger:
+    type: manual
+  inputSchema:
+    type: object
+    properties:
+      user_principal_name:
+        type: string
+        description: Departing user principal name (optional if user_id is set)
+      user_id:
+        type: string
+        description: Microsoft Entra ID object ID (optional if user_principal_name is set)
+      manager_email:
+        type: string
+        description: Optional override for manager notification email
+      delete_after_approval:
+        type: boolean
+        description: Whether deletion should be offered during approval (default true)
+    required: []
+  steps:
+    - id: fetch_user
+      type: code
+      language: typescript
+      codeFile: steps/fetch_user.ts
+      description: Fetch the Microsoft Entra ID user and manager details for offboarding.
+      friendlyMessage: Fetching Entra ID user
+      input:
+        user_principal_name: "{{ flow.input.user_principal_name }}"
+        user_id: "{{ flow.input.user_id }}"
+        manager_email: "{{ flow.input.manager_email }}"
+      output:
+        variable: result
+        format: json
+    - id: disable_sign_in
+      type: code
+      language: typescript
+      codeFile: steps/disable_sign_in.ts
+      description: Disable Microsoft Entra ID sign-in and log the revocation evidence.
+      friendlyMessage: Disabling sign-in
+      input:
+        user: "{{ steps.fetch_user.output.user }}"
+      output:
+        variable: result
+        format: json
+    - id: revoke_sessions
+      type: code
+      language: typescript
+      codeFile: steps/revoke_sessions.ts
+      description: Revoke Microsoft Entra ID refresh tokens and sign-in sessions.
+      friendlyMessage: Revoking sessions
+      input:
+        user: "{{ steps.fetch_user.output.user }}"
+      output:
+        variable: result
+        format: json
+    - id: remove_group_memberships
+      type: code
+      language: typescript
+      codeFile: steps/remove_group_memberships.ts
+      description: Remove the user from Microsoft Entra ID group memberships and log each removal.
+      friendlyMessage: Removing group memberships
+      input:
+        user: "{{ steps.fetch_user.output.user }}"
+      output:
+        variable: result
+        format: json
+    - id: approval_before_delete
+      type: code
+      language: typescript
+      codeFile: steps/approval_before_delete.ts
+      description: Review revocation evidence and approve or reject hard delete.
+      friendlyMessage: Waiting for delete approval
+      input:
+        user: "{{ steps.fetch_user.output.user }}"
+        disable: "{{ steps.disable_sign_in.output.evidence }}"
+        sessions: "{{ steps.revoke_sessions.output.evidence }}"
+        groups: "{{ steps.remove_group_memberships.output.evidence }}"
+        delete_after_approval: "{{ flow.input.delete_after_approval }}"
+      output:
+        variable: result
+        format: json
+    - id: notify_manager_outlook
+      type: code
+      language: typescript
+      codeFile: steps/notify_manager_outlook.ts
+      description: Draft an offboarding summary with AI and email the manager through Microsoft Outlook.
+      friendlyMessage: Notifying manager
+      input:
+        user: "{{ steps.fetch_user.output.user }}"
+        evidence_pack: "{{ steps.approval_before_delete.output.evidence_pack }}"
+        approval: "{{ steps.approval_before_delete.output.approval }}"
+      output:
+        variable: result
+        format: json
+    - id: post_teams_evidence
+      type: code
+      language: typescript
+      codeFile: steps/post_teams_evidence.ts
+      description: Post the offboarding evidence Adaptive Card to Microsoft Teams.
+      friendlyMessage: Posting Teams evidence
+      input:
+        user: "{{ steps.fetch_user.output.user }}"
+        evidence_pack: "{{ steps.approval_before_delete.output.evidence_pack }}"
+        approval: "{{ steps.approval_before_delete.output.approval }}"
+        notify: "{{ steps.notify_manager_outlook.output.notify }}"
+      output:
+        variable: result
+        format: json

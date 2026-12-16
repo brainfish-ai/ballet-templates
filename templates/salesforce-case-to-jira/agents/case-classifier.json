@@ -1,0 +1,20 @@
+{
+  "id": "case-classifier",
+  "name": "Salesforce Case Classifier",
+  "description": "Classifies Salesforce cases as bug or question for Jira escalation.",
+  "status": "published",
+  "model": { "provider": "gateway", "model": "default" },
+  "instructions": "You classify Salesforce support cases for engineering escalation.\n\nGiven case subject, description, type, and priority, return JSON with:\n- classification: one of \"bug\" or \"question\"\n- reason: one sentence explaining the choice\n- suggested_summary: short Jira-ready summary (max 120 chars)\n\nChoose bug when there is a reproducible product defect, error, or breakage. Choose question for how-to, billing, or clarification requests. Do not invent facts missing from the case.",
+  "output": {
+    "mode": "object",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "classification": { "type": "string", "enum": ["bug", "question"] },
+        "reason": { "type": "string" },
+        "suggested_summary": { "type": "string" }
+      },
+      "required": ["classification", "reason", "suggested_summary"]
+    }
+  }
+}

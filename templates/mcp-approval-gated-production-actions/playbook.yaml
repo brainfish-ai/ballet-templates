@@ -1,0 +1,100 @@
+apiVersion: metaphor.run/v1
+kind: Playbook
+metadata:
+  id: mcp-approval-gated-production-actions
+  name: MCP Approval-Gated Production Actions
+  description: Read a Slack request through MCP, draft a Linear change, wait for human approval, then create or update Linear only if approved; otherwise log the denial.
+spec:
+  trigger:
+    type: manual
+  inputSchema:
+    type: object
+    properties:
+      channel_id:
+        type: string
+        description: Slack channel id of the request thread
+      thread_ts:
+        type: string
+        description: Timestamp of the thread parent message
+      team:
+        type: string
+        description: Linear team name or key
+      approver_name:
+        type: string
+        description: Named approver shown in the waitForInput prompt
+      existing_issue_id:
+        type: string
+        description: Optional Linear issue id to update instead of create
+    required:
+      - channel_id
+      - thread_ts
+      - team
+      - approver_name
+  steps:
+    - id: read_slack_request
+      type: code
+      language: typescript
+      codeFile: steps/read_slack_request.ts
+      description: Read the Slack thread through the Slack MCP server.
+      friendlyMessage: Reading the Slack request
+      input:
+        channel_id: "{{ flow.input.channel_id }}"
+        thread_ts: "{{ flow.input.thread_ts }}"
+      output:
+        variable: result
+        format: json
+    - id: draft_linear_change
+      type: code
+      language: typescript
+      codeFile: steps/draft_linear_change.ts
+      description: Draft a Linear issue title and description from the Slack request.
+      friendlyMessage: Drafting the Linear change
+      input:
+        thread: "{{ steps.read_slack_request.output.thread }}"
+      output:
+        variable: result
+        format: json
+    - id: approval
+      type: code
+      language: typescript
+      codeFile: steps/approval.ts
+      description: Wait for the named approver before any Linear MCP write.
+      friendlyMessage: Waiting for human approval
+      input:
+        draft: "{{ steps.draft_linear_change.output.draft }}"
+        approver_name: "{{ flow.input.approver_name }}"
+        team: "{{ flow.input.team }}"
+        existing_issue_id: "{{ flow.input.existing_issue_id }}"
+      output:
+        variable: result
+        format: json
+      routing:
+        hints:
+          - target: create_or_update_linear
+          - target: log_denial
+    - id: create_or_update_linear
+      type: code
+      language: typescript
+      codeFile: steps/create_or_update_linear.ts
+      description: Create or update the Linear issue through the Linear MCP server after approval.
+      friendlyMessage: Writing to Linear via MCP
+      input:
+        team: "{{ flow.input.team }}"
+        draft: "{{ steps.draft_linear_change.output.draft }}"
+        existing_issue_id: "{{ flow.input.existing_issue_id }}"
+        approval: "{{ steps.approval.output.decision }}"
+      output:
+        variable: result
+        format: json
+    - id: log_denial
+      type: code
+      language: typescript
+      codeFile: steps/log_denial.ts
+      description: Log a denial without calling Linear MCP.
+      friendlyMessage: Logging denial
+      input:
+        draft: "{{ steps.draft_linear_change.output.draft }}"
+        decision: "{{ steps.approval.output.decision }}"
+      output:
+        variable: result
+        format: json

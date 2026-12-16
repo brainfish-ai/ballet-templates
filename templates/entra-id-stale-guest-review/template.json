@@ -1,0 +1,74 @@
+{
+  "id": "entra-id-stale-guest-review",
+  "title": "Microsoft Entra ID Stale Guest Review",
+  "summary": "Find stale Microsoft Entra ID guest accounts by last sign-in, collect sponsor approval, remove approved guests, then write Microsoft Teams and SharePoint audit records.",
+  "category": "security",
+  "tags": ["entra-id", "sharepoint", "microsoft-teams", "security", "guest", "approval"],
+  "difficulty": "advanced",
+  "trigger": "Manual run with stale-days threshold",
+  "integrations": ["entra-id", "sharepoint", "microsoft-teams"],
+  "primaryKeyword": "entra id stale guest accounts cleanup",
+  "seoTitle": "Find and remove stale Microsoft Entra ID guest accounts",
+  "metaDescription": "Ballet lists stale Microsoft Entra ID guests by lastSignInDateTime, collects sponsor approval with waitForInput, removes approved guests, and writes Teams plus SharePoint audit logs.",
+  "answer": "This automation lists Microsoft Entra ID guest users whose lastSignInDateTime is older than a threshold, builds a review packet, waits for sponsor approval, removes only approved guests, posts a Microsoft Teams audit Adaptive Card, and appends the same audit row to a Microsoft SharePoint list. Sponsor approval is a native waitForInput step, so there are no long wait hacks.",
+  "faq": [
+    {
+      "q": "How do I find and remove stale Entra ID guest accounts with sponsor approval?",
+      "a": "Store MICROSOFT_GRAPH_TOKEN plus Microsoft Teams and Microsoft SharePoint secrets, run this automation with a stale_days threshold, then approve or reject each guest in Studio before removals run."
+    },
+    {
+      "q": "How is staleness calculated?",
+      "a": "The list_stale_guests step compares signInActivity.lastSignInDateTime to now minus stale_days. Guests with no recorded sign-in are treated as stale."
+    },
+    {
+      "q": "Can removals happen without approval?",
+      "a": "No. remove_approved_guests only deletes guests marked approved in the sponsor_approval reply."
+    },
+    {
+      "q": "What Microsoft Graph permissions are required?",
+      "a": "User.Read.All, AuditLog.Read.All, User.ReadWrite.All, Sites.ReadWrite.All, and ChannelMessage.Send. Store the token as MICROSOFT_GRAPH_TOKEN."
+    }
+  ],
+  "sampleOutput": "12 stale guests reviewed, 7 approved for removal, Teams audit posted, SharePoint audit list updated with 12 rows.",
+  "setupMinutes": 25,
+  "whatYouNeed": "Microsoft Graph app with User.Read.All, AuditLog.Read.All, User.ReadWrite.All, Sites.ReadWrite.All, and ChannelMessage.Send; secrets MICROSOFT_GRAPH_TOKEN, TEAMS_TEAM_ID, TEAMS_CHANNEL_ID, SHAREPOINT_SITE_ID, SHAREPOINT_LIST_ID",
+  "failureHandling": "If Microsoft Graph fails, the error appears in run history and removals stop. Guests are never deleted without an approved reply from sponsor_approval.",
+  "nativeVsTemplate": "If Microsoft Entra ID access reviews already cover guest cleanup, use that. Use this template when you want a deterministic last-sign-in threshold, native sponsor approval, and SharePoint plus Teams audit output by default.",
+  "related": ["entra-id-offboarding-access-revocation", "quarterly-user-access-review", "soc2-evidence-collection"],
+  "secrets": [
+    {
+      "name": "MICROSOFT_GRAPH_TOKEN",
+      "description": "Bearer token for Microsoft Graph with User.Read.All, AuditLog.Read.All, User.ReadWrite.All, Sites.ReadWrite.All, and ChannelMessage.Send."
+    },
+    {
+      "name": "TEAMS_TEAM_ID",
+      "description": "Microsoft Teams team ID for the guest review audit channel."
+    },
+    {
+      "name": "TEAMS_CHANNEL_ID",
+      "description": "Microsoft Teams channel ID where the audit Adaptive Card is posted."
+    },
+    {
+      "name": "SHAREPOINT_SITE_ID",
+      "description": "Microsoft SharePoint site ID that hosts the audit list."
+    },
+    {
+      "name": "SHAREPOINT_LIST_ID",
+      "description": "Microsoft SharePoint list ID used to append guest review audit rows."
+    }
+  ],
+  "setup": [
+    "Create an Entra ID app with User.Read.All, AuditLog.Read.All, User.ReadWrite.All, Sites.ReadWrite.All, and ChannelMessage.Send.",
+    "Store MICROSOFT_GRAPH_TOKEN, TEAMS_TEAM_ID, TEAMS_CHANNEL_ID, SHAREPOINT_SITE_ID, and SHAREPOINT_LIST_ID as Ballet secrets.",
+    "Create a SharePoint list with columns GuestUPN, DisplayName, LastSignIn, Decision, and ReviewedAt.",
+    "Run the automation with stale_days (default 90) and review the packet in Studio.",
+    "Confirm removals, the Microsoft Teams audit post, and SharePoint list rows."
+  ],
+  "notes": [
+    "Microsoft Graph permissions required: User.Read.All, AuditLog.Read.All, User.ReadWrite.All, Sites.ReadWrite.All, ChannelMessage.Send.",
+    "signInActivity requires AuditLog.Read.All. Without it, guests without lastSignInDateTime are treated as stale.",
+    "Sponsor approval uses metaphor.waitForInput. Do not add sleep loops or polling hacks.",
+    "All Entra ID, SharePoint and Microsoft Teams calls in this template use Microsoft Graph Custom HTTP."
+  ],
+  "lastValidated": null
+}

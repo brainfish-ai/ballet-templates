@@ -1,0 +1,66 @@
+{
+  "id": "entra-id-offboarding-access-revocation",
+  "title": "Microsoft Entra ID Offboarding Access Revocation",
+  "summary": "Disable Microsoft Entra ID sign-in, revoke sessions, remove groups, approve before delete, then notify the manager in Outlook and post evidence to Microsoft Teams.",
+  "category": "it-ops",
+  "tags": ["entra-id", "microsoft-teams", "outlook", "offboarding", "security", "approval", "llm"],
+  "difficulty": "advanced",
+  "trigger": "Manual run with user principal name or object ID",
+  "integrations": ["entra-id", "microsoft-teams", "outlook"],
+  "primaryKeyword": "entra id offboarding automation",
+  "seoTitle": "Automate Microsoft Entra ID offboarding and access revocation",
+  "metaDescription": "Ballet disables Microsoft Entra ID sign-in, revokes sessions, removes group memberships, requires approval before deletion, and logs every revocation step as evidence.",
+  "answer": "This automation fetches a Microsoft Entra ID user, disables sign-in, revokes refresh tokens and sessions, removes group memberships, waits for approval before optional deletion, emails the manager through Microsoft Outlook, and posts a Microsoft Teams evidence Adaptive Card. Every revocation step is logged so IT retains an audit trail.",
+  "faq": [
+    {
+      "q": "How do I automate Microsoft 365 offboarding and revoke access safely?",
+      "a": "Store MICROSOFT_GRAPH_TOKEN, TEAMS_TEAM_ID and TEAMS_CHANNEL_ID, connect Microsoft Outlook, then run this automation with the departing user's UPN or object ID. Approval is required before deletion."
+    },
+    {
+      "q": "What evidence is logged?",
+      "a": "Disable sign-in, session revocation, group removals, approval decision, Outlook notify and Microsoft Teams post are each written into the run history and summarised in the Teams evidence card."
+    },
+    {
+      "q": "Is the user deleted automatically?",
+      "a": "No. The approval_before_delete step must approve deletion. If rejected, the account stays disabled with sessions revoked and groups removed."
+    },
+    {
+      "q": "What Microsoft Graph permissions are required?",
+      "a": "User.ReadWrite.All, User.Read.All, Directory.Read.All, GroupMember.ReadWrite.All, and ChannelMessage.Send. Store the token as MICROSOFT_GRAPH_TOKEN."
+    }
+  ],
+  "sampleOutput": "User jordan.lee@contoso.com disabled, 3 sessions revoked, 4 groups removed, deletion approved, manager notified, Teams evidence posted.",
+  "setupMinutes": 25,
+  "whatYouNeed": "Microsoft Graph app with User.ReadWrite.All, Directory.Read.All, GroupMember.ReadWrite.All, and ChannelMessage.Send; secrets MICROSOFT_GRAPH_TOKEN, TEAMS_TEAM_ID, TEAMS_CHANNEL_ID; Outlook connected in Ballet",
+  "failureHandling": "If Microsoft Graph or Outlook fails, the error appears in run history and later steps stop. Deletion never runs without an explicit approval reply.",
+  "nativeVsTemplate": "If Microsoft Entra ID lifecycle workflows already revoke access for leavers, use that. Use this template when you need an approval gate before delete and a Teams evidence pack for every revocation step.",
+  "related": ["microsoft-365-employee-onboarding", "entra-id-stale-guest-review", "quarterly-user-access-review"],
+  "secrets": [
+    {
+      "name": "MICROSOFT_GRAPH_TOKEN",
+      "description": "Bearer token for Microsoft Graph with User.ReadWrite.All, Directory.Read.All, GroupMember.ReadWrite.All, and ChannelMessage.Send."
+    },
+    {
+      "name": "TEAMS_TEAM_ID",
+      "description": "Microsoft Teams team ID for the offboarding evidence channel."
+    },
+    {
+      "name": "TEAMS_CHANNEL_ID",
+      "description": "Microsoft Teams channel ID where the evidence Adaptive Card is posted."
+    }
+  ],
+  "setup": [
+    "Connect the Microsoft Outlook integration in Ballet once.",
+    "Create an Entra ID app with User.ReadWrite.All, Directory.Read.All, GroupMember.ReadWrite.All, and ChannelMessage.Send, then store MICROSOFT_GRAPH_TOKEN, TEAMS_TEAM_ID, and TEAMS_CHANNEL_ID as Ballet secrets.",
+    "Run the automation with user_principal_name or user_id for a departing employee.",
+    "Review the evidence packet and approve or reject deletion in Studio.",
+    "Confirm the manager Outlook note and Microsoft Teams evidence post."
+  ],
+  "notes": [
+    "Microsoft Graph permissions required: User.ReadWrite.All, User.Read.All, Directory.Read.All, GroupMember.ReadWrite.All, ChannelMessage.Send.",
+    "Outlook uses the native Ballet integration. Entra ID and Microsoft Teams use Microsoft Graph with MICROSOFT_GRAPH_TOKEN.",
+    "Soft-disable and revoke first. Hard delete only happens after approval_before_delete.",
+    "Keep the evidence Adaptive Card channel restricted to IT and security reviewers."
+  ],
+  "lastValidated": null
+}

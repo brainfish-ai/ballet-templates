@@ -1,0 +1,18 @@
+{
+  "id": "review-summary-writer",
+  "name": "Review Summary Writer",
+  "description": "Drafts a short review summary for SharePoint documents awaiting approval.",
+  "status": "published",
+  "model": { "provider": "gateway", "model": "default" },
+  "instructions": "You write concise document review summaries for operations approvers.\n\nGiven SharePoint document metadata (name, type, size, web URL, uploader when known), return JSON with:\n- review_summary: 2 to 3 sentences describing what the file appears to be, what an approver should verify, and any risk flags visible from metadata alone. Do not invent file contents you cannot see.\n\nKeep the tone factual and operational. Do not approve or reject the document yourself.",
+  "output": {
+    "mode": "object",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "review_summary": { "type": "string" }
+      },
+      "required": ["review_summary"]
+    }
+  }
+}

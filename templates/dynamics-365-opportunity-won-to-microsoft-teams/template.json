@@ -1,0 +1,87 @@
+{
+  "id": "dynamics-365-opportunity-won-to-microsoft-teams",
+  "title": "Dynamics 365 Opportunity Won to Microsoft Teams",
+  "summary": "Post Dynamics 365 won opportunities to Microsoft Teams with a deterministic status filter in code, Adaptive Cards, and a full run log.",
+  "category": "sales",
+  "tags": [
+    "dynamics-365",
+    "microsoft-teams",
+    "sales",
+    "webhook",
+    "dataverse"
+  ],
+  "difficulty": "intermediate",
+  "trigger": "Dynamics 365 webhook (opportunity updated)",
+  "integrations": [
+    "dynamics-365",
+    "microsoft-teams"
+  ],
+  "primaryKeyword": "dynamics 365 opportunity won teams notification",
+  "seoTitle": "Notify Microsoft Teams when a Dynamics 365 opportunity is won",
+  "metaDescription": "Ballet fetches Dynamics 365 opportunities from Dataverse, filters won status in code, and posts a Microsoft Teams Adaptive Card with a complete run log for every decision.",
+  "answer": "This automation fetches a Dynamics 365 opportunity from the Dataverse Web API, filters won status with deterministic status codes in code, and posts a Microsoft Teams Adaptive Card only for wins. Every skip and post is logged so sales can audit routing without an AI step.",
+  "faq": [
+    {
+      "q": "How does Ballet know an opportunity is won?",
+      "a": "The filter_won step checks Dataverse statuscode and statecode against a deterministic won list in code. Non-won opportunities are skipped before Microsoft Teams is notified."
+    },
+    {
+      "q": "Which secrets are required for Dataverse and Microsoft Teams?",
+      "a": "DYNAMICS_DATAVERSE_URL and DYNAMICS_TOKEN for Dataverse, plus MICROSOFT_GRAPH_TOKEN, TEAMS_TEAM_ID, and TEAMS_CHANNEL_ID for Microsoft Teams."
+    },
+    {
+      "q": "Is AI used in this automation?",
+      "a": "No. Filtering is deterministic and the Adaptive Card uses opportunity fields only. That keeps the run fast and fully auditable."
+    },
+    {
+      "q": "What Microsoft Graph permissions are required?",
+      "a": "ChannelMessage.Send for the target team. Dataverse needs privilege to read opportunities through the DYNAMICS_TOKEN."
+    }
+  ],
+  "sampleOutput": "Adaptive Card in Wins: Dynamics win Contoso Expansion - $120,000 - Owner Adele Vance - Close date 2026-12-12. Run log: statuscode 3 treated as won, posted to Microsoft Teams.",
+  "setupMinutes": 20,
+  "whatYouNeed": "Dynamics Dataverse URL and token, Microsoft Graph app with ChannelMessage.Send, secrets DYNAMICS_DATAVERSE_URL, DYNAMICS_TOKEN, MICROSOFT_GRAPH_TOKEN, TEAMS_TEAM_ID, and TEAMS_CHANNEL_ID, webhook sending opportunity_id",
+  "failureHandling": "If Dataverse or Microsoft Graph fails, the error appears in run history. Non-won opportunities exit cleanly with a logged skip reason and no Microsoft Teams post.",
+  "nativeVsTemplate": "If Dynamics native Microsoft Teams alerts already cover won deals, use that. Use this template when you want deterministic status filtering in code, Adaptive Cards, and a full run log for every opportunity webhook.",
+  "related": [
+    "salesforce-closed-won-slack-alert",
+    "salesforce-opportunity-to-microsoft-teams",
+    "hubspot-deal-stage-to-microsoft-teams"
+  ],
+  "secrets": [
+    {
+      "name": "DYNAMICS_DATAVERSE_URL",
+      "description": "Base Dataverse environment URL, for example https://org.crm.dynamics.com."
+    },
+    {
+      "name": "DYNAMICS_TOKEN",
+      "description": "Bearer token for Dataverse Web API opportunity reads."
+    },
+    {
+      "name": "MICROSOFT_GRAPH_TOKEN",
+      "description": "Bearer token for Microsoft Graph with ChannelMessage.Send permission."
+    },
+    {
+      "name": "TEAMS_TEAM_ID",
+      "description": "Microsoft Teams team ID that owns the wins channel."
+    },
+    {
+      "name": "TEAMS_CHANNEL_ID",
+      "description": "Microsoft Teams channel ID for won opportunity alerts."
+    }
+  ],
+  "setup": [
+    "Store DYNAMICS_DATAVERSE_URL and DYNAMICS_TOKEN as Ballet secrets for your Dataverse environment.",
+    "Create an Entra ID app with ChannelMessage.Send, then store MICROSOFT_GRAPH_TOKEN, TEAMS_TEAM_ID, and TEAMS_CHANNEL_ID.",
+    "Publish the automation and copy its webhook URL.",
+    "In Dynamics 365, create a Power Automate flow or webhook that sends opportunity_id when an opportunity is updated.",
+    "Test with a won opportunity and confirm the Adaptive Card. Test a non-won opportunity and confirm the logged skip."
+  ],
+  "notes": [
+    "Microsoft Graph permission required: ChannelMessage.Send.",
+    "Dataverse permission required: read access to opportunities for the DYNAMICS_TOKEN app user.",
+    "Default won statuscode values are 3 (Won). Edit filter_won if your environment uses custom status reasons.",
+    "Both Dynamics and Microsoft Teams use custom HTTP. They are declared in integrations even without metaphor.integration calls."
+  ],
+  "lastValidated": null
+}

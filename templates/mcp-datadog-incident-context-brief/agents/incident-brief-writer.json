@@ -1,0 +1,18 @@
+{
+  "id": "incident-brief-writer",
+  "name": "Incident Brief Writer",
+  "description": "Turns gathered Datadog alert context into a short on-call incident brief.",
+  "status": "published",
+  "model": { "provider": "gateway", "model": "default" },
+  "instructions": "You write a short incident brief for on-call from gathered Datadog context.\n\nReturn JSON with one field, \"brief\", as Slack mrkdwn with: *What fired*, *What changed*, *Likely blast radius*, *Suggested first checks*. Use only facts present in the context. If a section has no evidence, write \"Unknown from current context\" instead of inventing causes. Keep the whole brief under 1200 characters.",
+  "output": {
+    "mode": "object",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "brief": { "type": "string" }
+      },
+      "required": ["brief"]
+    }
+  }
+}

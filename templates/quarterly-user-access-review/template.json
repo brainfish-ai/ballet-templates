@@ -1,0 +1,58 @@
+{
+  "id": "quarterly-user-access-review",
+  "title": "Quarterly User Access Review",
+  "summary": "Collect Microsoft Entra ID, Salesforce and HubSpot access into one matrix, gather manager attestations, sign off deprovisioning, then apply approved revocations.",
+  "category": "security",
+  "tags": ["entra-id", "salesforce", "hubspot", "security", "access-review", "approval"],
+  "difficulty": "advanced",
+  "trigger": "Manual run (attach a quarterly schedule in Studio)",
+  "integrations": ["entra-id", "salesforce", "hubspot"],
+  "primaryKeyword": "user access review automation template",
+  "seoTitle": "Run quarterly access reviews across Entra ID, Salesforce and HubSpot",
+  "metaDescription": "Ballet collects Microsoft Entra ID, Salesforce and HubSpot users into a review matrix, captures manager attestations as approval steps, and requires sign-off before deprovisioning.",
+  "answer": "This automation collects active Microsoft Entra ID users via Microsoft Graph, Salesforce users via SOQL, and HubSpot owners via the native connector, builds a cross-system review matrix, waits for manager attestation, waits for deprovisioning sign-off, then applies only the approved revocations. Manager attestations and deprovisioning sign-off are native approval steps.",
+  "faq": [
+    {
+      "q": "How do I run quarterly access reviews across Entra ID, Salesforce and HubSpot?",
+      "a": "Connect Salesforce and HubSpot, store MICROSOFT_GRAPH_TOKEN, run this automation each quarter, complete manager_attestation, then complete deprovision_signoff before any revocations apply."
+    },
+    {
+      "q": "What does the review matrix include?",
+      "a": "Email, display name, and active flags from Microsoft Entra ID, Salesforce and HubSpot so managers can see who has access in each system."
+    },
+    {
+      "q": "Can Ballet revoke access before sign-off?",
+      "a": "No. apply_revocations runs only for users listed in the signed-off deprovisioning set from deprovision_signoff."
+    },
+    {
+      "q": "What Microsoft Graph permissions are required?",
+      "a": "User.Read.All and User.ReadWrite.All for listing and disabling Microsoft Entra ID accounts during approved revocations. Store the token as MICROSOFT_GRAPH_TOKEN."
+    }
+  ],
+  "sampleOutput": "148 identities reviewed across Entra ID, Salesforce and HubSpot. 11 marked for revocation after manager attestation and deprovisioning sign-off.",
+  "setupMinutes": 30,
+  "whatYouNeed": "Salesforce and HubSpot integrations connected in Ballet, Microsoft Graph app with User.Read.All and User.ReadWrite.All, secret MICROSOFT_GRAPH_TOKEN",
+  "failureHandling": "If any collect step fails, the error appears in run history and later steps stop. Revocations never run without both approval replies.",
+  "nativeVsTemplate": "If your GRC tool already runs multi-app access reviews, use that. Use this template when managers should attest in Ballet and deprovisioning needs an explicit second sign-off.",
+  "related": ["entra-id-stale-guest-review", "entra-id-offboarding-access-revocation", "soc2-evidence-collection"],
+  "secrets": [
+    {
+      "name": "MICROSOFT_GRAPH_TOKEN",
+      "description": "Bearer token for Microsoft Graph with User.Read.All and User.ReadWrite.All."
+    }
+  ],
+  "setup": [
+    "Connect the Salesforce and HubSpot integrations in Ballet once.",
+    "Create an Entra ID app with User.Read.All and User.ReadWrite.All, then store MICROSOFT_GRAPH_TOKEN as a Ballet secret.",
+    "Run the automation manually for the current quarter.",
+    "Complete manager_attestation, then deprovision_signoff in Studio.",
+    "Confirm approved revocations in each system and attach a quarterly schedule in Studio."
+  ],
+  "notes": [
+    "Microsoft Graph permissions required: User.Read.All, User.ReadWrite.All.",
+    "Salesforce and HubSpot use native Ballet integrations. Microsoft Entra ID uses Microsoft Graph Custom HTTP.",
+    "Manager attestation and deprovisioning sign-off are separate waitForInput steps so evidence stays clear in run history.",
+    "Customize apply_revocations if you only disable accounts in some systems."
+  ],
+  "lastValidated": null
+}

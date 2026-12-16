@@ -1,0 +1,86 @@
+apiVersion: metaphor.run/v1
+kind: Playbook
+metadata:
+  id: sharepoint-document-approval-teams
+  name: SharePoint Document Approval in Microsoft Teams
+  description: Route new SharePoint documents for approval in Microsoft Teams with an AI review summary, durable waitForInput audit trail, and SharePoint metadata writeback.
+spec:
+  trigger:
+    type: webhook
+    webhook:
+      provider: generic
+      token: ""
+      responseMode: immediate
+  inputSchema:
+    type: object
+    properties:
+      drive_item_id:
+        type: string
+        description: SharePoint drive item ID from the file uploaded webhook
+      drive_id:
+        type: string
+        description: Optional drive ID. When omitted, the site default drive is used.
+    required:
+      - drive_item_id
+  steps:
+    - id: fetch_document
+      type: code
+      language: typescript
+      codeFile: steps/fetch_document.ts
+      description: Fetch the SharePoint drive item details through Microsoft Graph.
+      friendlyMessage: Fetching SharePoint document
+      input:
+        drive_item_id: "{{ flow.input.drive_item_id }}"
+        drive_id: "{{ flow.input.drive_id }}"
+      output:
+        variable: result
+        format: json
+    - id: draft_review_summary
+      type: code
+      language: typescript
+      codeFile: steps/draft_review_summary.ts
+      description: AI drafts a short review summary for the uploaded SharePoint document.
+      friendlyMessage: Drafting review summary
+      input:
+        document: "{{ steps.fetch_document.output.document }}"
+      output:
+        variable: result
+        format: json
+    - id: approval
+      type: code
+      language: typescript
+      codeFile: steps/approval.ts
+      description: Durable waitForInput approval with audit trail before posting the decision.
+      friendlyMessage: Waiting for approval
+      input:
+        document: "{{ steps.fetch_document.output.document }}"
+        review_summary: "{{ steps.draft_review_summary.output.review_summary }}"
+      output:
+        variable: result
+        format: json
+    - id: post_decision_to_teams
+      type: code
+      language: typescript
+      codeFile: steps/post_decision_to_teams.ts
+      description: Post the approval decision and review summary to a Microsoft Teams channel.
+      friendlyMessage: Posting decision to Microsoft Teams
+      input:
+        document: "{{ steps.fetch_document.output.document }}"
+        review_summary: "{{ steps.draft_review_summary.output.review_summary }}"
+        decision: "{{ steps.approval.output.decision }}"
+      output:
+        variable: result
+        format: json
+    - id: update_sharepoint_metadata
+      type: code
+      language: typescript
+      codeFile: steps/update_sharepoint_metadata.ts
+      description: Write approval status and review summary back to SharePoint item metadata.
+      friendlyMessage: Updating SharePoint metadata
+      input:
+        document: "{{ steps.fetch_document.output.document }}"
+        review_summary: "{{ steps.draft_review_summary.output.review_summary }}"
+        decision: "{{ steps.approval.output.decision }}"
+      output:
+        variable: result
+        format: json

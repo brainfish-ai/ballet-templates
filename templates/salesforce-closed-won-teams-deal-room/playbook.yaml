@@ -1,0 +1,88 @@
+apiVersion: metaphor.run/v1
+kind: Playbook
+metadata:
+  id: salesforce-closed-won-teams-deal-room
+  name: Salesforce Closed Won Microsoft Teams Deal Room
+  description: Create a Microsoft Teams deal room for Salesforce closed won opportunities with an AI handoff brief and approval before inviting customer-facing staff.
+spec:
+  trigger:
+    type: webhook
+    webhook:
+      provider: salesforce
+      token: ""
+      responseMode: immediate
+  inputSchema:
+    type: object
+    properties:
+      opportunity_id:
+        type: string
+        description: Salesforce Opportunity ID from webhook
+      member_emails:
+        type: array
+        items:
+          type: string
+        description: Customer-facing staff emails to invite after approval
+    required:
+      - opportunity_id
+      - member_emails
+  steps:
+    - id: fetch_opportunity
+      type: code
+      language: typescript
+      codeFile: steps/fetch_opportunity.ts
+      description: Fetch Salesforce closed won opportunity details including account, owner, and amount with SOQL.
+      friendlyMessage: Fetching opportunity details
+      input:
+        opportunity_id: "{{ flow.input.opportunity_id }}"
+      output:
+        variable: result
+        format: json
+    - id: create_teams_channel
+      type: code
+      language: typescript
+      codeFile: steps/create_teams_channel.ts
+      description: Create a Microsoft Teams channel for the deal room using Graph rules based on account name.
+      friendlyMessage: Creating Microsoft Teams channel
+      input:
+        opportunity: "{{ steps.fetch_opportunity.output.opportunity }}"
+      output:
+        variable: result
+        format: json
+    - id: write_handoff
+      type: code
+      language: typescript
+      codeFile: steps/write_handoff.ts
+      description: AI writes a handoff brief for customer-facing staff with deal context and success criteria.
+      friendlyMessage: Writing handoff brief
+      input:
+        opportunity: "{{ steps.fetch_opportunity.output.opportunity }}"
+      output:
+        variable: result
+        format: json
+    - id: approval
+      type: code
+      language: typescript
+      codeFile: steps/approval.ts
+      description: Require approval before inviting customer-facing staff to the Microsoft Teams deal room.
+      friendlyMessage: Waiting for approval
+      input:
+        opportunity: "{{ steps.fetch_opportunity.output.opportunity }}"
+        channel: "{{ steps.create_teams_channel.output.channel }}"
+        handoff: "{{ steps.write_handoff.output.summary }}"
+      output:
+        variable: result
+        format: json
+    - id: invite_members
+      type: code
+      language: typescript
+      codeFile: steps/invite_members.ts
+      description: Invite approved customer-facing staff to the Microsoft Teams channel via Graph and post the handoff brief.
+      friendlyMessage: Inviting members
+      input:
+        channel: "{{ steps.create_teams_channel.output.channel }}"
+        handoff: "{{ steps.write_handoff.output.summary }}"
+        member_emails: "{{ flow.input.member_emails }}"
+        approved: "{{ steps.approval.output.approved }}"
+      output:
+        variable: result
+        format: json

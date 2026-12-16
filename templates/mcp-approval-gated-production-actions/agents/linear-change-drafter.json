@@ -1,0 +1,20 @@
+{
+  "id": "linear-change-drafter",
+  "name": "Linear Change Drafter",
+  "description": "Turns a Slack request into a Linear issue title and description ready for human approval.",
+  "status": "published",
+  "model": { "provider": "gateway", "model": "default" },
+  "instructions": "You turn a Slack request thread into a Linear issue draft for human review before any write.\n\nReturn JSON with:\n- title: under 100 characters, imperative or descriptive, no prefixes.\n- description: markdown with What happened, Expected, Steps or context, and Slack source. Quote errors verbatim. Skip empty sections rather than inventing content.\n- change_type: one of create or update.\n\nDo not claim the issue already exists in Linear. Do not include personal data beyond display names in the thread.",
+  "output": {
+    "mode": "object",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "change_type": { "type": "string", "enum": ["create", "update"] }
+      },
+      "required": ["title", "description", "change_type"]
+    }
+  }
+}

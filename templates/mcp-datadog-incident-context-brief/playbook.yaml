@@ -1,0 +1,103 @@
+apiVersion: metaphor.run/v1
+kind: Playbook
+metadata:
+  id: mcp-datadog-incident-context-brief
+  name: Datadog Alert Incident Context Brief
+  description: Fetch Datadog alert context through MCP, assemble a deterministic brief, optionally refine with AI, wait for approval, then page on-call in Slack.
+spec:
+  trigger:
+    type: manual
+  inputSchema:
+    type: object
+    properties:
+      monitor_id:
+        type: string
+        description: Datadog monitor id for the triggering alert
+      alert_event:
+        type: object
+        description: Optional raw alert payload from a webhook
+      metric_query:
+        type: string
+        description: Optional metrics query; defaults from the monitor
+      window_minutes:
+        type: number
+        description: Lookback window for related metrics (default 30)
+      slack_channel_id:
+        type: string
+        description: Slack channel id for the on-call page
+      oncall_handle:
+        type: string
+        description: Slack handle or group to mention when paging
+    required:
+      - monitor_id
+      - slack_channel_id
+  steps:
+    - id: fetch_datadog_alert
+      type: code
+      language: typescript
+      codeFile: steps/fetch_datadog_alert.ts
+      description: Fetch the Datadog monitor alert and related metrics through MCP.
+      friendlyMessage: Fetching Datadog alert context
+      input:
+        monitor_id: "{{ flow.input.monitor_id }}"
+        alert_event: "{{ flow.input.alert_event }}"
+        metric_query: "{{ flow.input.metric_query }}"
+        window_minutes: "{{ flow.input.window_minutes }}"
+      output:
+        variable: result
+        format: json
+    - id: gather_related_context
+      type: code
+      language: typescript
+      codeFile: steps/gather_related_context.ts
+      description: Deterministically combine alert and metric inputs into a logged context package.
+      friendlyMessage: Gathering related context
+      input:
+        alert: "{{ steps.fetch_datadog_alert.output.alert }}"
+        metrics: "{{ steps.fetch_datadog_alert.output.metrics }}"
+        sources: "{{ steps.fetch_datadog_alert.output.sources }}"
+      output:
+        variable: result
+        format: json
+    - id: draft_brief
+      type: code
+      language: typescript
+      codeFile: steps/draft_brief.ts
+      description: Optionally refine the incident brief with an AI agent.
+      friendlyMessage: Drafting incident brief
+      input:
+        context: "{{ steps.gather_related_context.output.context }}"
+      output:
+        variable: result
+        format: json
+    - id: approval_page_oncall
+      type: code
+      language: typescript
+      codeFile: steps/approval_page_oncall.ts
+      description: Wait for human approval before paging on-call in Slack.
+      friendlyMessage: Waiting to page on-call
+      input:
+        brief: "{{ steps.draft_brief.output.brief }}"
+        context: "{{ steps.gather_related_context.output.context }}"
+        oncall_handle: "{{ flow.input.oncall_handle }}"
+        slack_channel_id: "{{ flow.input.slack_channel_id }}"
+      output:
+        variable: result
+        format: json
+      routing:
+        hints:
+          - target: post_slack
+    - id: post_slack
+      type: code
+      language: typescript
+      codeFile: steps/post_slack.ts
+      description: Post the approved incident brief to Slack through MCP.
+      friendlyMessage: Paging on-call in Slack
+      input:
+        decision: "{{ steps.approval_page_oncall.output.decision }}"
+        brief: "{{ steps.draft_brief.output.brief }}"
+        slack_channel_id: "{{ flow.input.slack_channel_id }}"
+        oncall_handle: "{{ flow.input.oncall_handle }}"
+      output:
+        variable: result
+        format: json

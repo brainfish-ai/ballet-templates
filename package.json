@@ -1,7 +1,7 @@
 {
   "name": "@brainfish-ai/ballet-templates",
   "version": "0.1.1",
-  "description": "Importable Ballet playbook templates for support, sales, ops and MCP workflows.",
+  "description": "Importable Ballet automation templates for support, sales, ops, IT Ops, security and MCP workflows.",
   "type": "module",
   "license": "MIT",
   "repository": {

@@ -30,7 +30,7 @@
     },
     {
       "q": "Can I use this on multiple repositories?",
-      "a": "Yes. The same webhook URL and playbook can receive issues from multiple repositories as long as they all use the same GITHUB_WEBHOOK_SECRET. The GITHUB_TOKEN must have Issues write permission on all target repositories."
+      "a": "Yes. The same webhook URL and automation can receive issues from multiple repositories as long as they all use the same GITHUB_WEBHOOK_SECRET. The GITHUB_TOKEN must have Issues write permission on all target repositories."
     }
   ],
   "sampleOutput": "Issue #42 in acme/api opened: 'User authentication fails with 500 error'. AI classification: bug. Labels applied: bug.",

@@ -272,8 +272,86 @@ const mockMetaphor = {
       }
     }
 
+    // Salesforce mocks
+    if (integrationId === 'salesforce') {
+      if (action === 'query') {
+        return {
+          ok: true,
+          data: {
+            records: [
+              {
+                Id: '006xx000001',
+                Name: 'Acme Enterprise',
+                Amount: 50000,
+                StageName: 'Closed Won',
+                CloseDate: '2026-12-15',
+                Account: { Name: 'Acme Corp', Industry: 'Technology', BillingCountry: 'US', AnnualRevenue: 25000000, NumberOfEmployees: 250 },
+                Owner: { Name: 'Jane Doe', Email: 'jane@example.com' },
+                CaseNumber: '00012345',
+                Subject: 'API timeout on checkout',
+                Description: 'Customers see 504 errors',
+                Priority: 'High',
+                Status: 'Escalated',
+                OrderNumber: 'ORD-1001',
+                TotalAmount: 12000,
+              },
+            ],
+          },
+        };
+      }
+      if (action === 'update' || action === 'create') {
+        return { ok: true, data: { id: params.id || '001xx000001' } };
+      }
+    }
+
+    // Outlook mocks
+    if (integrationId === 'outlook') {
+      return {
+        ok: true,
+        data: {
+          id: 'outlook-msg-1',
+          webLink: 'https://outlook.office.com/mail/drafts',
+        },
+      };
+    }
+
+    // OneDrive mocks
+    if (integrationId === 'onedrive') {
+      return {
+        ok: true,
+        data: {
+          id: 'onedrive-file-1',
+          name: params.name || 'file',
+          webUrl: 'https://onedrive.live.com',
+        },
+      };
+    }
+
     // Default fallback
     return { ok: true, data: {} };
+  },
+
+  /**
+   * Mock secret lookup
+   */
+  secret: (name) => {
+    const secrets = {
+      MICROSOFT_GRAPH_TOKEN: 'mock-graph-token',
+      TEAMS_TEAM_ID: 'mock-team-id',
+      TEAMS_CHANNEL_ID: 'mock-channel-id',
+      SHAREPOINT_SITE_ID: 'mock-site-id',
+      SHAREPOINT_LIST_ID: 'mock-list-id',
+      EXCEL_WORKBOOK_ID: 'mock-workbook-id',
+      EXCEL_WORKSHEET_NAME: 'Pipeline',
+      DYNAMICS_DATAVERSE_URL: 'https://example.crm.dynamics.com',
+      DYNAMICS_TOKEN: 'mock-dynamics-token',
+      JIRA_BASE_URL: 'https://example.atlassian.net',
+      JIRA_EMAIL: 'bot@example.com',
+      JIRA_API_TOKEN: 'mock-jira-token',
+      CLOUD_EVIDENCE_API_URL: 'https://evidence.example.com/v1/controls',
+      CLOUD_EVIDENCE_API_TOKEN: 'mock-evidence-token',
+    };
+    return secrets[name] || `mock-${name.toLowerCase()}`;
   },
 
   /**
@@ -282,6 +360,24 @@ const mockMetaphor = {
   waitForInput: async (options) => {
     return {
       approved: true,
+      opportunity_id: '006xx000001',
+      decision: 'approve',
+      notes: 'Approved in test',
+    };
+  },
+
+  /**
+   * Mock MCP tool call
+   */
+  mcp: async (server, tool, params) => {
+    return {
+      ok: true,
+      data: {
+        server,
+        tool,
+        params,
+        result: 'Mock MCP response',
+      },
     };
   },
 
@@ -323,7 +419,7 @@ const mockMetaphor = {
         reason: 'Enterprise company with clear use case',
       };
     }
-    if (name === 'cs-handoff-writer') {
+    if (name === 'cs-handoff-writer' || name === 'handoff-brief-writer') {
       return {
         summary: 'Account handoff summary with key stakeholders and success criteria',
       };
@@ -333,7 +429,40 @@ const mockMetaphor = {
         email_body: 'Dear customer, your payment failed. Please update your payment method.',
       };
     }
-    return { result: 'Mock AI response' };
+    if (name === 'next-step-writer') {
+      return { next_step: 'Book a technical deep-dive with the champion this week.' };
+    }
+    if (name === 'opportunity-summarizer') {
+      return { summary: 'Enterprise expansion with strong champion support in the US West region.' };
+    }
+    if (name === 'intent-tagger') {
+      return { intent: 'demo_request', confidence: 'high' };
+    }
+    if (name === 'review-summary-writer') {
+      return { summary: 'Contract PDF looks complete; legal terms match the approved template.' };
+    }
+    if (name === 'pipeline-narrative-writer' || name === 'pipeline-commentator') {
+      return { commentary: 'Pipeline is up from last week with strength in proposal stage.', narrative: 'Pipeline is up from last week with strength in proposal stage.' };
+    }
+    if (name === 'follow-up-drafter') {
+      return { subject: 'Great speaking today', body: 'Thanks for the meeting. Next step is a sandbox trial.' };
+    }
+    if (name === 'case-classifier' || name === 'ticket-bug-classifier') {
+      return { classification: 'bug', reason: 'Reproducible product defect with error logs attached.' };
+    }
+    if (name === 'welcome-note-writer') {
+      return { subject: 'Welcome to the team', body: 'Your laptop, Teams access and SharePoint sites are ready.' };
+    }
+    if (name === 'offboard-summary-writer') {
+      return { summary: 'Access revoked for departing user; mailbox retained for 30 days.' };
+    }
+    if (name === 'control-summary-writer') {
+      return { summary: 'Access control evidence collected from GitHub and cloud providers for the quarter.' };
+    }
+    if (name === 'incident-brief-writer') {
+      return { brief: 'Checkout latency spike correlates with elevated error rate on api-gateway.' };
+    }
+    return { result: 'Mock AI response', summary: 'Mock AI response', next_step: 'Follow up', body: 'Mock body', subject: 'Mock subject', classification: 'bug', intent: 'general', narrative: 'Mock narrative', commentary: 'Mock commentary', brief: 'Mock brief' };
   },
 };
 

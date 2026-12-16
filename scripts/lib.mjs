@@ -8,14 +8,21 @@ export const templatesDir = join(root, 'templates');
 
 export const API_VERSION = 'metaphor.run/v1';
 export const KIND = 'Playbook';
-export const CATEGORIES = ['support', 'sales', 'ops', 'mcp'];
+export const CATEGORIES = ['support', 'sales', 'ops', 'mcp', 'it-ops', 'security'];
 export const DIFFICULTIES = ['beginner', 'intermediate', 'advanced'];
 /** Onboarding personas a template can be seeded for as an example automation. Mirrors `EXAMPLE_PERSONAS` in Ballet. */
 export const PERSONAS = ['marketing-ops', 'revops', 'customer-ops'];
 export const MAX_YAML_BYTES = 256 * 1024;
 export const MAX_CODE_BYTES = 1024 * 1024;
 
-const CATEGORY_LABELS = { support: 'Support', sales: 'Sales', ops: 'Ops', mcp: 'MCP' };
+const CATEGORY_LABELS = {
+  support: 'Support',
+  sales: 'Sales',
+  ops: 'Ops',
+  mcp: 'MCP',
+  'it-ops': 'IT Ops',
+  security: 'Security',
+};
 export const categoryLabel = c => CATEGORY_LABELS[c] ?? c;
 
 export function readJson(path) {

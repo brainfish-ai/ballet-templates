@@ -1,0 +1,62 @@
+{
+  "id": "soc2-evidence-collection",
+  "title": "SOC 2 Evidence Collection",
+  "summary": "Collect GitHub and cloud control evidence, draft AI control summaries, and post a Slack evidence pack while run history remains the audit trail.",
+  "category": "security",
+  "tags": ["soc2", "github", "slack", "security", "compliance", "llm", "http"],
+  "difficulty": "intermediate",
+  "trigger": "Manual run (attach a quarterly schedule in Studio)",
+  "integrations": ["github", "slack_bot"],
+  "primaryKeyword": "soc 2 evidence collection automation",
+  "seoTitle": "Automate SOC 2 evidence collection with Ballet",
+  "metaDescription": "Ballet collects GitHub and cloud evidence, drafts control summaries with AI, and posts a Slack pack. Run history stays the evidence trail.",
+  "answer": "This automation collects GitHub security evidence through the native connector, fetches cloud evidence from your evidence API over Custom HTTP, drafts control summaries with AI, and posts a Slack pack for reviewers. Ballet run history is the durable evidence trail; AI only drafts summaries.",
+  "faq": [
+    {
+      "q": "How can I automate SOC 2 evidence collection?",
+      "a": "Connect GitHub and Slack Bot, store CLOUD_EVIDENCE_API_URL and CLOUD_EVIDENCE_API_TOKEN, run this automation for the quarter, then review the Slack pack and the run history artifacts."
+    },
+    {
+      "q": "What counts as the audit trail?",
+      "a": "The Ballet run history for collect_github_evidence, collect_cloud_evidence, draft_control_summaries and post_slack_pack is the evidence trail. AI output is a draft summary only."
+    },
+    {
+      "q": "What does the cloud evidence HTTP call expect?",
+      "a": "A JSON API at CLOUD_EVIDENCE_API_URL that accepts a bearer token from CLOUD_EVIDENCE_API_TOKEN and returns control evidence objects your auditor expects."
+    },
+    {
+      "q": "Does AI change production systems?",
+      "a": "No. The control-summary-writer agent only drafts text for Slack. Collection steps are deterministic connector and HTTP reads."
+    }
+  ],
+  "sampleOutput": "Slack #compliance: SOC 2 evidence pack for 2026-Q1. GitHub: 3 Dependabot alerts, 0 open critical code scanning. Cloud: 12 controls collected. AI summaries attached for CC6.1 and CC7.2.",
+  "setupMinutes": 20,
+  "whatYouNeed": "GitHub and Slack Bot integrations connected in Ballet, secrets CLOUD_EVIDENCE_API_URL and CLOUD_EVIDENCE_API_TOKEN, a Slack channel for compliance reviews",
+  "failureHandling": "If GitHub, cloud HTTP or Slack fails, the error appears in run history and later steps stop. Partial collections remain visible as evidence of what ran.",
+  "nativeVsTemplate": "If your GRC platform already pulls GitHub and cloud evidence, use that. Use this template when you want Ballet run history as the evidence trail and AI only for draft control summaries.",
+  "related": ["quarterly-user-access-review", "entra-id-stale-guest-review", "github-issue-triage"],
+  "secrets": [
+    {
+      "name": "CLOUD_EVIDENCE_API_URL",
+      "description": "Full URL of your cloud evidence JSON API endpoint."
+    },
+    {
+      "name": "CLOUD_EVIDENCE_API_TOKEN",
+      "description": "Bearer token for the cloud evidence API."
+    }
+  ],
+  "setup": [
+    "Connect the GitHub and Slack Bot integrations in Ballet once and invite the bot to your compliance channel.",
+    "Store CLOUD_EVIDENCE_API_URL and CLOUD_EVIDENCE_API_TOKEN as Ballet secrets.",
+    "Edit collect_github_evidence with your owner/repo list if you do not pass repos in the run input.",
+    "Run the automation manually for the current quarter and review the Slack pack.",
+    "Attach a quarterly schedule in Studio."
+  ],
+  "notes": [
+    "Cloud evidence uses Custom HTTP with CLOUD_EVIDENCE_API_URL and CLOUD_EVIDENCE_API_TOKEN. Declare any additional vendor apps in the integrations array if you later switch to native connectors.",
+    "Run history is the evidence trail. Do not treat AI summaries as authoritative control proof.",
+    "GitHub App permissions need access to Dependabot alerts, code scanning alerts and repository metadata for the target repos.",
+    "Keep the Slack channel restricted to compliance and security reviewers."
+  ],
+  "lastValidated": null
+}

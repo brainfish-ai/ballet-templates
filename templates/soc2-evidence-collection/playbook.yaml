@@ -1,0 +1,77 @@
+apiVersion: metaphor.run/v1
+kind: Playbook
+metadata:
+  id: soc2-evidence-collection
+  name: SOC 2 Evidence Collection
+  description: Collect GitHub and cloud control evidence, draft AI control summaries, and post a Slack evidence pack. Run history is the audit trail.
+spec:
+  trigger:
+    type: manual
+  inputSchema:
+    type: object
+    properties:
+      slack_channel:
+        type: string
+        description: Slack channel ID or name for the evidence pack
+      quarter_label:
+        type: string
+        description: Optional label for this evidence cycle, for example 2026-Q1
+      github_repos:
+        type: array
+        items:
+          type: string
+        description: Optional list of owner/repo repositories to collect evidence from
+    required:
+      - slack_channel
+  steps:
+    - id: collect_github_evidence
+      type: code
+      language: typescript
+      codeFile: steps/collect_github_evidence.ts
+      description: Collect GitHub Dependabot and code scanning evidence for target repositories.
+      friendlyMessage: Collecting GitHub evidence
+      input:
+        github_repos: "{{ flow.input.github_repos }}"
+        quarter_label: "{{ flow.input.quarter_label }}"
+      output:
+        variable: result
+        format: json
+    - id: collect_cloud_evidence
+      type: code
+      language: typescript
+      codeFile: steps/collect_cloud_evidence.ts
+      description: Fetch cloud control evidence from the configured Custom HTTP evidence API.
+      friendlyMessage: Collecting cloud evidence
+      input:
+        quarter_label: "{{ flow.input.quarter_label }}"
+      output:
+        variable: result
+        format: json
+    - id: draft_control_summaries
+      type: code
+      language: typescript
+      codeFile: steps/draft_control_summaries.ts
+      description: Draft AI control summaries from collected evidence without changing systems.
+      friendlyMessage: Drafting control summaries
+      input:
+        github: "{{ steps.collect_github_evidence.output.evidence }}"
+        cloud: "{{ steps.collect_cloud_evidence.output.evidence }}"
+        quarter_label: "{{ flow.input.quarter_label }}"
+      output:
+        variable: result
+        format: json
+    - id: post_slack_pack
+      type: code
+      language: typescript
+      codeFile: steps/post_slack_pack.ts
+      description: Post the SOC 2 evidence pack summary to Slack for reviewers.
+      friendlyMessage: Posting Slack evidence pack
+      input:
+        github: "{{ steps.collect_github_evidence.output.evidence }}"
+        cloud: "{{ steps.collect_cloud_evidence.output.evidence }}"
+        summaries: "{{ steps.draft_control_summaries.output.summaries }}"
+        slack_channel: "{{ flow.input.slack_channel }}"
+        quarter_label: "{{ flow.input.quarter_label }}"
+      output:
+        variable: result
+        format: json

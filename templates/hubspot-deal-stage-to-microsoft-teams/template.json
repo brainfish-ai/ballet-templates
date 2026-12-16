@@ -1,0 +1,66 @@
+{
+  "id": "hubspot-deal-stage-to-microsoft-teams",
+  "title": "HubSpot Deal Stage to Microsoft Teams",
+  "summary": "Post HubSpot deal stage changes to Microsoft Teams with stuck-stage rules in code, AI next-step notes, and Adaptive Cards with record links.",
+  "category": "sales",
+  "tags": ["hubspot", "microsoft-teams", "sales", "webhook", "llm"],
+  "difficulty": "beginner",
+  "trigger": "HubSpot webhook (deal stage changed)",
+  "integrations": ["hubspot", "microsoft-teams"],
+  "primaryKeyword": "hubspot deal stage microsoft teams notification",
+  "seoTitle": "Notify Microsoft Teams when a HubSpot deal stage changes",
+  "metaDescription": "Ballet posts HubSpot deal stage changes to Microsoft Teams as Adaptive Cards with record links. Stuck deals get an AI next-step note based on deterministic stage thresholds.",
+  "answer": "This automation triggers when a HubSpot deal stage changes, fetches deal details, checks stuck-stage thresholds in code, asks an AI agent for a next-step note only when stuck, and posts a Microsoft Teams Adaptive Card with HubSpot record links so owners can open the deal immediately.",
+  "faq": [
+    {
+      "q": "How does Ballet decide a deal is stuck?",
+      "a": "The check_stuck step compares days in the current stage to deterministic thresholds per stage. Thresholds are visible in code and easy to customize."
+    },
+    {
+      "q": "Are next-step notes written for every stage change?",
+      "a": "No. The next-step-writer agent runs only when the deal is stuck. Other stage changes still post an Adaptive Card without a next-step note."
+    },
+    {
+      "q": "What appears in the Microsoft Teams Adaptive Card?",
+      "a": "Deal name, stage, amount, owner, company, days in stage when stuck, an optional next-step note, and a link back to the HubSpot deal record."
+    },
+    {
+      "q": "What Microsoft Graph permissions are required?",
+      "a": "ChannelMessage.Send for the target team. Store MICROSOFT_GRAPH_TOKEN, TEAMS_TEAM_ID, and TEAMS_CHANNEL_ID as Ballet secrets."
+    }
+  ],
+  "sampleOutput": "Adaptive Card in Sales Pipeline: Acme Corp moved to presentationscheduled, $50,000, Owner Jane Doe. Stuck 8 days. Next step: Schedule a follow-up call to address pricing concerns. Open in HubSpot.",
+  "setupMinutes": 15,
+  "whatYouNeed": "HubSpot integration connected in Ballet, Microsoft Graph app with ChannelMessage.Send, secrets MICROSOFT_GRAPH_TOKEN, TEAMS_TEAM_ID, and TEAMS_CHANNEL_ID, HubSpot workflow sending deal_id on stage change",
+  "failureHandling": "If HubSpot or Microsoft Graph fails, the error appears in run history and the Adaptive Card is not posted. Webhook responses stay available for debugging.",
+  "nativeVsTemplate": "If HubSpot native Microsoft Teams notifications already cover this, use that. Use this template when you want stuck deal detection, AI next-step notes, and Adaptive Cards with HubSpot record links.",
+  "related": ["hubspot-deal-stage-slack-alert", "salesforce-opportunity-to-microsoft-teams", "weekly-pipeline-report"],
+  "secrets": [
+    {
+      "name": "MICROSOFT_GRAPH_TOKEN",
+      "description": "Bearer token for Microsoft Graph with ChannelMessage.Send permission."
+    },
+    {
+      "name": "TEAMS_TEAM_ID",
+      "description": "Microsoft Teams team ID that owns the sales pipeline channel."
+    },
+    {
+      "name": "TEAMS_CHANNEL_ID",
+      "description": "Microsoft Teams channel ID for deal stage alerts."
+    }
+  ],
+  "setup": [
+    "Connect the HubSpot integration in Ballet once.",
+    "Create an Entra ID app with ChannelMessage.Send, then store MICROSOFT_GRAPH_TOKEN, TEAMS_TEAM_ID, and TEAMS_CHANNEL_ID as Ballet secrets.",
+    "Publish the automation and copy its webhook URL.",
+    "In HubSpot, create a workflow that triggers when a deal stage changes and sends a webhook with the deal_id.",
+    "Test with a deal stage change and confirm the Adaptive Card in Microsoft Teams."
+  ],
+  "notes": [
+    "Microsoft Graph permission required: ChannelMessage.Send.",
+    "Stuck thresholds in check_stuck are examples. Edit them to match your sales cycle.",
+    "The Adaptive Card includes a HubSpot deal deep link using the deal ID.",
+    "Mirror of hubspot-deal-stage-slack-alert, adapted for Microsoft Teams Adaptive Cards."
+  ],
+  "lastValidated": null
+}

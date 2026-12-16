@@ -1,0 +1,56 @@
+apiVersion: metaphor.run/v1
+kind: Playbook
+metadata:
+  id: salesforce-order-to-sharepoint-list
+  name: Salesforce Order to SharePoint List
+  description: Create a SharePoint list item when a Salesforce order is added, with deterministic field mapping, retries, and a full run log.
+spec:
+  trigger:
+    type: webhook
+    webhook:
+      provider: salesforce
+      token: ""
+      responseMode: immediate
+  inputSchema:
+    type: object
+    properties:
+      order_id:
+        type: string
+        description: Salesforce Order ID from webhook
+    required:
+      - order_id
+  steps:
+    - id: fetch_order
+      type: code
+      language: typescript
+      codeFile: steps/fetch_order.ts
+      description: Fetch Salesforce Order details with deterministic SOQL.
+      friendlyMessage: Fetching Salesforce order
+      input:
+        order_id: "{{ flow.input.order_id }}"
+      output:
+        variable: result
+        format: json
+    - id: map_fields
+      type: code
+      language: typescript
+      codeFile: steps/map_fields.ts
+      description: Map Salesforce order fields to SharePoint list columns deterministically.
+      friendlyMessage: Mapping order fields
+      input:
+        order: "{{ steps.fetch_order.output.order }}"
+      output:
+        variable: result
+        format: json
+    - id: create_list_item
+      type: code
+      language: typescript
+      codeFile: steps/create_list_item.ts
+      description: Create the SharePoint list item through Microsoft Graph with retries.
+      friendlyMessage: Creating SharePoint list item
+      input:
+        fields: "{{ steps.map_fields.output.fields }}"
+        order_id: "{{ steps.fetch_order.output.order.id }}"
+      output:
+        variable: result
+        format: json

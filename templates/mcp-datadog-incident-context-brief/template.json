@@ -1,0 +1,60 @@
+{
+  "id": "mcp-datadog-incident-context-brief",
+  "title": "Datadog Alert Incident Context Brief",
+  "summary": "Pull Datadog alert context through MCP, build a deterministic brief, optionally refine with AI, then page on-call in Slack after human approval.",
+  "category": "mcp",
+  "tags": ["mcp", "datadog", "slack", "incident", "on-call", "approval", "llm"],
+  "difficulty": "intermediate",
+  "trigger": "Manual run or Datadog webhook payload",
+  "integrations": ["datadog"],
+  "primaryKeyword": "datadog alert triage automation slack",
+  "seoTitle": "Build a Datadog incident brief and page Slack",
+  "metaDescription": "Ballet gathers Datadog alert metrics through MCP, builds a logged context brief, waits for approval, then pages on-call in Slack.",
+  "answer": "This automation calls Datadog MCP tools to fetch the triggering alert and related metrics, combines them in deterministic gather_related_context with a full log of sources, optionally drafts a short brief with an AI agent, parks on metaphor.waitForInput before paging, then posts the brief to Slack through the Slack MCP server.",
+  "faq": [
+    {
+      "q": "How do I auto-build an incident context brief from a Datadog alert?",
+      "a": "Pass monitor_id or alert payload into this automation. Ballet calls Datadog MCP for alert and metric context, builds a deterministic brief, asks a human to approve paging, then posts to Slack via MCP."
+    },
+    {
+      "q": "What is deterministic about the context gathering?",
+      "a": "gather_related_context merges alert fields, metric windows, and host tags with fixed rules and writes a source log. AI is optional and only reframes the brief after context is already assembled."
+    },
+    {
+      "q": "When is on-call paged?",
+      "a": "Only after approval_page_oncall. Denial skips the Slack page and keeps the brief in run history."
+    },
+    {
+      "q": "Which MCP tools are used?",
+      "a": "Datadog: get_monitor_alert and query_metrics. Slack: slack_send_message. Adjust names in steps/*.ts if your MCP server schema differs."
+    }
+  ],
+  "sampleOutput": "Slack #incidents: SEV brief for Monitor checkout-latency. Error rate 4.2% over 15m on api-gateway. Approved page to @oncall. Context sources: get_monitor_alert, query_metrics.",
+  "setupMinutes": 15,
+  "whatYouNeed": "Datadog MCP server connected, Slack MCP server connected, Datadog monitor id or alert payload, Slack channel id for paging",
+  "failureHandling": "If Datadog or Slack MCP calls fail, the error appears in run history and on-call is not paged. Denied approvals skip Slack and keep the brief in the run log.",
+  "nativeVsTemplate": "If Datadog Workflow Automation already pages Slack with the context you need, use that. Use this template when context assembly must be logged in code and paging requires a Ballet approval gate.",
+  "related": ["website-outage-response", "mcp-approval-gated-production-actions"],
+  "mcpServers": [
+    {
+      "id": "datadog",
+      "tools": ["get_monitor_alert", "query_metrics"]
+    },
+    {
+      "id": "slack",
+      "tools": ["slack_send_message"]
+    }
+  ],
+  "secrets": [],
+  "setup": [
+    "In Studio, connect Datadog and Slack MCP servers. Keep server ids datadog and slack.",
+    "Run with monitor_id, slack_channel_id, and optional query window.",
+    "Review the brief, approve paging, and confirm the Slack message.",
+    "If MCP tool names differ, update steps/fetch_datadog_alert.ts and steps/post_slack.ts."
+  ],
+  "notes": [
+    "datadog is listed under integrations for hub discovery. Runtime calls use metaphor.mcp.",
+    "incident-brief-writer is optional; gather_related_context already produces a usable brief if the agent is skipped."
+  ],
+  "lastValidated": null
+}
