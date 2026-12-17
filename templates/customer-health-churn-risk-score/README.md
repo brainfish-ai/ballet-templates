@@ -29,20 +29,19 @@ Integrations: `salesforce`, `zendesk`, `stripe`, `slack_bot`
 Agents (created for you on import; edit them in Studio):
 
 - `churn-explainer`: Explains churn risk in plain language for CS teams.
-- `churn-scorer`: Scores customer churn risk from activity and support metrics.
 
 ## Setup
 
 1. Connect the Salesforce (or HubSpot), Zendesk, Stripe, and Slack Bot integrations in Ballet once.
 2. Create custom fields Health_Score__c (Number), Health_Status__c (Text), and Risk_Notes__c (Long Text) in Salesforce Account object (or equivalent HubSpot Company properties).
-3. Edit the fetch_account_data step to adjust the data sources or add new metrics.
-4. Edit the compute_health_score step to customize the scoring formula.
+3. Optional: add Last_Login_Date__c, Product_Usage_Score__c (0-100), and NPS__c to Account, then map them in fetch_account_data so the formula can use them.
+4. Edit the compute_health_score step to customize the scoring formula if needed.
 5. Run the automation with a list of Account IDs.
 6. Review the health scores and risk explanations and approve or reject the CRM updates.
 
 ## Simplifications
 
-- The scoring formula in this template is an example. Customize it in the compute_health_score step to match your churn risk model.
+- The scoring formula in this template is deterministic and auditable. Customize it in the compute_health_score step to match your churn risk model.
 - The Slack channel #customer-health is hardcoded. Change it in the notify_slack step.
 - This template is written for Salesforce but can be adapted for HubSpot by changing the integration calls in fetch_account_data and update_crm.
 

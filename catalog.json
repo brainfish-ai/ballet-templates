@@ -164,8 +164,7 @@
       "mcpServers": [],
       "secrets": [],
       "agents": [
-        "churn-explainer",
-        "churn-scorer"
+        "churn-explainer"
       ],
       "steps": 6,
       "path": "templates/customer-health-churn-risk-score"

@@ -10,11 +10,11 @@
   "primaryKeyword": "customer health score automation salesforce hubspot",
   "seoTitle": "Build churn risk score from CRM, Zendesk and Stripe",
   "metaDescription": "Ballet computes customer health scores with an auditable formula from CRM, Zendesk, and Stripe data. AI explains risk drivers, and CRM writeback requires approval.",
-  "answer": "This automation fetches account data from Salesforce or HubSpot, Zendesk support tickets, and Stripe subscription and payment data. It computes a health score using an auditable formula based on last login date, product usage, NPS, open tickets, subscription status, and payment failures. For at-risk accounts, an AI agent explains the risk drivers in plain language. Human approval is required before writing health scores and risk notes back to the CRM. A summary of at-risk accounts is posted to Slack with assigned CSM.",
+  "answer": "This automation fetches account data from Salesforce or HubSpot, open Zendesk support tickets, and Stripe subscription and payment data. It computes a health score with an auditable formula that starts at 100 and subtracts points for inactivity, low product usage, low NPS, high support volume, inactive subscriptions, and payment failures. For at-risk accounts, an AI agent explains the risk drivers in plain language. Human approval is always required before writing Health_Score__c, Health_Status__c, and Risk_Notes__c back to the CRM. A summary of at-risk accounts is posted to #customer-health in Slack with the assigned CSM mentioned when their Slack user can be resolved.",
   "faq": [
     {
       "q": "How is the health score calculated?",
-      "a": "The score starts at 100 and subtracts points for inactivity (last login), low product usage, low NPS, high support volume, inactive subscriptions, and payment failures. The formula is transparent in the compute_health_score step and can be customized."
+      "a": "The score starts at 100 and subtracts points for inactivity (last login or LastActivityDate), low product usage, low NPS, high support volume, inactive or past-due subscriptions, and payment failures. The formula is transparent in the compute_health_score step and can be customized. AI only explains risk drivers; it does not set the numeric score."
     },
     {
       "q": "What CRM fields does this template write to?",
@@ -22,11 +22,15 @@
     },
     {
       "q": "Can I customize the health score formula?",
-      "a": "Yes. Edit the compute_health_score step to change the weights, thresholds, or add new data sources such as product telemetry or marketing engagement."
+      "a": "Yes. Edit the compute_health_score step to change the weights, thresholds, or add new data sources such as product telemetry or marketing engagement. To feed NPS or product usage, add those fields to the fetch_account_data SOQL and map them onto the account object."
     },
     {
       "q": "Does this template work with both Salesforce and HubSpot?",
       "a": "Yes. The fetch_account_data and update_crm steps are written for Salesforce but can be adapted for HubSpot by changing the integration calls and field names."
+    },
+    {
+      "q": "Is approval required before CRM writeback?",
+      "a": "Yes. Every run parks on waitForInput before update_crm. Rejecting approval skips CRM writes; Slack still posts at-risk accounts from the scored list so the CS team sees them."
     }
   ],
   "sampleOutput": "3 at-risk accounts need attention: Acme Corp (Health: 42/100 - At Risk) - No login in 45 days, low product usage, 4 open support tickets - CSM: jane@example.com",
@@ -39,13 +43,13 @@
   "setup": [
     "Connect the Salesforce (or HubSpot), Zendesk, Stripe, and Slack Bot integrations in Ballet once.",
     "Create custom fields Health_Score__c (Number), Health_Status__c (Text), and Risk_Notes__c (Long Text) in Salesforce Account object (or equivalent HubSpot Company properties).",
-    "Edit the fetch_account_data step to adjust the data sources or add new metrics.",
-    "Edit the compute_health_score step to customize the scoring formula.",
+    "Optional: add Last_Login_Date__c, Product_Usage_Score__c (0-100), and NPS__c to Account, then map them in fetch_account_data so the formula can use them.",
+    "Edit the compute_health_score step to customize the scoring formula if needed.",
     "Run the automation with a list of Account IDs.",
     "Review the health scores and risk explanations and approve or reject the CRM updates."
   ],
   "notes": [
-    "The scoring formula in this template is an example. Customize it in the compute_health_score step to match your churn risk model.",
+    "The scoring formula in this template is deterministic and auditable. Customize it in the compute_health_score step to match your churn risk model.",
     "The Slack channel #customer-health is hardcoded. Change it in the notify_slack step.",
     "This template is written for Salesforce but can be adapted for HubSpot by changing the integration calls in fetch_account_data and update_crm."
   ],

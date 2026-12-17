@@ -41,7 +41,7 @@ spec:
       type: code
       language: typescript
       codeFile: steps/create_teams_channel.ts
-      description: Create a Microsoft Teams channel for the deal room using Graph rules based on account name.
+      description: Create a private Microsoft Teams deal room channel with Graph naming rules and the opportunity owner as channel owner.
       friendlyMessage: Creating Microsoft Teams channel
       input:
         opportunity: "{{ steps.fetch_opportunity.output.opportunity }}"

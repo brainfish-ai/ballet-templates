@@ -1,30 +1,31 @@
-const { scored } = input_data as { scored: Array<Record<string, unknown>> };
+const { scored_accounts } = input_data as { scored_accounts: Array<Record<string, unknown>> };
 
-const highRisk = scored.filter((s: Record<string, unknown>) => Number(s.risk_score) >= 70);
+const atRisk = scored_accounts.filter((s) => Number(s.health_score) < 70);
 
-if (highRisk.length === 0) {
-  const result = { approved: scored };
-  return;
-}
+const summary = `Review ${scored_accounts.length} account health score(s) before CRM writeback.
 
-const summary = `${highRisk.length} accounts scored at HIGH or CRITICAL churn risk:
-
-${highRisk.map((s: Record<string, unknown>) => 
-  `  - ${s.account_name}: ${s.risk_score}/100 (${s.risk_level})\n    Reasoning: ${s.reasoning}`
+${scored_accounts.map((s) =>
+  `  - ${s.account_name}: ${s.health_score}/100 (${s.health_status})\n    ${s.explanation || s.risk_notes}`,
 ).join('\n\n')}
 
-Approve to update Salesforce with these scores and alert the CS team.`;
+${atRisk.length > 0
+  ? `${atRisk.length} account(s) are Watch / At Risk / Critical.`
+  : 'All accounts are in the Healthy range.'}
 
-const approved = await metaphor.waitForInput({
-  prompt: 'Review high-risk churn scores',
+Approve to write Health_Score__c, Health_Status__c, and Risk_Notes__c to Salesforce.`;
+
+const decision = await metaphor.waitForInput({
+  prompt: 'Approve CRM health score writeback',
   details: summary,
   schema: {
     type: 'object',
     properties: {
-      proceed: { type: 'boolean', description: 'Approve updates and alerts' },
+      proceed: { type: 'boolean', description: 'Approve writing health scores to the CRM' },
     },
     required: ['proceed'],
   },
 });
 
-const result = { approved: approved.proceed ? scored : [] };
+const result = {
+  approved_accounts: decision.proceed ? scored_accounts : [],
+};
