@@ -1,18 +1,23 @@
-const { approved } = input_data as { approved: Array<Record<string, unknown>> };
+const { approved_accounts } = input_data as { approved_accounts: Array<Record<string, unknown>> };
 
-if (approved.length === 0) {
-  const result = { updated: 0 };
+if (!approved_accounts || approved_accounts.length === 0) {
+  const result = { updated: 0, skipped: true, reason: 'No approved accounts to write back' };
   return;
 }
 
-for (const account of approved) {
+for (const account of approved_accounts) {
+  const riskNotes = [account.explanation, account.risk_notes]
+    .filter(Boolean)
+    .map(String)
+    .join('\n\n');
+
   const res = await metaphor.integration('salesforce', 'records.update', {
     sobject: 'Account',
     id: String(account.account_id),
     fields: {
-      Churn_Risk_Score__c: account.risk_score,
-      Churn_Risk_Level__c: account.risk_level,
-      Last_Scored_Date__c: new Date().toISOString().split('T')[0],
+      Health_Score__c: account.health_score,
+      Health_Status__c: account.health_status,
+      Risk_Notes__c: riskNotes,
     },
   });
 
@@ -21,4 +26,4 @@ for (const account of approved) {
   }
 }
 
-const result = { updated: approved.length };
+const result = { updated: approved_accounts.length };

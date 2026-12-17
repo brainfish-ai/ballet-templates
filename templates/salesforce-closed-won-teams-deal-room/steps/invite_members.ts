@@ -46,7 +46,7 @@ for (const email of emails) {
       body: JSON.stringify({
         '@odata.type': '#microsoft.graph.aadUserConversationMember',
         roles: [],
-        'kevin.m@example.com': `https://graph.microsoft.com/v1.0/users('${user.id}')`,
+        'user@odata.bind': `https://graph.microsoft.com/v1.0/users('${user.id}')`,
       }),
     },
   );

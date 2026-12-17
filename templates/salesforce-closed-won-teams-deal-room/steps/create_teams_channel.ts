@@ -1,5 +1,10 @@
 const { opportunity } = input_data as {
-  opportunity: { account_name?: string; name?: string; id?: string };
+  opportunity: {
+    account_name?: string;
+    name?: string;
+    id?: string;
+    owner_email?: string | null;
+  };
 };
 
 const token = metaphor.secret('MICROSOFT_GRAPH_TOKEN');
@@ -14,6 +19,29 @@ const baseName = String(opportunity.account_name || opportunity.name || opportun
 const channelName = `deal-${baseName || 'room'}`;
 const description = `Deal room for ${opportunity.account_name || opportunity.name || 'closed won opportunity'}`;
 
+// Channel member APIs only work on private or shared channels. Private deal rooms
+// also need at least one owner at create time — use the Salesforce opportunity owner.
+const ownerEmail = String(opportunity.owner_email || '').trim();
+if (!ownerEmail) {
+  throw new Error('Opportunity owner email is required to create a private Microsoft Teams deal room');
+}
+
+const ownerRes = await fetch(
+  `https://graph.microsoft.com/v1.0/users/${encodeURIComponent(ownerEmail)}`,
+  { headers: { Authorization: `Bearer ${token}` } },
+);
+
+if (!ownerRes.ok) {
+  throw new Error(
+    `Could not resolve opportunity owner ${ownerEmail} in Microsoft Graph: ${ownerRes.status} ${await ownerRes.text()}`,
+  );
+}
+
+const owner = (await ownerRes.json()) as { id?: string };
+if (!owner.id) {
+  throw new Error(`Microsoft Graph returned no user id for opportunity owner ${ownerEmail}`);
+}
+
 const res = await fetch(`https://graph.microsoft.com/v1.0/teams/${teamId}/channels`, {
   method: 'POST',
   headers: {
@@ -23,7 +51,14 @@ const res = await fetch(`https://graph.microsoft.com/v1.0/teams/${teamId}/channe
   body: JSON.stringify({
     displayName: channelName,
     description,
-    membershipType: 'standard',
+    membershipType: 'private',
+    members: [
+      {
+        '@odata.type': '#microsoft.graph.aadUserConversationMember',
+        roles: ['owner'],
+        'user@odata.bind': `https://graph.microsoft.com/v1.0/users('${owner.id}')`,
+      },
+    ],
   }),
 });
 
@@ -42,5 +77,7 @@ const result = {
     id: created.id,
     name: created.displayName || channelName,
     team_id: teamId,
+    membership_type: 'private',
+    owner_email: ownerEmail,
   },
 };
