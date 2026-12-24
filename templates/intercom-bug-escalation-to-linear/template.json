@@ -1,0 +1,83 @@
+{
+  "id": "intercom-bug-escalation-to-linear",
+  "title": "Intercom bug escalation to Linear",
+  "summary": "Triage an Intercom conversation with AI, create a Linear issue through MCP when it is a bug, confirm in Slack, and leave an Intercom note.",
+  "category": "mcp",
+  "tags": [
+    "intercom",
+    "linear",
+    "mcp",
+    "slack",
+    "support",
+    "bug",
+    "escalation",
+    "llm"
+  ],
+  "difficulty": "intermediate",
+  "trigger": "Manual run with an Intercom conversation id",
+  "integrations": [
+    "intercom",
+    "linear",
+    "slack_bot"
+  ],
+  "primaryKeyword": "intercom to linear bug escalation automation",
+  "seoTitle": "Escalate Intercom bugs to Linear through MCP",
+  "metaDescription": "Ballet triages an Intercom conversation with AI, dedupes against Linear through MCP, creates the issue, posts a Slack confirmation, and leaves an Intercom note.",
+  "answer": "This automation fetches an Intercom conversation with the native Intercom connector, uses an AI agent to decide whether it is a product bug, searches Linear for duplicates through the Linear MCP server, creates the issue with Linear MCP save_issue, posts a Slack confirmation with the Linear link through the Slack Bot connector, and writes an internal Intercom note. Linear is an MCP connection in Studio, not a one-click native OAuth integration.",
+  "faq": [
+    {
+      "q": "How do I escalate an Intercom bug to Linear?",
+      "a": "Connect Intercom and Slack Bot, connect Linear from MCP Servers (not as a native one-click OAuth app), run this automation with conversation_id, linear_team, slack_channel, and intercom_admin_id. Ballet triages the thread, creates the Linear issue through MCP, posts Slack, and notes Intercom."
+    },
+    {
+      "q": "Is Linear a one-click OAuth connector here?",
+      "a": "No. Linear is listed under integrations for hub discovery only. Runtime calls go through the Linear MCP server. Connect Linear from MCP Servers in Studio and keep the server id linear."
+    },
+    {
+      "q": "What if Linear MCP tool names differ?",
+      "a": "MCP server schemas evolve. If your Linear server uses different names or arguments, check Studio's tool list and update steps/check_linear_duplicates.ts and steps/create_linear_issue.ts. This template calls list_issues and save_issue."
+    },
+    {
+      "q": "What happens if the conversation is not a bug?",
+      "a": "The classifier can return question or other. Those runs skip Linear and Slack and still write an Intercom internal note with the classification."
+    },
+    {
+      "q": "Where can I read more about this workflow?",
+      "a": "See https://ballet.dev/blog/mcp-workflow-examples-revops-cs-ops/ for MCP workflow examples across RevOps and CS ops."
+    }
+  ],
+  "sampleOutput": "Linear ENG-2041 created from Intercom conversation 12345. Slack #eng-bugs posted with the Linear link. Intercom internal note recorded the classification and Linear identifier.",
+  "setupMinutes": 15,
+  "whatYouNeed": "Intercom integration connected, Slack Bot connected and invited to the channel, Linear MCP server connected in Studio, Intercom conversation id, Linear team key, Intercom admin id",
+  "failureHandling": "If Intercom, Linear MCP, or Slack fails, the error appears in run history. Non-bug classifications skip Linear create. Existing Linear matches skip a second create and still note Intercom.",
+  "nativeVsTemplate": "If Intercom already files Linear issues the way you need, use that. Use this template when AI triage, Linear MCP create, Slack confirmation, and an Intercom note must run together. Linear here is MCP, not one-click OAuth.",
+  "related": [
+    "mcp-slack-thread-to-linear",
+    "zendesk-to-jira-bug-escalation",
+    "mcp-linear-weekly-digest"
+  ],
+  "mcpServers": [
+    {
+      "id": "linear",
+      "tools": [
+        "list_issues",
+        "save_issue"
+      ]
+    }
+  ],
+  "secrets": [],
+  "setup": [
+    "Connect the Intercom integration in Ballet once. Intercom is native OAuth.",
+    "Connect the Slack Bot integration and invite the bot to the confirmation channel.",
+    "In Studio, open MCP Servers and connect Linear. This is an MCP connection, not one-click OAuth. Keep the server id linear.",
+    "Run with conversation_id, linear_team, slack_channel, and intercom_admin_id.",
+    "If Linear tool names differ, update steps/check_linear_duplicates.ts and steps/create_linear_issue.ts from Studio's tool list."
+  ],
+  "notes": [
+    "linear is listed under integrations for hub discovery. Runtime calls go through the Linear MCP server.",
+    "Intercom and Slack Bot are native connectors. Linear runtime is MCP only.",
+    "MCP tool-name drift: list_issues and save_issue match the Linear MCP server this template targets. Adjust the step calls if your server schema differs.",
+    "Further reading: https://ballet.dev/blog/mcp-workflow-examples-revops-cs-ops/"
+  ],
+  "lastValidated": null
+}

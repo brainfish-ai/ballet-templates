@@ -1,0 +1,95 @@
+{
+  "id": "hubspot-weekly-pipeline-excel-teams-report",
+  "title": "HubSpot weekly pipeline report in Excel and Teams",
+  "summary": "Pull HubSpot pipeline weekly, compute stage metrics in code, write them to Excel via Microsoft Graph, AI narrative only, then post to Microsoft Teams.",
+  "category": "sales",
+  "tags": [
+    "hubspot",
+    "excel",
+    "microsoft-teams",
+    "sales",
+    "schedule",
+    "llm"
+  ],
+  "difficulty": "intermediate",
+  "trigger": "Manual (attach a weekly schedule in Studio)",
+  "integrations": [
+    "hubspot",
+    "excel",
+    "microsoft-teams"
+  ],
+  "primaryKeyword": "hubspot weekly pipeline report excel teams",
+  "seoTitle": "Send a weekly HubSpot pipeline report to Excel and Teams",
+  "metaDescription": "Ballet pulls open HubSpot deals, computes stage metrics in code, writes them to Excel through Microsoft Graph, adds an AI narrative, and posts to Teams.",
+  "answer": "This automation searches HubSpot for open deals, computes stage totals and weighted pipeline in deterministic code, writes the metrics into an Excel worksheet through Microsoft Graph, asks an AI agent for a short narrative only, and posts the report to a Microsoft Teams channel. Excel and Teams use a Microsoft Graph token, not one-click OAuth.",
+  "faq": [
+    {
+      "q": "How do I send a weekly HubSpot pipeline report to Excel and Teams?",
+      "a": "Connect HubSpot, store MICROSOFT_GRAPH_TOKEN with the Excel workbook and Teams secrets, run this automation manually once, then attach a weekly schedule in Studio so Ballet refreshes Excel and posts the narrative."
+    },
+    {
+      "q": "Where are the numbers calculated?",
+      "a": "compute_metrics calculates stage counts, amounts, and weighted pipeline in TypeScript. The AI agent only writes the narrative from those numbers."
+    },
+    {
+      "q": "Is Excel or Microsoft Teams one-click OAuth in this template?",
+      "a": "No. Excel and Microsoft Teams are Custom HTTP through Microsoft Graph. Create an Entra ID app, grant Files.ReadWrite and ChannelMessage.Send, and store MICROSOFT_GRAPH_TOKEN. HubSpot is the native connector."
+    },
+    {
+      "q": "What Microsoft Graph permissions are required?",
+      "a": "Files.ReadWrite for the Excel workbook range update, plus ChannelMessage.Send for Microsoft Teams. Store MICROSOFT_GRAPH_TOKEN, EXCEL_WORKBOOK_ID, EXCEL_WORKSHEET_NAME, TEAMS_TEAM_ID, and TEAMS_CHANNEL_ID."
+    },
+    {
+      "q": "Where can I read more about recurring reports?",
+      "a": "See https://ballet.dev/blog/recurring-reports-without-wasting-tokens/"
+    }
+  ],
+  "sampleOutput": "Excel Pipeline sheet updated: 47 open HubSpot deals, $1.2M total, $780K weighted. Teams post: Pipeline up versus last snapshot with Discovery leading growth; Proposal needs attention this week.",
+  "setupMinutes": 25,
+  "whatYouNeed": "HubSpot integration connected in Ballet, Excel .xlsx workbook in OneDrive or SharePoint, Microsoft Graph app with Files.ReadWrite and ChannelMessage.Send, secrets listed below",
+  "failureHandling": "If HubSpot search, Excel range write, or Teams post fails, the error appears in run history. Metrics are computed before Excel write so a Teams failure does not invent numbers.",
+  "nativeVsTemplate": "If HubSpot dashboards or Power Automate already cover weekly pipeline packs, use that. Use this template when numbers must stay in code, Excel is the system of record, and AI only writes the Teams narrative via Microsoft Graph Custom HTTP. Excel and Teams are not one-click OAuth here.",
+  "related": [
+    "salesforce-weekly-pipeline-excel-report",
+    "weekly-pipeline-report",
+    "hubspot-deal-stage-to-microsoft-teams"
+  ],
+  "secrets": [
+    {
+      "name": "MICROSOFT_GRAPH_TOKEN",
+      "description": "Bearer token for Microsoft Graph with Files.ReadWrite and ChannelMessage.Send. This is a Graph token, not one-click OAuth."
+    },
+    {
+      "name": "EXCEL_WORKBOOK_ID",
+      "description": "Drive item ID of the Excel workbook that stores weekly pipeline metrics."
+    },
+    {
+      "name": "EXCEL_WORKSHEET_NAME",
+      "description": "Worksheet name to update, for example Pipeline."
+    },
+    {
+      "name": "TEAMS_TEAM_ID",
+      "description": "Microsoft Teams team ID for the pipeline report channel."
+    },
+    {
+      "name": "TEAMS_CHANNEL_ID",
+      "description": "Microsoft Teams channel ID for the weekly pipeline report."
+    }
+  ],
+  "setup": [
+    "Connect the HubSpot integration in Ballet once.",
+    "Create an Excel workbook with a worksheet such as Pipeline, note the drive item ID, and store EXCEL_WORKBOOK_ID plus EXCEL_WORKSHEET_NAME.",
+    "Create an Entra ID app with Files.ReadWrite and ChannelMessage.Send, then store MICROSOFT_GRAPH_TOKEN, TEAMS_TEAM_ID, and TEAMS_CHANNEL_ID. Excel and Teams use this Graph token; they are not one-click OAuth.",
+    "Publish and run the automation manually to seed the Excel range.",
+    "Attach a weekly schedule in Studio for ongoing reports."
+  ],
+  "notes": [
+    "Excel and Microsoft Teams are Custom HTTP via Microsoft Graph. HubSpot uses the Ballet native connector.",
+    "Microsoft Graph token setup is required. Never treat Teams or Excel as one-click OAuth in this template.",
+    "Microsoft Graph permissions required: Files.ReadWrite and ChannelMessage.Send.",
+    "write_excel PATCHes range A1 on the configured worksheet with a header row plus metric rows.",
+    "Attach the schedule in Studio. Cron is not embedded in the automation YAML.",
+    "Further reading: https://ballet.dev/blog/recurring-reports-without-wasting-tokens/"
+  ],
+  "lastValidated": null
+}

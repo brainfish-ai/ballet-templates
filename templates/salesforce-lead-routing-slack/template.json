@@ -1,0 +1,73 @@
+{
+  "id": "salesforce-lead-routing-slack",
+  "title": "Salesforce lead routing to Slack",
+  "summary": "Route a Salesforce Lead with deterministic territory, segment and ICP rules, write OwnerId and Status, then post a Slack assignment alert.",
+  "category": "sales",
+  "persona": "revops",
+  "tags": [
+    "salesforce",
+    "slack",
+    "sales",
+    "lead-routing",
+    "revops",
+    "manual"
+  ],
+  "difficulty": "intermediate",
+  "trigger": "Manual run with a Salesforce lead_id",
+  "integrations": [
+    "salesforce",
+    "slack_bot"
+  ],
+  "primaryKeyword": "salesforce automated lead routing slack",
+  "seoTitle": "Route Salesforce leads with deterministic rules and Slack alerts",
+  "metaDescription": "Ballet fetches a Salesforce Lead, applies territory, segment and ICP rules in code, updates OwnerId and Status, then posts a Slack assignment alert with an audit object.",
+  "answer": "This automation is the Salesforce counterpart to HubSpot lead qualification routing. It fetches a Lead by lead_id, applies deterministic territory, segment and ICP rules in TypeScript so the same input always routes the same way, updates Lead OwnerId and Status in Salesforce, and posts a Slack assignment alert with an audit object. Routing does not use AI.",
+  "faq": [
+    {
+      "q": "What is the best automated lead routing tool with Salesforce?",
+      "a": "If Salesforce assignment rules already cover your territories, use those. Use this automation when RevOps wants reviewable TypeScript rules, a Salesforce OwnerId and Status write, and a Slack audit of every assignment. See https://ballet.dev/blog/best-ai-workflow-automation-tools-for-revops/."
+    },
+    {
+      "q": "How do RevOps teams automate lead routing?",
+      "a": "Connect Salesforce and Slack Bot, pass lead_id plus the four owner User Ids, and run this automation. Rules live in route_lead so every run is predictable. More RevOps workflow examples: https://ballet.dev/blog/revops-ai-workflows-examples/."
+    },
+    {
+      "q": "Does AI decide the owner?",
+      "a": "No. Territory, segment and ICP checks run in TypeScript. There is no agent in this template, so the routing decision stays the same for the same Lead fields and owner inputs."
+    },
+    {
+      "q": "What happens when a lead misses ICP?",
+      "a": "The lead is assigned to owner_unmatched_id, Status is still updated to the routed_status value, and Slack receives the reason plus the audit object."
+    },
+    {
+      "q": "Which Salesforce fields does this write?",
+      "a": "update_lead writes OwnerId and Status on the Lead. Change routed_status if your org uses different Lead Status values such as Working - Contacted."
+    }
+  ],
+  "sampleOutput": "Slack #lead-routing: Salesforce lead routed. Jane Doe at Acme Corp (00Q...). Territory: na | Segment: enterprise | ICP: match. OwnerId updated. Status: Open - Not Contacted -> Working - Contacted. Audit object includes rules_version territory-segment-icp-v1.",
+  "setupMinutes": 15,
+  "whatYouNeed": "Salesforce and Slack Bot integrations connected in Ballet, a Lead Id, four Salesforce User Ids for enterprise, mid-market, SMB and unmatched owners, and a Slack channel",
+  "failureHandling": "If the Lead query, Salesforce update or Slack post fails, the error appears in run history. Routing is computed before the write so a Slack failure still leaves the Salesforce assignment in run history.",
+  "nativeVsTemplate": "If Salesforce assignment rules already route leads the way you need, use those. Use this template when you want reviewable territory, segment and ICP rules, a Slack assignment alert, and an audit object on every run.",
+  "related": [
+    "hubspot-lead-qualification-routing",
+    "salesforce-lead-enrichment",
+    "inbound-lead-slack-alert"
+  ],
+  "secrets": [],
+  "setup": [
+    "Connect the Salesforce and Slack Bot integrations in Ballet once and invite the bot to the routing channel.",
+    "Collect Salesforce User Ids for enterprise, mid-market, SMB and unmatched owners.",
+    "Confirm the Lead Status value you want written after routing, or keep the default Working - Contacted.",
+    "Run the automation with lead_id, slack_channel and the four owner ids.",
+    "Review the Slack assignment alert and the audit object in run history."
+  ],
+  "notes": [
+    "Routing is deterministic TypeScript. Edit ICP_INDUSTRIES, country maps and employee or revenue thresholds in route_lead to match your territories.",
+    "Owner ids are run inputs so the template does not hardcode Salesforce users.",
+    "This is the Salesforce counterpart to hubspot-lead-qualification-routing. That HubSpot template uses AI only to extract signals; this Salesforce template uses no AI.",
+    "Persona templates use a manual trigger so they can run from the automation page.",
+    "See https://ballet.dev/blog/revops-ai-workflows-examples/ and https://ballet.dev/blog/best-ai-workflow-automation-tools-for-revops/."
+  ],
+  "lastValidated": null
+}

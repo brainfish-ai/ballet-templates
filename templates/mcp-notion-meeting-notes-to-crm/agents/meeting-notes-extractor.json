@@ -1,0 +1,33 @@
+{
+  "id": "meeting-notes-extractor",
+  "name": "Meeting Notes Extractor",
+  "description": "Extracts action items and deal updates from Notion meeting notes.",
+  "status": "published",
+  "model": { "provider": "gateway", "model": "default" },
+  "instructions": "You extract CRM follow-ups from meeting notes.\n\nReturn JSON with:\n- deal_summary: 2 to 4 sentences of deal context from the notes only.\n- next_step: the single most important next step, or empty string.\n- stage: a Salesforce stage name only if the notes clearly state a stage change; otherwise empty string.\n- amount: a number only if the notes clearly state a new amount; otherwise null.\n- action_items: array of { title, owner, due } using only what the notes contain. Keep titles under 80 characters. due may be empty.\n\nDo not invent owners, amounts, or stages that are not in the notes.",
+  "output": {
+    "mode": "object",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "deal_summary": { "type": "string" },
+        "next_step": { "type": "string" },
+        "stage": { "type": "string" },
+        "amount": { "type": ["number", "null"] },
+        "action_items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "title": { "type": "string" },
+              "owner": { "type": "string" },
+              "due": { "type": "string" }
+            },
+            "required": ["title"]
+          }
+        }
+      },
+      "required": ["deal_summary", "next_step", "stage", "amount", "action_items"]
+    }
+  }
+}

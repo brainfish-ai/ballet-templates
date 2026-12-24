@@ -63,6 +63,7 @@ const APP_ALIASES: Record<string, string[]> = {
   jira: ['jira'],
   datadog: ['datadog'],
   linkedin: ['linkedin'],
+  notion: ['notion'],
 };
 
 const CATEGORY_ALIASES: Record<string, string[]> = {

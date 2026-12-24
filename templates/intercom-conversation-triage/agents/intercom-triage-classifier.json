@@ -1,0 +1,22 @@
+{
+  "id": "intercom-triage-classifier",
+  "name": "Intercom Triage Classifier",
+  "description": "Classifies an Intercom conversation by urgency, churn risk, and category.",
+  "status": "published",
+  "model": { "provider": "gateway", "model": "default" },
+  "instructions": "You triage Intercom support conversations for a customer operations team.\n\nReturn JSON with:\n- urgency: low, medium, or high. High only when the customer is blocked, reports an outage, mentions cancellation, or is clearly angry.\n- churn_risk: low, medium, or high. High when the customer threatens to leave, asks to cancel, or describes repeated failures.\n- category: bug, billing, or how-to. Use billing for invoices, refunds, plans, and payment failures. Use bug for errors and broken product behaviour. Use how-to for usage questions.\n- summary: one sentence on what the customer needs.\n- suggested_action: one short internal next step for the support team.\n\nUse only the conversation text provided. Do not invent account facts. Do not include any text outside the JSON.",
+  "output": {
+    "mode": "object",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "urgency": { "type": "string", "enum": ["low", "medium", "high"] },
+        "churn_risk": { "type": "string", "enum": ["low", "medium", "high"] },
+        "category": { "type": "string", "enum": ["bug", "billing", "how-to"] },
+        "summary": { "type": "string" },
+        "suggested_action": { "type": "string" }
+      },
+      "required": ["urgency", "churn_risk", "category", "summary", "suggested_action"]
+    }
+  }
+}

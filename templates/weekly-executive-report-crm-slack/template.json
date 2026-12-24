@@ -1,0 +1,77 @@
+{
+  "id": "weekly-executive-report-crm-slack",
+  "title": "Weekly executive report to Slack",
+  "summary": "Pull Salesforce pipeline, Zendesk tickets and Stripe paid invoices, compute weekly metrics in code, write a short AI narrative, and post to Slack.",
+  "category": "ops",
+  "tags": [
+    "ops",
+    "salesforce",
+    "zendesk",
+    "stripe",
+    "slack",
+    "schedule",
+    "llm",
+    "report"
+  ],
+  "difficulty": "intermediate",
+  "trigger": "Manual run; attach a weekly schedule in Studio",
+  "integrations": [
+    "salesforce",
+    "zendesk",
+    "stripe",
+    "slack_bot"
+  ],
+  "primaryKeyword": "weekly executive report salesforce zendesk stripe slack",
+  "seoTitle": "Send a weekly CRM, support, and revenue report",
+  "metaDescription": "Ballet pulls Salesforce pipeline, Zendesk ticket stats, and Stripe paid invoices, computes the weekly numbers in code, and posts a short AI narrative to Slack.",
+  "answer": "This automation fetches open Salesforce opportunities, Zendesk tickets created in the last seven days, and Stripe paid invoices from the same window. A TypeScript step computes every total, stage breakdown, and support count. An AI agent writes a three-sentence narrative from those numbers only. The report is posted to Slack. HubSpot can replace Salesforce if you swap the pipeline query.",
+  "faq": [
+    {
+      "q": "How do I automate a weekly report across CRM, support, and billing?",
+      "a": "Connect Salesforce, Zendesk, Stripe, and Slack, run this automation once, then attach a weekly schedule. Totals stay in code and AI only writes the summary. The build-once reporting pattern is explained at https://ballet.dev/blog/recurring-reports-without-wasting-tokens/."
+    },
+    {
+      "q": "Where are the weekly numbers calculated?",
+      "a": "compute_metrics calculates pipeline amount, weighted pipeline, stage totals, ticket counts, and Stripe paid revenue in TypeScript. The AI agent receives only that compact metrics object."
+    },
+    {
+      "q": "Why keep AI out of the weekly totals?",
+      "a": "A saved automation that recomputes the same metrics every week avoids rebuilding the report from raw payloads. Token measurements for this split are in https://ballet.dev/blog/token-cost-benchmark-recurring-reports-claude-vs-automations/."
+    },
+    {
+      "q": "Can I use HubSpot instead of Salesforce?",
+      "a": "Yes. Replace the Salesforce SOQL in fetch_pipeline with a HubSpot deals search, keep compute_metrics, and leave Zendesk, Stripe, and Slack as they are. The notes section describes that swap."
+    },
+    {
+      "q": "What Stripe and Zendesk windows does the report use?",
+      "a": "The window is the seven days ending on report_date, or today if you omit it. Stripe uses paid invoices with createdGte at the window start. Zendesk lists recent tickets and keeps those created inside the window, up to the latest 100 tickets returned."
+    }
+  ],
+  "sampleOutput": "Slack: Weekly executive report \u00b7 week ending 2026-12-22. Open pipeline is 47 opportunities totaling 1200000. Support logged 38 tickets, with 6 high or urgent. Stripe collected 84210.00 across 29 paid invoices.",
+  "setupMinutes": 15,
+  "whatYouNeed": "Salesforce, Zendesk, Stripe, and Slack Bot integrations connected in Ballet, Slack bot invited to the executive report channel",
+  "failureHandling": "If Salesforce, Zendesk, Stripe, or Slack fails, the error appears in run history and the Slack post is skipped. Metrics are computed before the narrative, so a model failure can fall back to a sentence built from the same numbers.",
+  "nativeVsTemplate": "If Salesforce, Zendesk, and Stripe dashboards already cover the Monday pack, use those. Use this template when leadership wants one Slack post with pipeline, support, and paid revenue, with every number computed in code.",
+  "related": [
+    "weekly-pipeline-report",
+    "salesforce-weekly-pipeline-excel-report",
+    "stripe-churn-alert"
+  ],
+  "secrets": [],
+  "setup": [
+    "Connect the Salesforce, Zendesk, Stripe, and Slack Bot integrations in Ballet once.",
+    "Invite the Slack bot to the executive report channel.",
+    "Publish and run with slack_channel. Optionally set report_date as YYYY-MM-DD.",
+    "Check the first Slack post against last week's manual report.",
+    "Attach a weekly schedule in Studio for the ongoing pack."
+  ],
+  "notes": [
+    "All metrics are computed in compute_metrics. The AI agent only writes the narrative from those numbers.",
+    "HubSpot option: swap fetch_pipeline to HubSpot deals and keep the rest of the automation.",
+    "Zendesk ticket stats use the latest tickets.list page filtered to the seven-day window, so very high volume orgs may need a search-based fetch.",
+    "Stripe revenue is the sum of amount_paid on paid invoices in the window, in major currency units after dividing cents by 100.",
+    "Build recurring reports once: https://ballet.dev/blog/recurring-reports-without-wasting-tokens/",
+    "Token cost of build-once reports versus agent loops: https://ballet.dev/blog/token-cost-benchmark-recurring-reports-claude-vs-automations/"
+  ],
+  "lastValidated": null
+}

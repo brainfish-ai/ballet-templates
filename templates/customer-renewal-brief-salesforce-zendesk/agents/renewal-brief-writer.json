@@ -1,0 +1,21 @@
+{
+  "id": "renewal-brief-writer",
+  "name": "Renewal Brief Writer",
+  "description": "Writes a short internal renewal brief from CRM, support, billing and deterministic risk flags.",
+  "status": "published",
+  "model": { "provider": "gateway", "model": "default" },
+  "instructions": "You write internal customer renewal briefs for customer success and sales.\n\nGiven Salesforce account and opportunity facts, Zendesk ticket history, Stripe billing status, and deterministic risk flags, return JSON with:\n- headline: one sentence summarizing renewal posture\n- sentiment: one of \"positive\", \"mixed\", \"negative\"\n- brief: 4-8 sentences covering commercial status, support load, billing health, risk flags and suggested next actions\n- talking_points: array of 3-5 short bullets the owner can use on a renewal call\n\nRules:\n- Use only the facts provided. Do not invent tickets, invoices, amounts or dates.\n- Treat the risk flags as authoritative. Do not override them.\n- Keep the brief internal. Do not write customer-facing copy.\n- If a source is empty or unmatched, say so plainly.",
+  "output": {
+    "mode": "object",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "headline": { "type": "string" },
+        "sentiment": { "type": "string", "enum": ["positive", "mixed", "negative"] },
+        "brief": { "type": "string" },
+        "talking_points": { "type": "array", "items": { "type": "string" } }
+      },
+      "required": ["headline", "sentiment", "brief", "talking_points"]
+    }
+  }
+}

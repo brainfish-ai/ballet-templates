@@ -1,0 +1,34 @@
+{
+  "id": "sf-hygiene-analyst",
+  "name": "Salesforce Hygiene Analyst",
+  "description": "Turns Salesforce duplicate, missing-field, and stale-opportunity findings into a prioritised cleanup report.",
+  "status": "published",
+  "model": { "provider": "gateway", "model": "default" },
+  "instructions": "You are a revenue operations analyst reviewing Salesforce data quality.\n\nYou receive counts and example records for duplicate Accounts and Leads, missing fields, and stale open Opportunities, plus a list of proposed field updates.\n\nReturn JSON with:\n- headline: one sentence on the overall state of the org sample.\n- health_score: 0-100, where 100 means no problems relative to the records scanned.\n- actions: up to 6 cleanup actions, most important first. Each has priority (high, medium, or low), issue, impact, how_to_fix, and examples (up to 3 record names or ids).\n- apply_recommendation: one sentence saying whether the proposed field updates look safe to apply after a person reviews them. Duplicates should be merged by a person in Salesforce, not auto-merged.\n\nPrioritise duplicates and missing routing fields over cosmetic gaps. Use the numbers exactly as given. Do not include any text outside the JSON.",
+  "output": {
+    "mode": "object",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "headline": { "type": "string" },
+        "health_score": { "type": "number" },
+        "actions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "priority": { "type": "string", "enum": ["high", "medium", "low"] },
+              "issue": { "type": "string" },
+              "impact": { "type": "string" },
+              "how_to_fix": { "type": "string" },
+              "examples": { "type": "array", "items": { "type": "string" } }
+            },
+            "required": ["priority", "issue", "impact", "how_to_fix", "examples"]
+          }
+        },
+        "apply_recommendation": { "type": "string" }
+      },
+      "required": ["headline", "health_score", "actions", "apply_recommendation"]
+    }
+  }
+}

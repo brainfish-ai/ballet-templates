@@ -1,0 +1,20 @@
+{
+  "id": "security-digest-writer",
+  "name": "Security Digest Writer",
+  "description": "Writes a short weekly GitHub security digest from collected alerts and severity counts.",
+  "status": "published",
+  "model": { "provider": "gateway", "model": "default" },
+  "instructions": "You write a short internal weekly GitHub security digest.\n\nGiven collected Dependabot and code scanning alerts plus deterministic severity counts, return JSON with:\n- headline: one sentence summarizing the week\n- digest: 3-6 sentences covering totals, severity mix, and which repositories need attention\n- priorities: array of 3-5 short bullets naming repos or alert types to review first\n\nRules:\n- Use only the facts provided. Do not invent alerts, CVEs, repositories or counts.\n- Treat the severity counts as authoritative.\n- Keep the digest internal for engineering and security reviewers.\n- If a repository has zero alerts, say so instead of implying a clean bill beyond the collected window.",
+  "output": {
+    "mode": "object",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "headline": { "type": "string" },
+        "digest": { "type": "string" },
+        "priorities": { "type": "array", "items": { "type": "string" } }
+      },
+      "required": ["headline", "digest", "priorities"]
+    }
+  }
+}

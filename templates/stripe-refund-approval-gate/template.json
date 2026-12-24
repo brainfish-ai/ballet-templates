@@ -1,0 +1,78 @@
+{
+  "id": "stripe-refund-approval-gate",
+  "title": "Stripe refund approval from Zendesk",
+  "summary": "Match a Zendesk refund ticket to Stripe and Salesforce, post a Slack summary, wait for approval, then refund only if approved and write the audit trail.",
+  "category": "support",
+  "tags": [
+    "approval",
+    "llm",
+    "stripe",
+    "zendesk",
+    "salesforce",
+    "slack",
+    "support"
+  ],
+  "difficulty": "advanced",
+  "trigger": "Manual run with a Zendesk ticket id",
+  "integrations": [
+    "zendesk",
+    "stripe",
+    "salesforce",
+    "slack_bot"
+  ],
+  "primaryKeyword": "automate refund cancellation tickets stripe salesforce",
+  "seoTitle": "Gate Stripe refunds from Zendesk with approval",
+  "metaDescription": "Ballet reads a Zendesk refund ticket, matches Stripe and Salesforce, waits for a person to approve, then issues the Stripe refund and writes the audit trail.",
+  "answer": "This automation fetches a Zendesk ticket, classifies refund or cancellation intent with an AI agent, looks up the Stripe customer and charges plus the Salesforce account, posts a Slack summary, and pauses for human approval. A Stripe refund is created only after approval. Denial is logged to Zendesk and Slack with no refund. Approved runs also write a Salesforce Case or Opportunity note and keep the full decision in run history.",
+  "faq": [
+    {
+      "q": "How do I automate refund and cancellation tickets across Stripe and Salesforce?",
+      "a": "Connect Zendesk, Stripe, Salesforce, and Slack, run this automation with a ticket_id, and review the Slack summary. Ballet classifies the request, matches billing and CRM records, and waits for approval before any Stripe refund. After the decision it writes Salesforce and Zendesk notes. See https://ballet.dev/blog/refund-cancellation-playbook-stripe-recurly-salesforce/ for the six-part refund pipeline."
+    },
+    {
+      "q": "Can payment API refunds run with human approval?",
+      "a": "Yes. The run pauses for human approval before any Stripe refund is created. Approval and denial both stay on the same run id so the refund and the record sit together. How approval mechanics compare across tools is covered at https://ballet.dev/blog/human-approval-steps-n8n-vs-zapier-vs-ballet/."
+    },
+    {
+      "q": "What happens if the reviewer denies the refund?",
+      "a": "No Stripe refund is issued. The automation writes an internal Zendesk note, tags the ticket refund_denied, and posts the denial to Slack. Run history keeps the ticket, billing match, and reviewer notes."
+    },
+    {
+      "q": "How do I choose the Stripe charge and amount?",
+      "a": "Pass charge_id or payment_intent_id to target a specific payment. Omit them to use the latest succeeded charge with a remaining refundable amount. Pass amount_cents for a partial refund; omit it for the remaining balance."
+    },
+    {
+      "q": "Why should a person approve a refund an agent can already request?",
+      "a": "Money-moving steps need a named approval and a record of what was authorized. Agent checkout products keep that same pattern: a person approves, then the record is kept. See https://ballet.dev/blog/ai-agents-can-pay-now-the-approval-and-the-record/."
+    }
+  ],
+  "sampleOutput": "Slack: Refund approval needed for Zendesk ticket #1842. Intent refund. Stripe charge ch_123 remaining 4900 USD. Approver approved. Refund re_123 created. Salesforce Case note written. Zendesk tagged refund_processed.",
+  "setupMinutes": 20,
+  "whatYouNeed": "Zendesk, Stripe, Salesforce, and Slack Bot integrations connected in Ballet, Slack bot invited to the billing approvals channel, Salesforce Chatter or Case Description available for notes",
+  "failureHandling": "If Zendesk, Stripe, Salesforce, or Slack fails, the error appears in run history. A denied request never calls Stripe. An approved refund uses an idempotency key based on the ticket and charge so a retry does not double-refund. If no charge is found after approval, the run stops before Stripe.",
+  "nativeVsTemplate": "If Stripe Dashboard refunds and a manual Salesforce note already cover your volume, use that. Use this template when refund tickets must match billing and CRM, wait for a person, and leave one audit trail across Zendesk, Stripe, Salesforce, and Slack.",
+  "related": [
+    "l1-ticket-triage",
+    "stripe-failed-payment-dunning",
+    "customer-health-churn-risk-score"
+  ],
+  "secrets": [],
+  "setup": [
+    "Connect the Zendesk, Stripe, Salesforce, and Slack Bot integrations in Ballet once.",
+    "Invite the Slack bot to the billing approvals channel.",
+    "Publish the automation and run it with ticket_id and slack_channel. Optionally pass charge_id and amount_cents.",
+    "Review the Slack summary, then approve or deny in Studio Continue.",
+    "Confirm the Stripe refund, Salesforce note, Zendesk internal note, and Slack audit after an approval."
+  ],
+  "notes": [
+    "Zendesk, Stripe, Salesforce, and Slack use Ballet native one-click connectors.",
+    "To start from Intercom instead of Zendesk, replace the Zendesk fetch and note steps with Intercom conversations.get and conversations.reply (message_type note).",
+    "Refunds use stripe refunds.create with reason requested_by_customer or duplicate. The fraudulent reason is never sent from this automation.",
+    "Salesforce notes try a FeedItem on the open Case, then the open Opportunity, then the Account. If Chatter is off, the Case Description is appended.",
+    "Full audit lives in Ballet run history: ticket fetch, classification, billing match, Slack post, approval payload, and writeback.",
+    "Refund and cancellation design notes: https://ballet.dev/blog/refund-cancellation-playbook-stripe-recurly-salesforce/",
+    "Approval mechanics: https://ballet.dev/blog/human-approval-steps-n8n-vs-zapier-vs-ballet/",
+    "Why payment actions need an approval and a record: https://ballet.dev/blog/ai-agents-can-pay-now-the-approval-and-the-record/"
+  ],
+  "lastValidated": null
+}

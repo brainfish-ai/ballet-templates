@@ -1,0 +1,111 @@
+apiVersion: metaphor.run/v1
+kind: Playbook
+metadata:
+  id: intercom-bug-escalation-to-linear
+  name: Intercom bug escalation to Linear
+  description: Fetch an Intercom conversation, classify bugs with AI, create a Linear issue through MCP, confirm in Slack, and leave an Intercom note.
+spec:
+  trigger:
+    type: manual
+  inputSchema:
+    type: object
+    properties:
+      conversation_id:
+        type: string
+        description: Intercom conversation id to triage
+      linear_team:
+        type: string
+        description: Linear team name or key for new bugs
+      slack_channel:
+        type: string
+        description: Slack channel id or name for the confirmation
+      intercom_admin_id:
+        type: string
+        description: Intercom admin id that authors the internal note
+    required:
+      - conversation_id
+      - linear_team
+      - slack_channel
+      - intercom_admin_id
+  steps:
+    - id: fetch_conversation
+      type: code
+      language: typescript
+      codeFile: steps/fetch_conversation.ts
+      description: Fetch the Intercom conversation and conversation parts.
+      friendlyMessage: Fetching Intercom conversation
+      input:
+        conversation_id: "{{ flow.input.conversation_id }}"
+      output:
+        variable: result
+        format: json
+    - id: classify_bug
+      type: code
+      language: typescript
+      codeFile: steps/classify_bug.ts
+      description: AI classifies the conversation as bug, question, or other.
+      friendlyMessage: Classifying the conversation
+      input:
+        conversation: "{{ steps.fetch_conversation.output.conversation }}"
+      output:
+        variable: result
+        format: json
+      routing:
+        hints:
+          - target: check_linear_duplicates
+          - target: note_intercom
+    - id: check_linear_duplicates
+      type: code
+      language: typescript
+      codeFile: steps/check_linear_duplicates.ts
+      description: Search Linear through MCP for issues that may already cover this bug.
+      friendlyMessage: Checking Linear for duplicates
+      input:
+        conversation: "{{ steps.fetch_conversation.output.conversation }}"
+        classification: "{{ steps.classify_bug.output.classification }}"
+        linear_team: "{{ flow.input.linear_team }}"
+      output:
+        variable: result
+        format: json
+    - id: create_linear_issue
+      type: code
+      language: typescript
+      codeFile: steps/create_linear_issue.ts
+      description: Create a Linear issue through MCP save_issue when the conversation is a new bug.
+      friendlyMessage: Creating the Linear issue
+      input:
+        conversation: "{{ steps.fetch_conversation.output.conversation }}"
+        classification: "{{ steps.classify_bug.output.classification }}"
+        duplicates: "{{ steps.check_linear_duplicates.output }}"
+        linear_team: "{{ flow.input.linear_team }}"
+      output:
+        variable: result
+        format: json
+    - id: notify_slack
+      type: code
+      language: typescript
+      codeFile: steps/notify_slack.ts
+      description: Post a Slack confirmation with the Linear issue link.
+      friendlyMessage: Confirming in Slack
+      input:
+        conversation: "{{ steps.fetch_conversation.output.conversation }}"
+        classification: "{{ steps.classify_bug.output.classification }}"
+        linear: "{{ steps.create_linear_issue.output }}"
+        slack_channel: "{{ flow.input.slack_channel }}"
+      output:
+        variable: result
+        format: json
+    - id: note_intercom
+      type: code
+      language: typescript
+      codeFile: steps/note_intercom.ts
+      description: Write an internal Intercom note with the classification and Linear result.
+      friendlyMessage: Noting Intercom
+      input:
+        conversation: "{{ steps.fetch_conversation.output.conversation }}"
+        classification: "{{ steps.classify_bug.output.classification }}"
+        linear: "{{ steps.create_linear_issue.output }}"
+        intercom_admin_id: "{{ flow.input.intercom_admin_id }}"
+      output:
+        variable: result
+        format: json

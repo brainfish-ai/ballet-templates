@@ -1,0 +1,96 @@
+apiVersion: metaphor.run/v1
+kind: Playbook
+metadata:
+  id: github-security-alerts-weekly-digest
+  name: GitHub security alerts weekly digest
+  description: Collect GitHub Dependabot and code scanning alerts, summarize severity counts in code, write a short AI digest and post it to Slack, with optional Microsoft Teams.
+spec:
+  trigger:
+    type: manual
+  inputSchema:
+    type: object
+    properties:
+      github_repos:
+        type: array
+        items:
+          type: string
+        description: List of owner/repo repositories to collect alerts from
+      slack_channel:
+        type: string
+        description: Slack channel ID or name for the weekly digest
+      week_label:
+        type: string
+        description: Optional label for this digest, for example 2026-W52
+      also_post_teams:
+        type: boolean
+        description: When true, also post the digest to Microsoft Teams using Graph secrets
+    required:
+      - github_repos
+      - slack_channel
+  steps:
+    - id: collect_github_alerts
+      type: code
+      language: typescript
+      codeFile: steps/collect_github_alerts.ts
+      description: Collect GitHub Dependabot and code scanning alerts for target repositories.
+      friendlyMessage: Collecting GitHub security alerts
+      input:
+        github_repos: "{{ flow.input.github_repos }}"
+        week_label: "{{ flow.input.week_label }}"
+      output:
+        variable: result
+        format: json
+    - id: summarize_severity
+      type: code
+      language: typescript
+      codeFile: steps/summarize_severity.ts
+      description: Summarize Dependabot and code scanning severity counts deterministically in code.
+      friendlyMessage: Summarizing alert severity
+      input:
+        evidence: "{{ steps.collect_github_alerts.output.evidence }}"
+      output:
+        variable: result
+        format: json
+    - id: write_digest
+      type: code
+      language: typescript
+      codeFile: steps/write_digest.ts
+      description: AI writes a short weekly digest from the collected alerts and severity counts.
+      friendlyMessage: Writing the security digest
+      input:
+        evidence: "{{ steps.collect_github_alerts.output.evidence }}"
+        summary: "{{ steps.summarize_severity.output.summary }}"
+        week_label: "{{ flow.input.week_label }}"
+      output:
+        variable: result
+        format: json
+    - id: post_slack
+      type: code
+      language: typescript
+      codeFile: steps/post_slack.ts
+      description: Post the weekly GitHub security digest to Slack.
+      friendlyMessage: Posting the digest to Slack
+      input:
+        slack_channel: "{{ flow.input.slack_channel }}"
+        evidence: "{{ steps.collect_github_alerts.output.evidence }}"
+        summary: "{{ steps.summarize_severity.output.summary }}"
+        digest: "{{ steps.write_digest.output.digest }}"
+        week_label: "{{ flow.input.week_label }}"
+      output:
+        variable: result
+        format: json
+    - id: post_teams
+      type: code
+      language: typescript
+      codeFile: steps/post_teams.ts
+      description: Optionally post the same digest to Microsoft Teams when also_post_teams is true.
+      friendlyMessage: Posting the digest to Teams
+      input:
+        also_post_teams: "{{ flow.input.also_post_teams }}"
+        evidence: "{{ steps.collect_github_alerts.output.evidence }}"
+        summary: "{{ steps.summarize_severity.output.summary }}"
+        digest: "{{ steps.write_digest.output.digest }}"
+        week_label: "{{ flow.input.week_label }}"
+      output:
+        variable: result
+        format: json

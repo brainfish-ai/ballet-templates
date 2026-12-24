@@ -1,0 +1,86 @@
+{
+  "id": "github-security-alerts-weekly-digest",
+  "title": "GitHub security alerts weekly digest",
+  "summary": "Collect GitHub Dependabot and code scanning alerts, summarize severity in code, write an AI digest and post it to Slack with optional Teams.",
+  "category": "security",
+  "tags": [
+    "github",
+    "slack",
+    "security",
+    "dependabot",
+    "code-scanning",
+    "manual",
+    "llm"
+  ],
+  "difficulty": "intermediate",
+  "trigger": "Manual run (attach a weekly schedule in Studio)",
+  "integrations": [
+    "github",
+    "slack_bot"
+  ],
+  "primaryKeyword": "github security alerts weekly digest slack",
+  "seoTitle": "Send a weekly GitHub Dependabot and code scanning digest to Slack",
+  "metaDescription": "Ballet collects open GitHub Dependabot and code scanning alerts, counts severity in code, writes a short AI digest and posts it to Slack, with optional Microsoft Teams.",
+  "answer": "This automation collects open Dependabot and code scanning alerts for each owner/repo through the native GitHub connector, summarizes severity counts in deterministic code, asks an AI agent for a short digest only, and posts the result to Slack. When also_post_teams is true, it also posts the same digest to Microsoft Teams through Microsoft Graph.",
+  "faq": [
+    {
+      "q": "How do I get a weekly digest of GitHub Dependabot and code scanning alerts?",
+      "a": "Connect GitHub and Slack Bot, run this automation with github_repos and slack_channel, then attach a weekly schedule in Studio. Severity counts stay in code; AI only writes the narrative."
+    },
+    {
+      "q": "Which GitHub alerts does this collect?",
+      "a": "collect_github_alerts calls dependabot.list and codeScanning.list with owner, repo, state open and perPage 50, matching the GitHub evidence reads used by SOC 2 evidence collection."
+    },
+    {
+      "q": "Does AI decide severity?",
+      "a": "No. summarize_severity counts critical, high, medium and other levels from the collected alerts. The security-digest-writer agent only summarizes those counts and samples."
+    },
+    {
+      "q": "Can I also post the digest to Microsoft Teams?",
+      "a": "Yes. Set also_post_teams to true and store MICROSOFT_GRAPH_TOKEN, TEAMS_TEAM_ID and TEAMS_CHANNEL_ID. When also_post_teams is false, the Teams step is skipped and those secrets are unused at run time."
+    },
+    {
+      "q": "How does this relate to internal tool security reviews?",
+      "a": "The digest is a read-only weekly report. Keep secrets in Ballet, review writes separately, and treat AI text as a summary. See https://ballet.dev/blog/vibe-coded-internal-tools-security/ and https://ballet.dev/blog/agentic-security-benchmark-prompt-injection-vibe-coding/."
+    }
+  ],
+  "sampleOutput": "Slack #security: GitHub security digest for 2026-W52. 3 repos, 11 Dependabot alerts (2 critical, 4 high), 5 code scanning alerts (1 critical). Priorities: patch critical Dependabot on acme/api and review the new CodeQL finding on acme/web.",
+  "setupMinutes": 15,
+  "whatYouNeed": "GitHub and Slack Bot integrations connected in Ballet, a list of owner/repo repositories, a Slack channel, and optional Microsoft Graph secrets if also_post_teams is true",
+  "failureHandling": "If GitHub, Slack or optional Teams posting fails, the error appears in run history and later steps stop. Severity counts are computed before the AI digest so a narrative failure does not invent numbers.",
+  "nativeVsTemplate": "If GitHub security overview or your SIEM already emails a weekly digest, use that. Use this template when you want Ballet to collect Dependabot and code scanning alerts, keep severity counts in code, and post a short Slack digest.",
+  "related": [
+    "soc2-evidence-collection",
+    "github-issue-triage",
+    "pqc-readiness-check"
+  ],
+  "secrets": [
+    {
+      "name": "MICROSOFT_GRAPH_TOKEN",
+      "description": "Bearer token for Microsoft Graph ChannelMessage.Send. Required only when also_post_teams is true."
+    },
+    {
+      "name": "TEAMS_TEAM_ID",
+      "description": "Microsoft Teams team ID for the optional digest channel."
+    },
+    {
+      "name": "TEAMS_CHANNEL_ID",
+      "description": "Microsoft Teams channel ID for the optional digest post."
+    }
+  ],
+  "setup": [
+    "Connect the GitHub and Slack Bot integrations in Ballet once and invite the bot to the security channel.",
+    "Grant the GitHub connection access to Dependabot alerts and code scanning alerts on the target repositories.",
+    "Run the automation with github_repos and slack_channel. Leave also_post_teams false unless Teams secrets are stored.",
+    "If you want Teams, store MICROSOFT_GRAPH_TOKEN, TEAMS_TEAM_ID and TEAMS_CHANNEL_ID, then rerun with also_post_teams true.",
+    "Attach a weekly schedule in Studio."
+  ],
+  "notes": [
+    "GitHub reads copy the soc2-evidence-collection Dependabot and code scanning calls: owner, repo, state open, perPage 50.",
+    "Slack is the primary destination. Microsoft Teams is optional Custom HTTP via Graph and is skipped unless also_post_teams is true.",
+    "Declared Graph secrets are referenced only in post_teams. Slack-only runs can leave those secrets unset.",
+    "GitHub App permissions need Dependabot alerts, code scanning alerts and repository metadata for the listed repos.",
+    "See https://ballet.dev/blog/agentic-security-benchmark-prompt-injection-vibe-coding/ and https://ballet.dev/blog/vibe-coded-internal-tools-security/."
+  ],
+  "lastValidated": null
+}

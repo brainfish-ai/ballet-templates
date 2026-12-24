@@ -1,0 +1,85 @@
+apiVersion: metaphor.run/v1
+kind: Playbook
+metadata:
+  id: weekly-executive-report-crm-slack
+  name: Weekly executive report to Slack
+  description: Pull Salesforce pipeline, Zendesk ticket stats, and Stripe paid invoices, compute weekly metrics in code, write a short AI narrative, and post to Slack.
+spec:
+  trigger:
+    type: manual
+  inputSchema:
+    type: object
+    properties:
+      slack_channel:
+        type: string
+        description: "Slack channel for the weekly executive report (for example #exec-weekly)"
+      report_date:
+        type: string
+        description: Optional week-ending date (YYYY-MM-DD). Defaults to today.
+    required:
+      - slack_channel
+  steps:
+    - id: fetch_pipeline
+      type: code
+      language: typescript
+      codeFile: steps/fetch_pipeline.ts
+      description: Fetch open Salesforce opportunities for the weekly pipeline totals.
+      friendlyMessage: Fetching Salesforce pipeline
+      input:
+        report_date: "{{ flow.input.report_date }}"
+      output:
+        variable: result
+        format: json
+    - id: fetch_support_and_revenue
+      type: code
+      language: typescript
+      codeFile: steps/fetch_support_and_revenue.ts
+      description: Fetch Zendesk tickets and Stripe paid invoices from the last seven days.
+      friendlyMessage: Fetching Zendesk and Stripe
+      input:
+        report_date: "{{ steps.fetch_pipeline.output.report_date }}"
+        window_start: "{{ steps.fetch_pipeline.output.window_start }}"
+      output:
+        variable: result
+        format: json
+    - id: compute_metrics
+      type: code
+      language: typescript
+      codeFile: steps/compute_metrics.ts
+      description: Compute pipeline, support, and revenue metrics in code with no model arithmetic.
+      friendlyMessage: Computing weekly metrics
+      input:
+        report_date: "{{ steps.fetch_pipeline.output.report_date }}"
+        window_start: "{{ steps.fetch_pipeline.output.window_start }}"
+        opportunities: "{{ steps.fetch_pipeline.output.opportunities }}"
+        tickets: "{{ steps.fetch_support_and_revenue.output.tickets }}"
+        invoices: "{{ steps.fetch_support_and_revenue.output.invoices }}"
+      output:
+        variable: result
+        format: json
+    - id: write_narrative
+      type: code
+      language: typescript
+      codeFile: steps/write_narrative.ts
+      description: Ask an AI agent to write a short executive narrative from the computed numbers only.
+      friendlyMessage: Writing the executive narrative
+      input:
+        metrics: "{{ steps.compute_metrics.output.metrics }}"
+        report_date: "{{ steps.compute_metrics.output.report_date }}"
+      output:
+        variable: result
+        format: json
+    - id: post_to_slack
+      type: code
+      language: typescript
+      codeFile: steps/post_to_slack.ts
+      description: Post the weekly metrics and narrative to Slack.
+      friendlyMessage: Posting the weekly report
+      input:
+        metrics: "{{ steps.compute_metrics.output.metrics }}"
+        narrative: "{{ steps.write_narrative.output.narrative }}"
+        report_date: "{{ steps.compute_metrics.output.report_date }}"
+        slack_channel: "{{ flow.input.slack_channel }}"
+      output:
+        variable: result
+        format: json

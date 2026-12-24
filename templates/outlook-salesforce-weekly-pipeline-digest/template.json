@@ -1,0 +1,70 @@
+{
+  "id": "outlook-salesforce-weekly-pipeline-digest",
+  "title": "Salesforce weekly pipeline digest in Outlook",
+  "summary": "Query open Salesforce opportunities, compute slipped deals and upcoming renewals in code, add an AI narrative, and email the digest through Outlook.",
+  "category": "sales",
+  "tags": [
+    "salesforce",
+    "outlook",
+    "sales",
+    "pipeline",
+    "schedule",
+    "llm"
+  ],
+  "difficulty": "beginner",
+  "trigger": "Manual (attach a weekly schedule in Studio)",
+  "integrations": [
+    "salesforce",
+    "outlook"
+  ],
+  "primaryKeyword": "weekly salesforce pipeline digest outlook email",
+  "seoTitle": "Email a weekly Salesforce pipeline digest in Outlook",
+  "metaDescription": "Ballet queries open Salesforce opportunities, computes stage movement, slipped deals, and upcoming renewals in code, then emails a weekly digest through Outlook.",
+  "answer": "This automation queries open Salesforce opportunities with SOQL, computes stage totals, slipped deals, and upcoming renewals in deterministic code, asks an AI agent for a concise narrative only, and sends the weekly digest through the Outlook messages.send connector. Salesforce and Outlook are both native one-click connectors. Slack is not used.",
+  "faq": [
+    {
+      "q": "How do I email a weekly Salesforce pipeline digest in Outlook?",
+      "a": "Connect Salesforce and Outlook, run this automation with digest_to, then attach a weekly schedule in Studio. Ballet computes slipped deals and upcoming renewals in code and sends the email through Outlook."
+    },
+    {
+      "q": "Where are slipped deals and renewals calculated?",
+      "a": "compute_digest marks slipped deals when CloseDate is before today, and upcoming renewals when CloseDate is within renewal_window_days. Stage totals are also computed in TypeScript. AI only writes the narrative."
+    },
+    {
+      "q": "Are Salesforce and Outlook one-click connectors?",
+      "a": "Yes. Both Salesforce and Outlook use Ballet native OAuth. Connect them once in Studio. This template does not use Slack."
+    },
+    {
+      "q": "Can I change the schedule?",
+      "a": "Yes. The trigger is manual by default. Attach a weekly schedule in Studio without changing the step code."
+    },
+    {
+      "q": "Where can I read more about recurring reports?",
+      "a": "See https://ballet.dev/blog/recurring-reports-without-wasting-tokens/"
+    }
+  ],
+  "sampleOutput": "Outlook email: Weekly Salesforce pipeline. 47 open opps, $1.2M total. Slipped: 4 deals past close date. Renewals in 30 days: 6. Narrative: Discovery grew while Proposal slipped; renewals need owner follow-up.",
+  "setupMinutes": 10,
+  "whatYouNeed": "Salesforce integration connected in Ballet, Outlook integration connected, digest recipient email",
+  "failureHandling": "If Salesforce SOQL or Outlook send fails, the error appears in run history and the digest is not emailed. Metrics are computed before the AI narrative so a narrative fallback still uses code totals.",
+  "nativeVsTemplate": "If Salesforce reports or Outlook scheduled reports already cover the weekly pack, use that. Use this template when slipped deals and upcoming renewals must be computed in code and emailed through Outlook without Slack.",
+  "related": [
+    "salesforce-weekly-pipeline-excel-report",
+    "salesforce-stale-deal-follow-up-outlook",
+    "weekly-pipeline-report"
+  ],
+  "secrets": [],
+  "setup": [
+    "Connect the Salesforce and Outlook integrations in Ballet once.",
+    "Run with digest_to set to the recipient email.",
+    "Confirm the Outlook message includes slipped deals, upcoming renewals, and the AI narrative.",
+    "Attach a weekly schedule in Studio for ongoing digests."
+  ],
+  "notes": [
+    "Salesforce and Outlook are native one-click connectors. This template does not post to Slack.",
+    "Slipped deals are open opportunities whose CloseDate is before the report date.",
+    "Upcoming renewals use CloseDate within renewal_window_days, default 30.",
+    "Further reading: https://ballet.dev/blog/recurring-reports-without-wasting-tokens/"
+  ],
+  "lastValidated": null
+}

@@ -1,0 +1,87 @@
+apiVersion: metaphor.run/v1
+kind: Playbook
+metadata:
+  id: salesforce-crm-hygiene-dedupe-report
+  name: Salesforce CRM hygiene and dedupe report
+  description: Scan Salesforce Accounts, Leads, and Opportunities for duplicates, missing fields, and stale deals, propose fixes in Slack, and apply only the approved updates.
+spec:
+  trigger:
+    type: manual
+  inputSchema:
+    type: object
+    properties:
+      slack_channel:
+        type: string
+        description: "Slack channel for the hygiene report and proposed fixes"
+      stale_days:
+        type: number
+        description: Open opportunities with no activity for this many days count as stale. Defaults to 30.
+      scan_limit:
+        type: number
+        description: Maximum records to scan per object. Defaults to 200, max 500.
+    required:
+      - slack_channel
+  steps:
+    - id: scan_records
+      type: code
+      language: typescript
+      codeFile: steps/scan_records.ts
+      description: Query Salesforce Accounts, Leads, and Opportunities and flag duplicates, missing fields, and stale deals.
+      friendlyMessage: Scanning Salesforce records
+      input:
+        stale_days: "{{ flow.input.stale_days }}"
+        scan_limit: "{{ flow.input.scan_limit }}"
+      output:
+        variable: result
+        format: json
+    - id: write_report
+      type: code
+      language: typescript
+      codeFile: steps/write_report.ts
+      description: Turn the scan into a prioritised hygiene report and a concrete proposed fix set.
+      friendlyMessage: Writing the hygiene report
+      input:
+        totals: "{{ steps.scan_records.output.totals }}"
+        findings: "{{ steps.scan_records.output.findings }}"
+        proposed_fixes: "{{ steps.scan_records.output.proposed_fixes }}"
+      output:
+        variable: result
+        format: json
+    - id: post_slack_proposals
+      type: code
+      language: typescript
+      codeFile: steps/post_slack_proposals.ts
+      description: Post the hygiene report and proposed Salesforce fixes to Slack.
+      friendlyMessage: Posting proposed fixes to Slack
+      input:
+        report: "{{ steps.write_report.output.report }}"
+        proposed_fixes: "{{ steps.scan_records.output.proposed_fixes }}"
+        slack_channel: "{{ flow.input.slack_channel }}"
+      output:
+        variable: result
+        format: json
+    - id: approval
+      type: code
+      language: typescript
+      codeFile: steps/approval.ts
+      description: Wait for a reviewer to approve the report only or a set of proposed Salesforce updates.
+      friendlyMessage: Waiting for hygiene approval
+      input:
+        report: "{{ steps.write_report.output.report }}"
+        proposed_fixes: "{{ steps.scan_records.output.proposed_fixes }}"
+      output:
+        variable: result
+        format: json
+    - id: apply_approved_fixes
+      type: code
+      language: typescript
+      codeFile: steps/apply_approved_fixes.ts
+      description: Apply only the approved Salesforce field updates, or skip mutations when the run stays report-only.
+      friendlyMessage: Applying approved Salesforce fixes
+      input:
+        proposed_fixes: "{{ steps.scan_records.output.proposed_fixes }}"
+        decision: "{{ steps.approval.output.decision }}"
+        slack_channel: "{{ flow.input.slack_channel }}"
+      output:
+        variable: result
+        format: json

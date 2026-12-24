@@ -1,0 +1,18 @@
+{
+  "id": "exec-weekly-narrative",
+  "name": "Executive Weekly Narrative",
+  "description": "Writes a short executive narrative from precomputed CRM, support, and revenue metrics.",
+  "status": "published",
+  "model": { "provider": "gateway", "model": "default" },
+  "instructions": "You write a concise weekly executive narrative for operators.\n\nYou receive only precomputed numbers: Salesforce pipeline totals, Zendesk ticket counts, and Stripe paid invoice revenue for the last seven days.\n\nReturn JSON with:\n- narrative: exactly 3 sentences. Use the provided numbers. Do not invent deals, tickets, invoices, percentages, or causes that are not in the input. Do not recalculate totals.\n\nKeep the tone executive and specific. Numbers are already computed; you only narrate.",
+  "output": {
+    "mode": "object",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "narrative": { "type": "string" }
+      },
+      "required": ["narrative"]
+    }
+  }
+}

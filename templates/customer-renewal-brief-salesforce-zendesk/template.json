@@ -1,0 +1,76 @@
+{
+  "id": "customer-renewal-brief-salesforce-zendesk",
+  "title": "Customer renewal brief from Salesforce, Zendesk and Stripe",
+  "summary": "Build a live renewal brief from Salesforce, Zendesk and Stripe, flag risk in code, write an AI narrative and post it to Slack.",
+  "category": "sales",
+  "tags": [
+    "salesforce",
+    "zendesk",
+    "stripe",
+    "slack",
+    "renewals",
+    "customer-success",
+    "manual",
+    "llm"
+  ],
+  "difficulty": "intermediate",
+  "trigger": "Manual run with a Salesforce account or opportunity id",
+  "integrations": [
+    "salesforce",
+    "zendesk",
+    "stripe",
+    "slack_bot"
+  ],
+  "primaryKeyword": "customer renewal brief salesforce zendesk stripe",
+  "seoTitle": "Prepare a live customer renewal brief from Salesforce, Zendesk and Stripe",
+  "metaDescription": "Ballet pulls live Salesforce, Zendesk and Stripe history for a renewal, flags risk in code, writes an AI brief and posts it to Slack before the customer call.",
+  "answer": "This automation takes a Salesforce account_id or opportunity_id, fetches the Account and renewal Opportunity, lists Zendesk tickets for the organization, reads Stripe customer, subscription and invoice status, then scores renewal risk with deterministic flags in code. An AI agent writes a narrative brief from those facts only, and Slack receives the brief, flags and talking points. Unlike paste-list renewal radars, the history comes from the live systems of record.",
+  "faq": [
+    {
+      "q": "How do I prepare for a renewal when history is spread across Salesforce, Zendesk and Stripe?",
+      "a": "Connect Salesforce, Zendesk, Stripe and Slack Bot, run this automation with account_id or opportunity_id plus a Slack channel, then review the posted brief. Risk flags are computed in code from live CRM, support and billing reads. See https://ballet.dev/blog/tools-to-automate-customer-success-operations/."
+    },
+    {
+      "q": "How does this flag renewal risk from support cases?",
+      "a": "fetch_zendesk lists tickets and keeps those matching zendesk_organization_id or the account name. score_risk raises support_volume and urgent_support flags from open, high and urgent tickets. The AI brief can mention those tickets but cannot change the flags."
+    },
+    {
+      "q": "Can this track renewal risk and sentiment together?",
+      "a": "Yes. score_risk sets a deterministic risk level from close date, CRM inactivity, support load and Stripe past-due or open invoices. The renewal-brief-writer agent then labels sentiment as positive, mixed or negative from the same facts."
+    },
+    {
+      "q": "Does the automation write back to Salesforce or send customer email?",
+      "a": "No. It only reads Salesforce, Zendesk and Stripe, then posts an internal Slack brief. Customer outreach stays with the account owner. For CS ops controls around customer data, see https://ballet.dev/blog/cs-ops-automation-customer-data-security/."
+    },
+    {
+      "q": "What if Zendesk or Stripe does not match the Salesforce account?",
+      "a": "Pass zendesk_organization_id and stripe_customer_id when you have them. Without those ids, Zendesk matching falls back to the account name in ticket text, and Stripe searches by account name. Unmatched billing raises a stripe_unmatched flag."
+    }
+  ],
+  "sampleOutput": "Slack #renewals: Renewal brief for Acme Corp. Risk: high. Sentiment: mixed. Opportunity Renewal 2027 closes in 18 days. Flags: 4 open Zendesk tickets, 1 past_due subscription. Talking points include confirming the open invoice and booking the renewal call.",
+  "setupMinutes": 20,
+  "whatYouNeed": "Salesforce, Zendesk, Stripe and Slack Bot integrations connected in Ballet, a Slack channel for renewal briefs, and a Salesforce account_id or opportunity_id",
+  "failureHandling": "If Salesforce, Zendesk, Stripe or Slack fails, the error appears in run history and later steps stop. Unmatched Zendesk or Stripe lookups still produce a brief with explicit unmatched flags.",
+  "nativeVsTemplate": "If Gainsight, Vitally or Salesforce renewal reports already assemble this history, use those. Use this template when you want a live brief across Salesforce, Zendesk and Stripe, deterministic risk flags, and an AI narrative posted to Slack.",
+  "related": [
+    "renewal-radar",
+    "customer-health-churn-risk-score",
+    "stripe-churn-alert"
+  ],
+  "secrets": [],
+  "setup": [
+    "Connect Salesforce, Zendesk, Stripe and Slack Bot in Ballet once and invite the bot to the renewal channel.",
+    "Run the automation with slack_channel and either account_id or opportunity_id.",
+    "Pass zendesk_organization_id and stripe_customer_id when name matching is too loose.",
+    "Review the Slack brief and risk flags before the renewal conversation.",
+    "Attach a weekly schedule in Studio if you want the same account checked on a cadence."
+  ],
+  "notes": [
+    "This is a live-system brief. The paste-list renewal-radar template scores a CSV you provide instead of reading Salesforce, Zendesk and Stripe.",
+    "Zendesk tickets.list does not filter by organization, so pass zendesk_organization_id when you can. Otherwise the step matches the account name in recent ticket text.",
+    "Stripe lookup uses stripe_customer_id when provided, otherwise customers.search by account name, then subscriptions.search and invoices.list.",
+    "Outlook is optional and not wired in this template. If renewal notes live in Outlook, add a later read-only Outlook step after fetch_salesforce.",
+    "Keep the Slack channel internal. The brief can include billing and support detail. See https://ballet.dev/blog/cs-ops-automation-customer-data-security/ and https://ballet.dev/blog/tools-to-automate-customer-success-operations/."
+  ],
+  "lastValidated": null
+}
