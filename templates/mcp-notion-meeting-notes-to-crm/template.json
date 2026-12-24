@@ -1,16 +1,29 @@
 {
   "id": "mcp-notion-meeting-notes-to-crm",
-  "title": "Notion Meeting Notes to CRM via MCP",
+  "title": "Notion meeting notes to CRM via MCP",
   "summary": "Fetch Notion meeting notes through MCP, extract actions and deal updates, wait for approval, then update Salesforce and create Linear follow-up tasks.",
   "category": "mcp",
-  "tags": ["mcp", "notion", "salesforce", "linear", "crm", "meeting-notes", "approval", "llm"],
+  "tags": [
+    "mcp",
+    "notion",
+    "salesforce",
+    "linear",
+    "crm",
+    "meeting-notes",
+    "approval",
+    "llm"
+  ],
   "difficulty": "intermediate",
   "trigger": "Manual run with a Notion page id or search query",
-  "integrations": ["notion", "salesforce", "linear"],
+  "integrations": [
+    "notion",
+    "salesforce",
+    "linear"
+  ],
   "primaryKeyword": "notion mcp connector meeting notes to crm",
   "seoTitle": "Turn Notion meeting notes into CRM updates and tasks",
   "metaDescription": "Ballet fetches Notion meeting notes through MCP, extracts action items and deal updates, waits for approval, then writes Salesforce and Linear follow-ups.",
-  "answer": "This automation calls the Notion MCP server with search and fetch to read meeting notes, uses an AI agent to extract action items and deal updates, parks on metaphor.waitForInput before any CRM write, then updates Salesforce with records.update and creates Linear follow-up tasks through Linear MCP save_issue. Notion and Linear are MCP connections, not one-click native OAuth. Salesforce is native. HubSpot can replace Salesforce if you swap the write step.",
+  "answer": "This automation calls the Notion MCP server with search and fetch to read meeting notes, uses an AI agent to extract action items and deal updates, pauses for human approval before any CRM write, then updates Salesforce and creates Linear follow-up tasks through the Linear MCP server. Notion and Linear are MCP connections, not one-click native OAuth. Salesforce is native. HubSpot can replace Salesforce if you swap the write step.",
   "faq": [
     {
       "q": "How do I send Notion meeting notes to the CRM through MCP?",
@@ -18,7 +31,7 @@
     },
     {
       "q": "Are Notion and Linear one-click OAuth connectors?",
-      "a": "No. Notion and Linear are listed under integrations for hub discovery. Runtime calls use metaphor.mcp. Connect both from MCP Servers in Studio. Salesforce is the native OAuth connector."
+      "a": "No. Notion and Linear are listed under integrations for hub discovery. Runtime calls go through the Notion and Linear MCP servers. Connect both from MCP Servers in Studio. Salesforce is the native OAuth connector."
     },
     {
       "q": "What if Notion MCP tool names differ?",
@@ -42,15 +55,24 @@
   "whatYouNeed": "Notion MCP server connected, Linear MCP server connected, Salesforce integration connected, Notion page id or search query, Salesforce opportunity id, Linear team key",
   "failureHandling": "If Notion or Linear MCP calls fail, the error appears in run history. Denial skips CRM writes. Salesforce update and Linear creates run only after approval.",
   "nativeVsTemplate": "If Notion or Salesforce already syncs meeting notes the way you need, use that. Use this template when Notion MCP fetch, Salesforce native writes, Linear MCP tasks, and an approval gate must run together. Notion and Linear here are MCP, not one-click OAuth.",
-  "related": ["mcp-slack-thread-to-linear", "meeting-prep-brief", "salesforce-lead-enrichment"],
+  "related": [
+    "mcp-slack-thread-to-linear",
+    "meeting-prep-brief",
+    "salesforce-lead-enrichment"
+  ],
   "mcpServers": [
     {
       "id": "notion",
-      "tools": ["search", "fetch"]
+      "tools": [
+        "search",
+        "fetch"
+      ]
     },
     {
       "id": "linear",
-      "tools": ["save_issue"]
+      "tools": [
+        "save_issue"
+      ]
     }
   ],
   "secrets": [],
@@ -63,8 +85,8 @@
     "If Notion tool names differ, update steps/fetch_notion_notes.ts from Studio's tool list."
   ],
   "notes": [
-    "notion is listed under integrations for hub discovery. Runtime calls use metaphor.mcp.",
-    "linear is listed under integrations for hub discovery. Runtime calls use metaphor.mcp.",
+    "notion is listed under integrations for hub discovery. Runtime calls go through the Notion MCP server.",
+    "linear is listed under integrations for hub discovery. Runtime calls go through the Linear MCP server.",
     "Salesforce uses the Ballet native connector. HubSpot is a documented swap if you prefer deals.update.",
     "MCP tool-name drift: this template uses Notion search and fetch plus Linear save_issue. Adjust step calls if your server schema differs.",
     "Further reading: https://ballet.dev/blog/mcp-workflow-examples-revops-cs-ops/",

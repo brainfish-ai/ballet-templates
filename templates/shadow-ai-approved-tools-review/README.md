@@ -1,4 +1,4 @@
-# Shadow AI Approved Tools Review
+# Shadow AI approved tools review
 
 Review an AI or software purchase request against an approved-tools allowlist, flag customer PII risk, wait for IT approval, then notify Slack and Outlook.
 

@@ -2,7 +2,7 @@ apiVersion: metaphor.run/v1
 kind: Playbook
 metadata:
   id: outlook-salesforce-weekly-pipeline-digest
-  name: Salesforce Weekly Pipeline Digest in Outlook
+  name: Salesforce weekly pipeline digest in Outlook
   description: Query open Salesforce opportunities, compute slipped deals and upcoming renewals, write an AI narrative, and email the digest through Outlook.
 spec:
   trigger:

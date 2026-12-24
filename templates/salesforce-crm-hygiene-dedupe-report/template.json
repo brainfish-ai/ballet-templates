@@ -4,10 +4,21 @@
   "summary": "Scan Salesforce Accounts, Leads and Opportunities for duplicates, missing fields and stale deals, propose fixes in Slack, and apply only approved updates.",
   "category": "ops",
   "persona": "revops",
-  "tags": ["revops", "crm", "data-quality", "salesforce", "slack", "approval", "llm"],
+  "tags": [
+    "revops",
+    "crm",
+    "data-quality",
+    "salesforce",
+    "slack",
+    "approval",
+    "llm"
+  ],
   "difficulty": "intermediate",
   "trigger": "Manual run; schedule it weekly",
-  "integrations": ["salesforce", "slack_bot"],
+  "integrations": [
+    "salesforce",
+    "slack_bot"
+  ],
   "primaryKeyword": "salesforce crm hygiene dedupe report",
   "seoTitle": "Audit Salesforce duplicates and propose CRM fixes",
   "metaDescription": "Ballet scans Salesforce Accounts, Leads, and Opportunities for duplicates, missing fields, and stale deals, posts proposed fixes to Slack, and writes only after approval.",
@@ -27,7 +38,7 @@
     },
     {
       "q": "When does Salesforce get updated?",
-      "a": "Only after waitForInput. Set approved to false to stay report-only. To apply changes, set approved to true and pass comma-separated fix ids or ALL. Unlisted ids are skipped."
+      "a": "Only after a person approves in Studio. Set approved to false to stay report-only. To apply changes, set approved to true and pass comma-separated fix ids or ALL. Unlisted ids are skipped."
     },
     {
       "q": "Why review Salesforce field writes after a hygiene scan?",
@@ -39,7 +50,9 @@
   "whatYouNeed": "Salesforce integration connected in Ballet with read access to Account, Lead, and Opportunity plus update access if you plan to apply fixes, Slack Bot connected and invited to the RevOps channel",
   "failureHandling": "If a SOQL query fails, the run stops and nothing is written. Report-only is the default after a denial. If an approved Salesforce update fails, the run records the error after posting the partial audit to Slack.",
   "nativeVsTemplate": "If Salesforce duplicate jobs and reports already cover weekly cleanup, use that. Use this template when you want one scan across Accounts, Leads, and Opportunities, a Slack proposal list, and approval before any field update.",
-  "related": ["crm-hygiene"],
+  "related": [
+    "crm-hygiene"
+  ],
   "secrets": [],
   "setup": [
     "Connect the Salesforce and Slack Bot integrations in Ballet once.",

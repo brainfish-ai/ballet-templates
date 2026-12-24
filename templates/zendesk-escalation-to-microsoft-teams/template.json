@@ -1,12 +1,22 @@
 {
   "id": "zendesk-escalation-to-microsoft-teams",
-  "title": "Zendesk Escalation to Microsoft Teams",
+  "title": "Zendesk escalation to Microsoft Teams",
   "summary": "Escalate a Zendesk ticket or urgent ticket list to Microsoft Teams after redacting customer PII and computing SLA timers in code.",
   "category": "support",
-  "tags": ["zendesk", "microsoft-teams", "support", "sla", "escalation", "pii"],
+  "tags": [
+    "zendesk",
+    "microsoft-teams",
+    "support",
+    "sla",
+    "escalation",
+    "pii"
+  ],
   "difficulty": "intermediate",
   "trigger": "Manual run with ticket_id, or list urgent tickets",
-  "integrations": ["zendesk", "microsoft-teams"],
+  "integrations": [
+    "zendesk",
+    "microsoft-teams"
+  ],
   "primaryKeyword": "zendesk escalation microsoft teams adaptive card",
   "seoTitle": "Escalate Zendesk tickets to Microsoft Teams",
   "metaDescription": "Ballet fetches Zendesk tickets, redacts customer PII in code, computes SLA timers, and posts Adaptive Cards to Microsoft Teams through Microsoft Graph.",
@@ -38,7 +48,11 @@
   "whatYouNeed": "Zendesk integration connected in Ballet, Microsoft Graph app with ChannelMessage.Send, secrets MICROSOFT_GRAPH_TOKEN, TEAMS_TEAM_ID, and TEAMS_CHANNEL_ID",
   "failureHandling": "If Zendesk or Microsoft Graph fails, the error appears in run history and the Adaptive Card is not posted. Empty urgent lists complete without a Teams post.",
   "nativeVsTemplate": "If Zendesk native Teams notifications already cover escalations, use that. Use this template when PII redaction and SLA timers must run in code before a Microsoft Graph Adaptive Card. Teams here is not one-click OAuth.",
-  "related": ["zendesk-to-jira-bug-escalation", "l1-ticket-triage", "hubspot-form-submission-to-microsoft-teams"],
+  "related": [
+    "zendesk-to-jira-bug-escalation",
+    "l1-ticket-triage",
+    "hubspot-form-submission-to-microsoft-teams"
+  ],
   "secrets": [
     {
       "name": "MICROSOFT_GRAPH_TOKEN",

@@ -1,12 +1,23 @@
 {
   "id": "github-security-alerts-weekly-digest",
-  "title": "GitHub Security Alerts Weekly Digest",
+  "title": "GitHub security alerts weekly digest",
   "summary": "Collect GitHub Dependabot and code scanning alerts, summarize severity in code, write an AI digest and post it to Slack with optional Teams.",
   "category": "security",
-  "tags": ["github", "slack", "security", "dependabot", "code-scanning", "manual", "llm"],
+  "tags": [
+    "github",
+    "slack",
+    "security",
+    "dependabot",
+    "code-scanning",
+    "manual",
+    "llm"
+  ],
   "difficulty": "intermediate",
   "trigger": "Manual run (attach a weekly schedule in Studio)",
-  "integrations": ["github", "slack_bot"],
+  "integrations": [
+    "github",
+    "slack_bot"
+  ],
   "primaryKeyword": "github security alerts weekly digest slack",
   "seoTitle": "Send a weekly GitHub Dependabot and code scanning digest to Slack",
   "metaDescription": "Ballet collects open GitHub Dependabot and code scanning alerts, counts severity in code, writes a short AI digest and posts it to Slack, with optional Microsoft Teams.",
@@ -38,7 +49,11 @@
   "whatYouNeed": "GitHub and Slack Bot integrations connected in Ballet, a list of owner/repo repositories, a Slack channel, and optional Microsoft Graph secrets if also_post_teams is true",
   "failureHandling": "If GitHub, Slack or optional Teams posting fails, the error appears in run history and later steps stop. Severity counts are computed before the AI digest so a narrative failure does not invent numbers.",
   "nativeVsTemplate": "If GitHub security overview or your SIEM already emails a weekly digest, use that. Use this template when you want Ballet to collect Dependabot and code scanning alerts, keep severity counts in code, and post a short Slack digest.",
-  "related": ["soc2-evidence-collection", "github-issue-triage", "pqc-readiness-check"],
+  "related": [
+    "soc2-evidence-collection",
+    "github-issue-triage",
+    "pqc-readiness-check"
+  ],
   "secrets": [
     {
       "name": "MICROSOFT_GRAPH_TOKEN",

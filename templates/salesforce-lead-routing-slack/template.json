@@ -1,13 +1,23 @@
 {
   "id": "salesforce-lead-routing-slack",
-  "title": "Salesforce Lead Routing to Slack",
+  "title": "Salesforce lead routing to Slack",
   "summary": "Route a Salesforce Lead with deterministic territory, segment and ICP rules, write OwnerId and Status, then post a Slack assignment alert.",
   "category": "sales",
   "persona": "revops",
-  "tags": ["salesforce", "slack", "sales", "lead-routing", "revops", "manual"],
+  "tags": [
+    "salesforce",
+    "slack",
+    "sales",
+    "lead-routing",
+    "revops",
+    "manual"
+  ],
   "difficulty": "intermediate",
   "trigger": "Manual run with a Salesforce lead_id",
-  "integrations": ["salesforce", "slack_bot"],
+  "integrations": [
+    "salesforce",
+    "slack_bot"
+  ],
   "primaryKeyword": "salesforce automated lead routing slack",
   "seoTitle": "Route Salesforce leads with deterministic rules and Slack alerts",
   "metaDescription": "Ballet fetches a Salesforce Lead, applies territory, segment and ICP rules in code, updates OwnerId and Status, then posts a Slack assignment alert with an audit object.",
@@ -39,7 +49,11 @@
   "whatYouNeed": "Salesforce and Slack Bot integrations connected in Ballet, a Lead Id, four Salesforce User Ids for enterprise, mid-market, SMB and unmatched owners, and a Slack channel",
   "failureHandling": "If the Lead query, Salesforce update or Slack post fails, the error appears in run history. Routing is computed before the write so a Slack failure still leaves the Salesforce assignment in run history.",
   "nativeVsTemplate": "If Salesforce assignment rules already route leads the way you need, use those. Use this template when you want reviewable territory, segment and ICP rules, a Slack assignment alert, and an audit object on every run.",
-  "related": ["hubspot-lead-qualification-routing", "salesforce-lead-enrichment", "inbound-lead-slack-alert"],
+  "related": [
+    "hubspot-lead-qualification-routing",
+    "salesforce-lead-enrichment",
+    "inbound-lead-slack-alert"
+  ],
   "secrets": [],
   "setup": [
     "Connect the Salesforce and Slack Bot integrations in Ballet once and invite the bot to the routing channel.",

@@ -2,7 +2,7 @@ apiVersion: metaphor.run/v1
 kind: Playbook
 metadata:
   id: intercom-bug-escalation-to-linear
-  name: Intercom Bug Escalation to Linear
+  name: Intercom bug escalation to Linear
   description: Fetch an Intercom conversation, classify bugs with AI, create a Linear issue through MCP, confirm in Slack, and leave an Intercom note.
 spec:
   trigger:

@@ -1,4 +1,4 @@
-# Intercom Bug Escalation to Linear
+# Intercom bug escalation to Linear
 
 Triage an Intercom conversation with AI, create a Linear issue through MCP when it is a bug, confirm in Slack, and leave an Intercom note.
 
@@ -44,7 +44,7 @@ Agents (created for you on import; edit them in Studio):
 
 ## Simplifications
 
-- linear is listed under integrations for hub discovery. Runtime calls use metaphor.mcp.
+- linear is listed under integrations for hub discovery. Runtime calls go through the Linear MCP server.
 - Intercom and Slack Bot are native connectors. Linear runtime is MCP only.
 - MCP tool-name drift: list_issues and save_issue match the Linear MCP server this template targets. Adjust the step calls if your server schema differs.
 - Further reading: https://ballet.dev/blog/mcp-workflow-examples-revops-cs-ops/

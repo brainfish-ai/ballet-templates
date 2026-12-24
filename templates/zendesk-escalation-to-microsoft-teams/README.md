@@ -1,4 +1,4 @@
-# Zendesk Escalation to Microsoft Teams
+# Zendesk escalation to Microsoft Teams
 
 Escalate a Zendesk ticket or urgent ticket list to Microsoft Teams after redacting customer PII and computing SLA timers in code.
 

@@ -1,4 +1,4 @@
-# Notion Meeting Notes to CRM via MCP
+# Notion meeting notes to CRM via MCP
 
 Fetch Notion meeting notes through MCP, extract actions and deal updates, wait for approval, then update Salesforce and create Linear follow-up tasks.
 
@@ -46,8 +46,8 @@ Agents (created for you on import; edit them in Studio):
 
 ## Simplifications
 
-- notion is listed under integrations for hub discovery. Runtime calls use metaphor.mcp.
-- linear is listed under integrations for hub discovery. Runtime calls use metaphor.mcp.
+- notion is listed under integrations for hub discovery. Runtime calls go through the Notion MCP server.
+- linear is listed under integrations for hub discovery. Runtime calls go through the Linear MCP server.
 - Salesforce uses the Ballet native connector. HubSpot is a documented swap if you prefer deals.update.
 - MCP tool-name drift: this template uses Notion search and fetch plus Linear save_issue. Adjust step calls if your server schema differs.
 - Further reading: https://ballet.dev/blog/mcp-workflow-examples-revops-cs-ops/

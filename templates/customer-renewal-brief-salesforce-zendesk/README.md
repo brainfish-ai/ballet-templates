@@ -1,4 +1,4 @@
-# Customer Renewal Brief from Salesforce, Zendesk and Stripe
+# Customer renewal brief from Salesforce, Zendesk and Stripe
 
 Build a live renewal brief from Salesforce, Zendesk and Stripe, flag risk in code, write an AI narrative and post it to Slack.
 

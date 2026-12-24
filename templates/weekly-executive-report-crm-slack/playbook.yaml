@@ -2,7 +2,7 @@ apiVersion: metaphor.run/v1
 kind: Playbook
 metadata:
   id: weekly-executive-report-crm-slack
-  name: Weekly executive report from CRM, support, and Stripe
+  name: Weekly executive report to Slack
   description: Pull Salesforce pipeline, Zendesk ticket stats, and Stripe paid invoices, compute weekly metrics in code, write a short AI narrative, and post to Slack.
 spec:
   trigger:

@@ -2,7 +2,7 @@ apiVersion: metaphor.run/v1
 kind: Playbook
 metadata:
   id: zendesk-escalation-to-microsoft-teams
-  name: Zendesk Escalation to Microsoft Teams
+  name: Zendesk escalation to Microsoft Teams
   description: Fetch Zendesk tickets, redact customer PII, compute SLA timers, and post Adaptive Cards to Microsoft Teams.
 spec:
   trigger:

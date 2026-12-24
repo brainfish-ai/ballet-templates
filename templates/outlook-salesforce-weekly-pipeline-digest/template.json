@@ -1,12 +1,22 @@
 {
   "id": "outlook-salesforce-weekly-pipeline-digest",
-  "title": "Salesforce Weekly Pipeline Digest in Outlook",
+  "title": "Salesforce weekly pipeline digest in Outlook",
   "summary": "Query open Salesforce opportunities, compute slipped deals and upcoming renewals in code, add an AI narrative, and email the digest through Outlook.",
   "category": "sales",
-  "tags": ["salesforce", "outlook", "sales", "pipeline", "schedule", "llm"],
+  "tags": [
+    "salesforce",
+    "outlook",
+    "sales",
+    "pipeline",
+    "schedule",
+    "llm"
+  ],
   "difficulty": "beginner",
   "trigger": "Manual (attach a weekly schedule in Studio)",
-  "integrations": ["salesforce", "outlook"],
+  "integrations": [
+    "salesforce",
+    "outlook"
+  ],
   "primaryKeyword": "weekly salesforce pipeline digest outlook email",
   "seoTitle": "Email a weekly Salesforce pipeline digest in Outlook",
   "metaDescription": "Ballet queries open Salesforce opportunities, computes stage movement, slipped deals, and upcoming renewals in code, then emails a weekly digest through Outlook.",
@@ -38,7 +48,11 @@
   "whatYouNeed": "Salesforce integration connected in Ballet, Outlook integration connected, digest recipient email",
   "failureHandling": "If Salesforce SOQL or Outlook send fails, the error appears in run history and the digest is not emailed. Metrics are computed before the AI narrative so a narrative fallback still uses code totals.",
   "nativeVsTemplate": "If Salesforce reports or Outlook scheduled reports already cover the weekly pack, use that. Use this template when slipped deals and upcoming renewals must be computed in code and emailed through Outlook without Slack.",
-  "related": ["salesforce-weekly-pipeline-excel-report", "salesforce-stale-deal-follow-up-outlook", "weekly-pipeline-report"],
+  "related": [
+    "salesforce-weekly-pipeline-excel-report",
+    "salesforce-stale-deal-follow-up-outlook",
+    "weekly-pipeline-report"
+  ],
   "secrets": [],
   "setup": [
     "Connect the Salesforce and Outlook integrations in Ballet once.",

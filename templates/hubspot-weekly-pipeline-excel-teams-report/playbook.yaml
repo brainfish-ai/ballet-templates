@@ -2,7 +2,7 @@ apiVersion: metaphor.run/v1
 kind: Playbook
 metadata:
   id: hubspot-weekly-pipeline-excel-teams-report
-  name: HubSpot Weekly Pipeline Report in Excel and Teams
+  name: HubSpot weekly pipeline report in Excel and Teams
   description: Pull HubSpot pipeline, compute stage metrics in code, write them to Excel, generate an AI narrative, and post to Microsoft Teams.
 spec:
   trigger:

@@ -2,7 +2,7 @@ apiVersion: metaphor.run/v1
 kind: Playbook
 metadata:
   id: shadow-ai-approved-tools-review
-  name: Shadow AI Approved Tools Review
+  name: Shadow AI approved tools review
   description: Check a software or AI tool request against an approved-tools allowlist, wait for IT approval when high risk, then notify Slack and Outlook.
 spec:
   trigger:

@@ -1,4 +1,4 @@
-# HubSpot Weekly Pipeline Report in Excel and Teams
+# HubSpot weekly pipeline report in Excel and Teams
 
 Pull HubSpot pipeline weekly, compute stage metrics in code, write them to Excel via Microsoft Graph, AI narrative only, then post to Microsoft Teams.
 

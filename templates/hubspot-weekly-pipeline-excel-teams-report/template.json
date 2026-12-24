@@ -1,12 +1,23 @@
 {
   "id": "hubspot-weekly-pipeline-excel-teams-report",
-  "title": "HubSpot Weekly Pipeline Report in Excel and Teams",
+  "title": "HubSpot weekly pipeline report in Excel and Teams",
   "summary": "Pull HubSpot pipeline weekly, compute stage metrics in code, write them to Excel via Microsoft Graph, AI narrative only, then post to Microsoft Teams.",
   "category": "sales",
-  "tags": ["hubspot", "excel", "microsoft-teams", "sales", "schedule", "llm"],
+  "tags": [
+    "hubspot",
+    "excel",
+    "microsoft-teams",
+    "sales",
+    "schedule",
+    "llm"
+  ],
   "difficulty": "intermediate",
   "trigger": "Manual (attach a weekly schedule in Studio)",
-  "integrations": ["hubspot", "excel", "microsoft-teams"],
+  "integrations": [
+    "hubspot",
+    "excel",
+    "microsoft-teams"
+  ],
   "primaryKeyword": "hubspot weekly pipeline report excel teams",
   "seoTitle": "Send a weekly HubSpot pipeline report to Excel and Teams",
   "metaDescription": "Ballet pulls open HubSpot deals, computes stage metrics in code, writes them to Excel through Microsoft Graph, adds an AI narrative, and posts to Teams.",
@@ -38,7 +49,11 @@
   "whatYouNeed": "HubSpot integration connected in Ballet, Excel .xlsx workbook in OneDrive or SharePoint, Microsoft Graph app with Files.ReadWrite and ChannelMessage.Send, secrets listed below",
   "failureHandling": "If HubSpot search, Excel range write, or Teams post fails, the error appears in run history. Metrics are computed before Excel write so a Teams failure does not invent numbers.",
   "nativeVsTemplate": "If HubSpot dashboards or Power Automate already cover weekly pipeline packs, use that. Use this template when numbers must stay in code, Excel is the system of record, and AI only writes the Teams narrative via Microsoft Graph Custom HTTP. Excel and Teams are not one-click OAuth here.",
-  "related": ["salesforce-weekly-pipeline-excel-report", "weekly-pipeline-report", "hubspot-deal-stage-to-microsoft-teams"],
+  "related": [
+    "salesforce-weekly-pipeline-excel-report",
+    "weekly-pipeline-report",
+    "hubspot-deal-stage-to-microsoft-teams"
+  ],
   "secrets": [
     {
       "name": "MICROSOFT_GRAPH_TOKEN",

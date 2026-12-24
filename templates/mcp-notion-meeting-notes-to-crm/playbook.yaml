@@ -2,7 +2,7 @@ apiVersion: metaphor.run/v1
 kind: Playbook
 metadata:
   id: mcp-notion-meeting-notes-to-crm
-  name: Notion Meeting Notes to CRM via MCP
+  name: Notion meeting notes to CRM via MCP
   description: Fetch Notion meeting notes through MCP, extract actions, wait for approval, then update Salesforce and create Linear follow-up tasks.
 spec:
   trigger:

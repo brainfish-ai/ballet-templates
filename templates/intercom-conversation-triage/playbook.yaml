@@ -2,7 +2,7 @@ apiVersion: metaphor.run/v1
 kind: Playbook
 metadata:
   id: intercom-conversation-triage
-  name: Intercom conversation triage
+  name: Intercom conversation triage to Slack
   description: Classify Intercom conversations for urgency, churn risk, and category, redact PII, alert Slack on high-risk threads, and optionally leave an internal note.
 spec:
   trigger:

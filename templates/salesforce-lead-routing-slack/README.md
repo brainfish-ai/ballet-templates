@@ -1,4 +1,4 @@
-# Salesforce Lead Routing to Slack
+# Salesforce lead routing to Slack
 
 Route a Salesforce Lead with deterministic territory, segment and ICP rules, write OwnerId and Status, then post a Slack assignment alert.
 

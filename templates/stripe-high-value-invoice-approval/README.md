@@ -1,4 +1,4 @@
-# Stripe High-Value Invoice Approval
+# Stripe high-value invoice approval
 
 Hold Stripe invoices at or above a cent threshold for Slack approval, then finalize and send only after a person approves.
 
@@ -38,7 +38,7 @@ Integrations: `stripe`, `slack_bot`
 - Below-threshold invoices return not_held and are not finalized or sent by this automation.
 - invoices.send is intended for invoices whose collection method is send_invoice. Confirm that setting on the Stripe invoice before approving.
 - When invoice_id is omitted, load_invoices lists draft invoices up to draft_limit, default 10.
-- approver_name is optional display text. The waitForInput decision still records decided_at on the run.
+- approver_name is optional display text shown in the approval prompt. The decision still records decided_at on the run.
 - See https://ballet.dev/blog/where-approval-step-goes-in-ai-workflows/ and https://ballet.dev/blog/audit-trail-change-control-automations/.
 
 ## Files

@@ -171,7 +171,7 @@
     },
     {
       "id": "customer-renewal-brief-salesforce-zendesk",
-      "title": "Customer Renewal Brief from Salesforce, Zendesk and Stripe",
+      "title": "Customer renewal brief from Salesforce, Zendesk and Stripe",
       "summary": "Build a live renewal brief from Salesforce, Zendesk and Stripe, flag risk in code, write an AI narrative and post it to Slack.",
       "category": "sales",
       "tags": [
@@ -432,7 +432,7 @@
     },
     {
       "id": "github-security-alerts-weekly-digest",
-      "title": "GitHub Security Alerts Weekly Digest",
+      "title": "GitHub security alerts weekly digest",
       "summary": "Collect GitHub Dependabot and code scanning alerts, summarize severity in code, write an AI digest and post it to Slack with optional Teams.",
       "category": "security",
       "tags": [
@@ -633,7 +633,7 @@
     },
     {
       "id": "hubspot-weekly-pipeline-excel-teams-report",
-      "title": "HubSpot Weekly Pipeline Report in Excel and Teams",
+      "title": "HubSpot weekly pipeline report in Excel and Teams",
       "summary": "Pull HubSpot pipeline weekly, compute stage metrics in code, write them to Excel via Microsoft Graph, AI narrative only, then post to Microsoft Teams.",
       "category": "sales",
       "tags": [
@@ -692,7 +692,7 @@
     },
     {
       "id": "intercom-bug-escalation-to-linear",
-      "title": "Intercom Bug Escalation to Linear",
+      "title": "Intercom bug escalation to Linear",
       "summary": "Triage an Intercom conversation with AI, create a Linear issue through MCP when it is a bug, confirm in Slack, and leave an Intercom note.",
       "category": "mcp",
       "tags": [
@@ -861,7 +861,7 @@
     },
     {
       "id": "mcp-notion-meeting-notes-to-crm",
-      "title": "Notion Meeting Notes to CRM via MCP",
+      "title": "Notion meeting notes to CRM via MCP",
       "summary": "Fetch Notion meeting notes through MCP, extract actions and deal updates, wait for approval, then update Salesforce and create Linear follow-up tasks.",
       "category": "mcp",
       "tags": [
@@ -1013,7 +1013,7 @@
     },
     {
       "id": "outlook-salesforce-weekly-pipeline-digest",
-      "title": "Salesforce Weekly Pipeline Digest in Outlook",
+      "title": "Salesforce weekly pipeline digest in Outlook",
       "summary": "Query open Salesforce opportunities, compute slipped deals and upcoming renewals in code, add an AI narrative, and email the digest through Outlook.",
       "category": "sales",
       "tags": [
@@ -1383,7 +1383,7 @@
     },
     {
       "id": "salesforce-lead-routing-slack",
-      "title": "Salesforce Lead Routing to Slack",
+      "title": "Salesforce lead routing to Slack",
       "summary": "Route a Salesforce Lead with deterministic territory, segment and ICP rules, write OwnerId and Status, then post a Slack assignment alert.",
       "category": "sales",
       "persona": "revops",
@@ -1554,7 +1554,7 @@
     },
     {
       "id": "shadow-ai-approved-tools-review",
-      "title": "Shadow AI Approved Tools Review",
+      "title": "Shadow AI approved tools review",
       "summary": "Review an AI or software purchase request against an approved-tools allowlist, flag customer PII risk, wait for IT approval, then notify Slack and Outlook.",
       "category": "security",
       "tags": [
@@ -1702,7 +1702,7 @@
     },
     {
       "id": "stripe-high-value-invoice-approval",
-      "title": "Stripe High-Value Invoice Approval",
+      "title": "Stripe high-value invoice approval",
       "summary": "Hold Stripe invoices at or above a cent threshold for Slack approval, then finalize and send only after a person approves.",
       "category": "ops",
       "tags": [
@@ -1927,7 +1927,7 @@
     },
     {
       "id": "zendesk-escalation-to-microsoft-teams",
-      "title": "Zendesk Escalation to Microsoft Teams",
+      "title": "Zendesk escalation to Microsoft Teams",
       "summary": "Escalate a Zendesk ticket or urgent ticket list to Microsoft Teams after redacting customer PII and computing SLA timers in code.",
       "category": "support",
       "tags": [

@@ -2,7 +2,7 @@ apiVersion: metaphor.run/v1
 kind: Playbook
 metadata:
   id: github-security-alerts-weekly-digest
-  name: GitHub Security Alerts Weekly Digest
+  name: GitHub security alerts weekly digest
   description: Collect GitHub Dependabot and code scanning alerts, summarize severity counts in code, write a short AI digest and post it to Slack, with optional Microsoft Teams.
 spec:
   trigger:

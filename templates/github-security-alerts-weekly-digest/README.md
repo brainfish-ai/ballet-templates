@@ -1,4 +1,4 @@
-# GitHub Security Alerts Weekly Digest
+# GitHub security alerts weekly digest
 
 Collect GitHub Dependabot and code scanning alerts, summarize severity in code, write an AI digest and post it to Slack with optional Teams.
 

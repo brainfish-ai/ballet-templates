@@ -3,10 +3,24 @@
   "title": "Weekly executive report to Slack",
   "summary": "Pull Salesforce pipeline, Zendesk tickets and Stripe paid invoices, compute weekly metrics in code, write a short AI narrative, and post to Slack.",
   "category": "ops",
-  "tags": ["ops", "salesforce", "zendesk", "stripe", "slack", "schedule", "llm", "report"],
+  "tags": [
+    "ops",
+    "salesforce",
+    "zendesk",
+    "stripe",
+    "slack",
+    "schedule",
+    "llm",
+    "report"
+  ],
   "difficulty": "intermediate",
   "trigger": "Manual run; attach a weekly schedule in Studio",
-  "integrations": ["salesforce", "zendesk", "stripe", "slack_bot"],
+  "integrations": [
+    "salesforce",
+    "zendesk",
+    "stripe",
+    "slack_bot"
+  ],
   "primaryKeyword": "weekly executive report salesforce zendesk stripe slack",
   "seoTitle": "Send a weekly CRM, support, and revenue report",
   "metaDescription": "Ballet pulls Salesforce pipeline, Zendesk ticket stats, and Stripe paid invoices, computes the weekly numbers in code, and posts a short AI narrative to Slack.",
@@ -33,12 +47,16 @@
       "a": "The window is the seven days ending on report_date, or today if you omit it. Stripe uses paid invoices with createdGte at the window start. Zendesk lists recent tickets and keeps those created inside the window, up to the latest 100 tickets returned."
     }
   ],
-  "sampleOutput": "Slack: Weekly executive report · week ending 2026-12-22. Open pipeline is 47 opportunities totaling 1200000. Support logged 38 tickets, with 6 high or urgent. Stripe collected 84210.00 across 29 paid invoices.",
+  "sampleOutput": "Slack: Weekly executive report \u00b7 week ending 2026-12-22. Open pipeline is 47 opportunities totaling 1200000. Support logged 38 tickets, with 6 high or urgent. Stripe collected 84210.00 across 29 paid invoices.",
   "setupMinutes": 15,
   "whatYouNeed": "Salesforce, Zendesk, Stripe, and Slack Bot integrations connected in Ballet, Slack bot invited to the executive report channel",
   "failureHandling": "If Salesforce, Zendesk, Stripe, or Slack fails, the error appears in run history and the Slack post is skipped. Metrics are computed before the narrative, so a model failure can fall back to a sentence built from the same numbers.",
   "nativeVsTemplate": "If Salesforce, Zendesk, and Stripe dashboards already cover the Monday pack, use those. Use this template when leadership wants one Slack post with pipeline, support, and paid revenue, with every number computed in code.",
-  "related": ["weekly-pipeline-report", "salesforce-weekly-pipeline-excel-report", "stripe-churn-alert"],
+  "related": [
+    "weekly-pipeline-report",
+    "salesforce-weekly-pipeline-excel-report",
+    "stripe-churn-alert"
+  ],
   "secrets": [],
   "setup": [
     "Connect the Salesforce, Zendesk, Stripe, and Slack Bot integrations in Ballet once.",

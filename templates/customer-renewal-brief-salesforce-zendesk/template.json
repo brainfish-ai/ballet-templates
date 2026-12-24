@@ -1,12 +1,26 @@
 {
   "id": "customer-renewal-brief-salesforce-zendesk",
-  "title": "Customer Renewal Brief from Salesforce, Zendesk and Stripe",
+  "title": "Customer renewal brief from Salesforce, Zendesk and Stripe",
   "summary": "Build a live renewal brief from Salesforce, Zendesk and Stripe, flag risk in code, write an AI narrative and post it to Slack.",
   "category": "sales",
-  "tags": ["salesforce", "zendesk", "stripe", "slack", "renewals", "customer-success", "manual", "llm"],
+  "tags": [
+    "salesforce",
+    "zendesk",
+    "stripe",
+    "slack",
+    "renewals",
+    "customer-success",
+    "manual",
+    "llm"
+  ],
   "difficulty": "intermediate",
   "trigger": "Manual run with a Salesforce account or opportunity id",
-  "integrations": ["salesforce", "zendesk", "stripe", "slack_bot"],
+  "integrations": [
+    "salesforce",
+    "zendesk",
+    "stripe",
+    "slack_bot"
+  ],
   "primaryKeyword": "customer renewal brief salesforce zendesk stripe",
   "seoTitle": "Prepare a live customer renewal brief from Salesforce, Zendesk and Stripe",
   "metaDescription": "Ballet pulls live Salesforce, Zendesk and Stripe history for a renewal, flags risk in code, writes an AI brief and posts it to Slack before the customer call.",
@@ -38,7 +52,11 @@
   "whatYouNeed": "Salesforce, Zendesk, Stripe and Slack Bot integrations connected in Ballet, a Slack channel for renewal briefs, and a Salesforce account_id or opportunity_id",
   "failureHandling": "If Salesforce, Zendesk, Stripe or Slack fails, the error appears in run history and later steps stop. Unmatched Zendesk or Stripe lookups still produce a brief with explicit unmatched flags.",
   "nativeVsTemplate": "If Gainsight, Vitally or Salesforce renewal reports already assemble this history, use those. Use this template when you want a live brief across Salesforce, Zendesk and Stripe, deterministic risk flags, and an AI narrative posted to Slack.",
-  "related": ["renewal-radar", "customer-health-churn-risk-score", "stripe-churn-alert"],
+  "related": [
+    "renewal-radar",
+    "customer-health-churn-risk-score",
+    "stripe-churn-alert"
+  ],
   "secrets": [],
   "setup": [
     "Connect Salesforce, Zendesk, Stripe and Slack Bot in Ballet once and invite the bot to the renewal channel.",

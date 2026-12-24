@@ -2,7 +2,7 @@ apiVersion: metaphor.run/v1
 kind: Playbook
 metadata:
   id: salesforce-lead-routing-slack
-  name: Salesforce Lead Routing to Slack
+  name: Salesforce lead routing to Slack
   description: Fetch a Salesforce Lead, apply deterministic territory, segment and ICP rules, update OwnerId and Status, then post a Slack assignment alert with an audit object.
 spec:
   trigger:

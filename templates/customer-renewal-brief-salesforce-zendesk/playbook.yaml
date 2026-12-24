@@ -2,7 +2,7 @@ apiVersion: metaphor.run/v1
 kind: Playbook
 metadata:
   id: customer-renewal-brief-salesforce-zendesk
-  name: Customer Renewal Brief from Salesforce, Zendesk and Stripe
+  name: Customer renewal brief from Salesforce, Zendesk and Stripe
   description: Pull live Salesforce, Zendesk and Stripe history for a renewal, flag risk in code, write an AI brief and post it to Slack.
 spec:
   trigger:

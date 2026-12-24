@@ -2,7 +2,7 @@ apiVersion: metaphor.run/v1
 kind: Playbook
 metadata:
   id: stripe-high-value-invoice-approval
-  name: Stripe High-Value Invoice Approval
+  name: Stripe high-value invoice approval
   description: Hold Stripe invoices at or above a cent threshold for Slack approval, then finalize and send only after a person approves.
 spec:
   trigger:
@@ -21,7 +21,7 @@ spec:
         description: Slack channel ID or name for review and audit messages
       approver_name:
         type: string
-        description: Optional named approver shown in the waitForInput prompt
+        description: Optional named approver shown in the approval prompt
       draft_limit:
         type: number
         description: Maximum draft invoices to load when invoice_id is omitted. Defaults to 10.

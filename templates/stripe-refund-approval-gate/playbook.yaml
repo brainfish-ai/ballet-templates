@@ -2,7 +2,7 @@ apiVersion: metaphor.run/v1
 kind: Playbook
 metadata:
   id: stripe-refund-approval-gate
-  name: Stripe refund approval gate
+  name: Stripe refund approval from Zendesk
   description: Fetch a Zendesk refund or cancellation ticket, match Stripe and Salesforce, wait for a person to approve, then refund only if approved and write the audit trail.
 spec:
   trigger:

@@ -1,4 +1,4 @@
-# Salesforce Weekly Pipeline Digest in Outlook
+# Salesforce weekly pipeline digest in Outlook
 
 Query open Salesforce opportunities, compute slipped deals and upcoming renewals in code, add an AI narrative, and email the digest through Outlook.
 
