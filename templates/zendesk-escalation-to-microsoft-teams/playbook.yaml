@@ -1,0 +1,53 @@
+apiVersion: metaphor.run/v1
+kind: Playbook
+metadata:
+  id: zendesk-escalation-to-microsoft-teams
+  name: Zendesk Escalation to Microsoft Teams
+  description: Fetch Zendesk tickets, redact customer PII, compute SLA timers, and post Adaptive Cards to Microsoft Teams.
+spec:
+  trigger:
+    type: manual
+  inputSchema:
+    type: object
+    properties:
+      ticket_id:
+        type: string
+        description: Optional Zendesk ticket id. When empty, urgent open tickets are listed.
+      max_tickets:
+        type: number
+        description: Maximum urgent tickets to post when ticket_id is empty. Defaults to 5.
+  steps:
+    - id: fetch_tickets
+      type: code
+      language: typescript
+      codeFile: steps/fetch_tickets.ts
+      description: Fetch one Zendesk ticket by id or list urgent open tickets.
+      friendlyMessage: Fetching Zendesk tickets
+      input:
+        ticket_id: "{{ flow.input.ticket_id }}"
+        max_tickets: "{{ flow.input.max_tickets }}"
+      output:
+        variable: result
+        format: json
+    - id: redact_and_sla
+      type: code
+      language: typescript
+      codeFile: steps/redact_and_sla.ts
+      description: Redact customer PII and compute SLA timer fields in code.
+      friendlyMessage: Redacting PII and computing SLA
+      input:
+        tickets: "{{ steps.fetch_tickets.output.tickets }}"
+      output:
+        variable: result
+        format: json
+    - id: post_to_teams
+      type: code
+      language: typescript
+      codeFile: steps/post_to_teams.ts
+      description: Post redacted Zendesk escalations as Microsoft Teams Adaptive Cards.
+      friendlyMessage: Posting to Microsoft Teams
+      input:
+        tickets: "{{ steps.redact_and_sla.output.tickets }}"
+      output:
+        variable: result
+        format: json

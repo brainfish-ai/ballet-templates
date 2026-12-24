@@ -1,0 +1,110 @@
+apiVersion: metaphor.run/v1
+kind: Playbook
+metadata:
+  id: mcp-notion-meeting-notes-to-crm
+  name: Notion Meeting Notes to CRM via MCP
+  description: Fetch Notion meeting notes through MCP, extract actions, wait for approval, then update Salesforce and create Linear follow-up tasks.
+spec:
+  trigger:
+    type: manual
+  inputSchema:
+    type: object
+    properties:
+      page_id:
+        type: string
+        description: Notion page id or URL. Optional when search_query is set.
+      search_query:
+        type: string
+        description: Notion search query used when page_id is empty
+      opportunity_id:
+        type: string
+        description: Salesforce Opportunity id to update after approval
+      linear_team:
+        type: string
+        description: Linear team name or key for follow-up tasks
+    required:
+      - opportunity_id
+      - linear_team
+  steps:
+    - id: fetch_notion_notes
+      type: code
+      language: typescript
+      codeFile: steps/fetch_notion_notes.ts
+      description: Fetch Notion meeting notes through MCP search and fetch.
+      friendlyMessage: Fetching Notion notes
+      input:
+        page_id: "{{ flow.input.page_id }}"
+        search_query: "{{ flow.input.search_query }}"
+      output:
+        variable: result
+        format: json
+    - id: extract_actions
+      type: code
+      language: typescript
+      codeFile: steps/extract_actions.ts
+      description: AI extracts action items and deal updates from the Notion notes.
+      friendlyMessage: Extracting meeting actions
+      input:
+        notes: "{{ steps.fetch_notion_notes.output.notes }}"
+      output:
+        variable: result
+        format: json
+    - id: wait_for_crm_approval
+      type: code
+      language: typescript
+      codeFile: steps/wait_for_crm_approval.ts
+      description: Wait for approval before Salesforce or Linear writes.
+      friendlyMessage: Waiting for CRM approval
+      input:
+        notes: "{{ steps.fetch_notion_notes.output.notes }}"
+        extracted: "{{ steps.extract_actions.output.extracted }}"
+        opportunity_id: "{{ flow.input.opportunity_id }}"
+        linear_team: "{{ flow.input.linear_team }}"
+      output:
+        variable: result
+        format: json
+      routing:
+        hints:
+          - target: update_salesforce
+          - target: summarize_result
+    - id: update_salesforce
+      type: code
+      language: typescript
+      codeFile: steps/update_salesforce.ts
+      description: Update the Salesforce opportunity with approved deal notes.
+      friendlyMessage: Updating Salesforce
+      input:
+        extracted: "{{ steps.extract_actions.output.extracted }}"
+        decision: "{{ steps.wait_for_crm_approval.output.decision }}"
+        opportunity_id: "{{ flow.input.opportunity_id }}"
+      output:
+        variable: result
+        format: json
+    - id: create_linear_tasks
+      type: code
+      language: typescript
+      codeFile: steps/create_linear_tasks.ts
+      description: Create Linear follow-up tasks through MCP save_issue after approval.
+      friendlyMessage: Creating Linear follow-ups
+      input:
+        extracted: "{{ steps.extract_actions.output.extracted }}"
+        decision: "{{ steps.wait_for_crm_approval.output.decision }}"
+        linear_team: "{{ flow.input.linear_team }}"
+      output:
+        variable: result
+        format: json
+    - id: summarize_result
+      type: code
+      language: typescript
+      codeFile: steps/summarize_result.ts
+      description: Write a run summary of approval, Salesforce, and Linear results.
+      friendlyMessage: Summarizing the CRM update
+      input:
+        notes: "{{ steps.fetch_notion_notes.output.notes }}"
+        extracted: "{{ steps.extract_actions.output.extracted }}"
+        decision: "{{ steps.wait_for_crm_approval.output.decision }}"
+        salesforce: "{{ steps.update_salesforce.output }}"
+        linear: "{{ steps.create_linear_tasks.output }}"
+      output:
+        variable: result
+        format: json

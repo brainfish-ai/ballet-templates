@@ -1,0 +1,85 @@
+apiVersion: metaphor.run/v1
+kind: Playbook
+metadata:
+  id: intercom-conversation-triage
+  name: Intercom conversation triage
+  description: Classify Intercom conversations for urgency, churn risk, and category, redact PII, alert Slack on high-risk threads, and optionally leave an internal note.
+spec:
+  trigger:
+    type: manual
+  inputSchema:
+    type: object
+    properties:
+      conversation_id:
+        type: string
+        description: Optional Intercom conversation id. When omitted, open conversations are searched.
+      max_conversations:
+        type: number
+        description: How many open conversations to triage when conversation_id is omitted. Defaults to 5, max 15.
+      slack_channel:
+        type: string
+        description: "Slack channel for high urgency or churn-risk summaries (for example #cs-triage)"
+      admin_id:
+        type: string
+        description: Optional Intercom admin id used to write an internal note on each conversation
+    required:
+      - slack_channel
+  steps:
+    - id: load_conversations
+      type: code
+      language: typescript
+      codeFile: steps/load_conversations.ts
+      description: Load one Intercom conversation by id, or search open conversations.
+      friendlyMessage: Loading Intercom conversations
+      input:
+        conversation_id: "{{ flow.input.conversation_id }}"
+        max_conversations: "{{ flow.input.max_conversations }}"
+      output:
+        variable: result
+        format: json
+    - id: classify_conversations
+      type: code
+      language: typescript
+      codeFile: steps/classify_conversations.ts
+      description: Classify each conversation for urgency, churn risk, and category.
+      friendlyMessage: Classifying conversations
+      input:
+        conversations: "{{ steps.load_conversations.output.conversations }}"
+      output:
+        variable: result
+        format: json
+    - id: redact_pii
+      type: code
+      language: typescript
+      codeFile: steps/redact_pii.ts
+      description: Redact emails, phone numbers, and card-like digits from conversation text.
+      friendlyMessage: Redacting customer PII
+      input:
+        classified: "{{ steps.classify_conversations.output.classified }}"
+      output:
+        variable: result
+        format: json
+    - id: notify_slack
+      type: code
+      language: typescript
+      codeFile: steps/notify_slack.ts
+      description: Post Slack summaries for high urgency or high churn-risk conversations using redacted text.
+      friendlyMessage: Alerting Slack
+      input:
+        redacted: "{{ steps.redact_pii.output.redacted }}"
+        slack_channel: "{{ flow.input.slack_channel }}"
+      output:
+        variable: result
+        format: json
+    - id: write_intercom_notes
+      type: code
+      language: typescript
+      codeFile: steps/write_intercom_notes.ts
+      description: Optionally write an internal Intercom note with the triage result when admin_id is set.
+      friendlyMessage: Writing Intercom notes
+      input:
+        redacted: "{{ steps.redact_pii.output.redacted }}"
+        admin_id: "{{ flow.input.admin_id }}"
+      output:
+        variable: result
+        format: json

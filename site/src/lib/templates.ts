@@ -179,6 +179,7 @@ const INTEGRATION_LABELS: Record<string, string> = {
   linkedin: 'LinkedIn',
   'meta-ads': 'Meta Ads',
   'google-ads': 'Google Ads',
+  notion: 'Notion',
 };
 
 /** Ballet native OAuth connectors. Everything else listed on a template is Custom HTTP or MCP. */
@@ -198,7 +199,6 @@ export const NATIVE_INTEGRATIONS = new Set([
   'freshdesk',
   'intercom',
   'github',
-  'linear',
   'stripe',
   'outlook',
   'onedrive',
@@ -266,6 +266,20 @@ const TEMPLATE_USE_CASE: Record<string, string> = {
   'mcp-datadog-incident-context-brief': 'tickets-incidents',
   'zendesk-to-jira-bug-escalation': 'tickets-incidents',
   'tls-certificate-expiry-crypto-watch': 'tickets-incidents',
+  'stripe-refund-approval-gate': 'customer-support',
+  'intercom-conversation-triage': 'customer-support',
+  'salesforce-crm-hygiene-dedupe-report': 'data-management',
+  'weekly-executive-report-crm-slack': 'data-management',
+  'customer-renewal-brief-salesforce-zendesk': 'sales-pipeline',
+  'github-security-alerts-weekly-digest': 'tickets-incidents',
+  'salesforce-lead-routing-slack': 'lead-management',
+  'stripe-high-value-invoice-approval': 'data-management',
+  'intercom-bug-escalation-to-linear': 'project-management',
+  'shadow-ai-approved-tools-review': 'tickets-incidents',
+  'mcp-notion-meeting-notes-to-crm': 'project-management',
+  'hubspot-weekly-pipeline-excel-teams-report': 'sales-pipeline',
+  'zendesk-escalation-to-microsoft-teams': 'customer-support',
+  'outlook-salesforce-weekly-pipeline-digest': 'sales-pipeline',
 };
 
 const CATEGORY_USE_CASE: Record<string, string> = {
@@ -308,6 +322,8 @@ const APP_LOGOS: Record<string, string> = {
   'dynamics-365': 'dynamics-365.svg',
   jira: 'jira.svg',
   datadog: 'datadog.svg',
+  intercom: 'intercom.svg',
+  notion: 'notion.svg',
 };
 
 /** Starting points that are not an app: drawn with an icon instead of a logo. */
@@ -663,6 +679,54 @@ const TEMPLATE_SCENES: Record<string, TemplateScene> = {
     chips: ['TLS', 'Pass/fail'],
     out: { app: 'slack', label: '#security', text: '2 certs expire in 21 days', chips: ['Watch'] },
   },
+  'stripe-refund-approval-gate': {
+    source: 'zendesk',
+    place: 'Ticket #8841',
+    subject: 'Cancel + refund annual plan',
+    meta: 'Stripe charge · Salesforce case',
+    chips: ['Approval', 'Audit'],
+    out: { app: 'slack', label: '#finance-approvals', text: 'Refund $1,188 held for review', chips: ['Awaiting'] },
+  },
+  'intercom-conversation-triage': {
+    source: 'intercom',
+    place: 'Conversation #12044',
+    subject: 'Billing charge looks wrong',
+    meta: 'Urgency high · churn risk',
+    chips: ['Redacted', 'Route'],
+    out: { app: 'slack', label: '#support-priority', text: 'Billing · high urgency (PII redacted)', chips: ['Triaged'] },
+  },
+  'shadow-ai-approved-tools-review': {
+    source: 'slack',
+    place: '#it-requests',
+    subject: 'Purchase: Claude Team seats',
+    meta: 'Allowlist check · PII flag',
+    chips: ['Governance', 'Approval'],
+    out: { app: 'outlook', label: 'IT Security', text: 'Denied — unapproved shadow AI tool', chips: ['Logged'] },
+  },
+  'mcp-notion-meeting-notes-to-crm': {
+    source: 'notion',
+    place: 'QBR notes',
+    subject: 'Acme renewal working session',
+    meta: 'Actions · deal updates',
+    chips: ['MCP', 'Approval'],
+    out: { app: 'salesforce', label: 'Opportunity', text: '3 field updates held for approval', chips: ['Gated'] },
+  },
+  'salesforce-crm-hygiene-dedupe-report': {
+    source: 'salesforce',
+    place: 'Accounts · Leads',
+    subject: 'Duplicate + stale scan',
+    meta: 'Propose fixes before write',
+    chips: ['Dedupe', 'Approval'],
+    out: { app: 'slack', label: '#revops', text: '41 duplicates · 12 stale opps', chips: ['Review'] },
+  },
+  'hubspot-weekly-pipeline-excel-teams-report': {
+    source: 'hubspot',
+    place: 'Open deals',
+    subject: 'Weekly pipeline snapshot',
+    meta: 'Numbers in code · AI narrative',
+    chips: ['Excel', 'Teams'],
+    out: { app: 'microsoft-teams', label: 'RevOps', text: 'Weighted $780K · Excel refreshed', chips: ['Posted'] },
+  },
 };
 
 function fallbackScene(entry: CatalogItem): TemplateScene {
@@ -714,7 +778,10 @@ const INTEGRATION_PRIORITY: Record<string, number> = {
   stripe: 50,
   zendesk: 60,
   freshdesk: 70,
+  intercom: 75,
   github: 80,
+  notion: 85,
+  linear: 88,
   'google-calendar': 90,
   gmail: 100,
   'google-sheets': 110,
@@ -751,6 +818,17 @@ const PLANNED_APP_PAIRS: Array<[string, string]> = [
   ['hubspot', 'outlook'],
   ['salesforce', 'excel'],
   ['zendesk', 'jira'],
+  // Wave 4 SEO pairs — publish at ≥1 template
+  ['intercom', 'slack'],
+  ['salesforce', 'zendesk'],
+  ['salesforce', 'stripe'],
+  ['zendesk', 'stripe'],
+  ['hubspot', 'excel'],
+  ['zendesk', 'microsoft-teams'],
+  ['outlook', 'salesforce'],
+  ['intercom', 'linear'],
+  ['notion', 'salesforce'],
+  ['notion', 'linear'],
 ];
 
 /**

@@ -1,0 +1,94 @@
+apiVersion: metaphor.run/v1
+kind: Playbook
+metadata:
+  id: salesforce-lead-routing-slack
+  name: Salesforce Lead Routing to Slack
+  description: Fetch a Salesforce Lead, apply deterministic territory, segment and ICP rules, update OwnerId and Status, then post a Slack assignment alert with an audit object.
+spec:
+  trigger:
+    type: manual
+  inputSchema:
+    type: object
+    properties:
+      lead_id:
+        type: string
+        description: Salesforce Lead Id to route
+      slack_channel:
+        type: string
+        description: Slack channel ID or name for the assignment alert
+      owner_enterprise_id:
+        type: string
+        description: Salesforce User Id for enterprise leads
+      owner_midmarket_id:
+        type: string
+        description: Salesforce User Id for mid-market leads
+      owner_smb_id:
+        type: string
+        description: Salesforce User Id for SMB leads
+      owner_unmatched_id:
+        type: string
+        description: Salesforce User Id for leads that miss ICP or territory rules
+      routed_status:
+        type: string
+        description: Lead Status written after a successful route. Defaults to Working - Contacted
+    required:
+      - lead_id
+      - slack_channel
+      - owner_enterprise_id
+      - owner_midmarket_id
+      - owner_smb_id
+      - owner_unmatched_id
+  steps:
+    - id: fetch_lead
+      type: code
+      language: typescript
+      codeFile: steps/fetch_lead.ts
+      description: Fetch the Salesforce Lead used for deterministic routing.
+      friendlyMessage: Fetching the Salesforce lead
+      input:
+        lead_id: "{{ flow.input.lead_id }}"
+      output:
+        variable: result
+        format: json
+    - id: route_lead
+      type: code
+      language: typescript
+      codeFile: steps/route_lead.ts
+      description: Apply deterministic territory, segment and ICP rules in TypeScript. No AI is used for the routing decision.
+      friendlyMessage: Routing the lead
+      input:
+        lead: "{{ steps.fetch_lead.output.lead }}"
+        owner_enterprise_id: "{{ flow.input.owner_enterprise_id }}"
+        owner_midmarket_id: "{{ flow.input.owner_midmarket_id }}"
+        owner_smb_id: "{{ flow.input.owner_smb_id }}"
+        owner_unmatched_id: "{{ flow.input.owner_unmatched_id }}"
+        routed_status: "{{ flow.input.routed_status }}"
+      output:
+        variable: result
+        format: json
+    - id: update_lead
+      type: code
+      language: typescript
+      codeFile: steps/update_lead.ts
+      description: Write OwnerId and Status back to the Salesforce Lead.
+      friendlyMessage: Updating the Salesforce lead
+      input:
+        lead: "{{ steps.fetch_lead.output.lead }}"
+        route: "{{ steps.route_lead.output.route }}"
+      output:
+        variable: result
+        format: json
+    - id: notify_slack
+      type: code
+      language: typescript
+      codeFile: steps/notify_slack.ts
+      description: Post the assignment alert and routing audit object to Slack.
+      friendlyMessage: Posting the assignment alert
+      input:
+        slack_channel: "{{ flow.input.slack_channel }}"
+        lead: "{{ steps.fetch_lead.output.lead }}"
+        route: "{{ steps.route_lead.output.route }}"
+        update: "{{ steps.update_lead.output.update }}"
+      output:
+        variable: result
+        format: json

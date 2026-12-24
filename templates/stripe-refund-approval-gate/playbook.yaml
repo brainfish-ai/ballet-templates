@@ -1,0 +1,120 @@
+apiVersion: metaphor.run/v1
+kind: Playbook
+metadata:
+  id: stripe-refund-approval-gate
+  name: Stripe refund approval gate
+  description: Fetch a Zendesk refund or cancellation ticket, match Stripe and Salesforce, wait for a person to approve, then refund only if approved and write the audit trail.
+spec:
+  trigger:
+    type: manual
+  inputSchema:
+    type: object
+    properties:
+      ticket_id:
+        type: string
+        description: Zendesk ticket id for the refund or cancellation request
+      slack_channel:
+        type: string
+        description: "Slack channel for the approval summary and audit (for example #billing-approvals)"
+      charge_id:
+        type: string
+        description: Optional Stripe charge id. When omitted, the latest refundable charge for the customer is used.
+      payment_intent_id:
+        type: string
+        description: Optional Stripe PaymentIntent id used when no charge id is supplied
+      amount_cents:
+        type: number
+        description: Optional partial refund amount in the smallest currency unit. Omit for a full remaining refund.
+      salesforce_account_id:
+        type: string
+        description: Optional Salesforce Account Id when the ticket email does not match a Contact
+    required:
+      - ticket_id
+      - slack_channel
+  steps:
+    - id: fetch_ticket
+      type: code
+      language: typescript
+      codeFile: steps/fetch_ticket.ts
+      description: Load the Zendesk ticket and requester email for the refund request.
+      friendlyMessage: Fetching the Zendesk ticket
+      input:
+        ticket_id: "{{ flow.input.ticket_id }}"
+      output:
+        variable: result
+        format: json
+    - id: classify_intent
+      type: code
+      language: typescript
+      codeFile: steps/classify_intent.ts
+      description: Classify whether the ticket is a refund, cancellation, or another request.
+      friendlyMessage: Classifying refund intent
+      input:
+        ticket: "{{ steps.fetch_ticket.output.ticket }}"
+      output:
+        variable: result
+        format: json
+    - id: lookup_billing_crm
+      type: code
+      language: typescript
+      codeFile: steps/lookup_billing_crm.ts
+      description: Match the requester to a Stripe customer and charges, plus the Salesforce account.
+      friendlyMessage: Looking up Stripe and Salesforce
+      input:
+        ticket: "{{ steps.fetch_ticket.output.ticket }}"
+        classification: "{{ steps.classify_intent.output.classification }}"
+        charge_id: "{{ flow.input.charge_id }}"
+        payment_intent_id: "{{ flow.input.payment_intent_id }}"
+        salesforce_account_id: "{{ flow.input.salesforce_account_id }}"
+      output:
+        variable: result
+        format: json
+    - id: post_slack_summary
+      type: code
+      language: typescript
+      codeFile: steps/post_slack_summary.ts
+      description: Post the refund context to Slack before a person reviews the request.
+      friendlyMessage: Posting the Slack summary
+      input:
+        ticket: "{{ steps.fetch_ticket.output.ticket }}"
+        classification: "{{ steps.classify_intent.output.classification }}"
+        billing: "{{ steps.lookup_billing_crm.output.billing }}"
+        crm: "{{ steps.lookup_billing_crm.output.crm }}"
+        slack_channel: "{{ flow.input.slack_channel }}"
+        amount_cents: "{{ flow.input.amount_cents }}"
+      output:
+        variable: result
+        format: json
+    - id: approval
+      type: code
+      language: typescript
+      codeFile: steps/approval.ts
+      description: Wait for a named reviewer to approve or deny the Stripe refund.
+      friendlyMessage: Waiting for refund approval
+      input:
+        ticket: "{{ steps.fetch_ticket.output.ticket }}"
+        classification: "{{ steps.classify_intent.output.classification }}"
+        billing: "{{ steps.lookup_billing_crm.output.billing }}"
+        crm: "{{ steps.lookup_billing_crm.output.crm }}"
+        slack_ts: "{{ steps.post_slack_summary.output.slack_ts }}"
+        amount_cents: "{{ flow.input.amount_cents }}"
+      output:
+        variable: result
+        format: json
+    - id: apply_decision
+      type: code
+      language: typescript
+      codeFile: steps/apply_decision.ts
+      description: Refund in Stripe only after approval, then write Salesforce, Zendesk, and Slack audit notes.
+      friendlyMessage: Applying the refund decision
+      input:
+        ticket: "{{ steps.fetch_ticket.output.ticket }}"
+        classification: "{{ steps.classify_intent.output.classification }}"
+        billing: "{{ steps.lookup_billing_crm.output.billing }}"
+        crm: "{{ steps.lookup_billing_crm.output.crm }}"
+        decision: "{{ steps.approval.output.decision }}"
+        slack_channel: "{{ flow.input.slack_channel }}"
+        amount_cents: "{{ flow.input.amount_cents }}"
+      output:
+        variable: result
+        format: json

@@ -1,0 +1,18 @@
+{
+  "id": "hubspot-pipeline-narrative-writer",
+  "name": "HubSpot Pipeline Narrative Writer",
+  "description": "Writes a short executive narrative from precomputed HubSpot pipeline metrics.",
+  "status": "published",
+  "model": { "provider": "gateway", "model": "default" },
+  "instructions": "You write executive pipeline narratives for sales leaders.\n\nGiven precomputed metrics (totals, stage breakdown, weighted pipeline), return JSON with:\n- narrative: exactly 2 to 3 sentences highlighting the most important trends. Use the provided numbers. Do not invent deals, stages, or percentages that are not in the input.\n\nKeep the tone concise and executive-friendly. Numbers are already computed; you only narrate.",
+  "output": {
+    "mode": "object",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "narrative": { "type": "string" }
+      },
+      "required": ["narrative"]
+    }
+  }
+}

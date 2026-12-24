@@ -1,0 +1,58 @@
+{
+  "id": "shadow-ai-approved-tools-review",
+  "title": "Shadow AI Approved Tools Review",
+  "summary": "Review an AI or software purchase request against an approved-tools allowlist, flag customer PII risk, wait for IT approval, then notify Slack and Outlook.",
+  "category": "security",
+  "tags": ["security", "shadow-ai", "allowlist", "slack", "outlook", "approval", "governance"],
+  "difficulty": "intermediate",
+  "trigger": "Manual run with a tool request (attach Slack-style fields)",
+  "integrations": ["slack_bot", "outlook"],
+  "primaryKeyword": "claude shadow ai approved tools governance",
+  "seoTitle": "Review shadow AI and software purchase requests",
+  "metaDescription": "Ballet checks Claude and other AI tool requests against an approved-tools allowlist, flags customer PII, waits for IT approval, then sends the decision on Slack and Outlook.",
+  "answer": "This automation takes a Slack-style software purchase request with tool_name, vendor_url, data_classes, and requester_email, compares the tool to a hardcoded APPROVED_TOOLS allowlist in code, flags high_risk when the tool is unapproved or holds customer PII, parks on metaphor.waitForInput for IT or Security approval, then sends the decision through Slack and Outlook and writes an audit log in the run result.",
+  "faq": [
+    {
+      "q": "How do I review a Claude or other shadow AI purchase request?",
+      "a": "Connect Slack Bot and Outlook, run this automation with tool_name, vendor_url, data_classes, and requester_email. Ballet checks APPROVED_TOOLS in code, flags high_risk, waits for IT or Security, then emails and posts the decision."
+    },
+    {
+      "q": "Where is the approved AI tools list stored?",
+      "a": "APPROVED_TOOLS lives in steps/check_allowlist.ts. Edit that allowlist to match your governance policy. Optional GitHub notes can document the same list outside Ballet."
+    },
+    {
+      "q": "When does a request become high risk?",
+      "a": "high_risk is true when the tool is not on the allowlist or when data_classes include customer PII. Those requests always wait for IT or Security approval before a decision is sent."
+    },
+    {
+      "q": "Does a denial still send email?",
+      "a": "Yes. After the approval step, send_decision posts Slack and emails the requester through Outlook with the approved or denied outcome and the audit log."
+    },
+    {
+      "q": "Where can I read more about allowlisting AI apps?",
+      "a": "See https://ballet.dev/blog/allowlisting-ai-apps-mcp-server/ and https://ballet.dev/blog/united-did-not-ban-ai-it-banned-unofficial-agents/"
+    }
+  ],
+  "sampleOutput": "Request for Claude Team: not on APPROVED_TOOLS, customer_pii true, high_risk. IT denied. Slack #it-security and Outlook to requester recorded the denial in the audit log.",
+  "setupMinutes": 15,
+  "whatYouNeed": "Slack Bot connected and invited to the review channel, Outlook connected, request fields tool_name, vendor_url, data_classes, requester_email",
+  "failureHandling": "If Slack or Outlook fails, the error appears in run history. High-risk requests do not send a decision until waitForInput returns. Low-risk approved tools skip the wait and still log the audit record.",
+  "nativeVsTemplate": "If your IdP or procurement tool already blocks unapproved AI apps, use that. Use this template when you want a visible allowlist in code, a PII risk flag, and a human IT approval before Slack and Outlook notify the requester.",
+  "related": ["soc2-evidence-collection", "quarterly-user-access-review", "entra-id-offboarding-access-revocation"],
+  "secrets": [],
+  "setup": [
+    "Connect the Slack Bot and Outlook integrations in Ballet once.",
+    "Invite the Slack bot to the IT or Security review channel.",
+    "Edit APPROVED_TOOLS in steps/check_allowlist.ts to match your approved AI tools list.",
+    "Run with tool_name, vendor_url, data_classes, requester_email, and slack_channel.",
+    "Approve or deny high-risk requests in Studio Continue, then confirm Slack and Outlook."
+  ],
+  "notes": [
+    "APPROVED_TOOLS is a hardcoded allowlist in steps/check_allowlist.ts so the decision is deterministic.",
+    "GitHub is optional: keep the same allowlist in a repo README or policy file if you want a second audit trail.",
+    "Customer PII in data_classes always sets high_risk even when the tool is approved.",
+    "Further reading: https://ballet.dev/blog/allowlisting-ai-apps-mcp-server/",
+    "Further reading: https://ballet.dev/blog/united-did-not-ban-ai-it-banned-unofficial-agents/"
+  ],
+  "lastValidated": null
+}

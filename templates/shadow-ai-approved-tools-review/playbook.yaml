@@ -1,0 +1,93 @@
+apiVersion: metaphor.run/v1
+kind: Playbook
+metadata:
+  id: shadow-ai-approved-tools-review
+  name: Shadow AI Approved Tools Review
+  description: Check a software or AI tool request against an approved-tools allowlist, wait for IT approval when high risk, then notify Slack and Outlook.
+spec:
+  trigger:
+    type: manual
+  inputSchema:
+    type: object
+    properties:
+      tool_name:
+        type: string
+        description: Requested AI or software tool name, for example Claude Team
+      vendor_url:
+        type: string
+        description: Vendor website or product URL
+      data_classes:
+        type: string
+        description: Comma-separated data classes the tool would hold, for example customer_pii, internal
+      requester_email:
+        type: string
+        description: Requester email address for the Outlook decision
+      slack_channel:
+        type: string
+        description: Slack channel for the review decision
+      business_justification:
+        type: string
+        description: Optional requester justification
+    required:
+      - tool_name
+      - vendor_url
+      - data_classes
+      - requester_email
+      - slack_channel
+  steps:
+    - id: normalize_request
+      type: code
+      language: typescript
+      codeFile: steps/normalize_request.ts
+      description: Normalize the Slack-style tool request fields for the allowlist check.
+      friendlyMessage: Reading the tool request
+      input:
+        tool_name: "{{ flow.input.tool_name }}"
+        vendor_url: "{{ flow.input.vendor_url }}"
+        data_classes: "{{ flow.input.data_classes }}"
+        requester_email: "{{ flow.input.requester_email }}"
+        slack_channel: "{{ flow.input.slack_channel }}"
+        business_justification: "{{ flow.input.business_justification }}"
+      output:
+        variable: result
+        format: json
+    - id: check_allowlist
+      type: code
+      language: typescript
+      codeFile: steps/check_allowlist.ts
+      description: Compare the request to APPROVED_TOOLS and flag high_risk for unapproved tools or customer PII.
+      friendlyMessage: Checking approved tools
+      input:
+        request: "{{ steps.normalize_request.output.request }}"
+      output:
+        variable: result
+        format: json
+      routing:
+        hints:
+          - target: wait_for_it_approval
+          - target: send_decision
+    - id: wait_for_it_approval
+      type: code
+      language: typescript
+      codeFile: steps/wait_for_it_approval.ts
+      description: Wait for IT or Security approval on high-risk requests.
+      friendlyMessage: Waiting for IT approval
+      input:
+        request: "{{ steps.normalize_request.output.request }}"
+        review: "{{ steps.check_allowlist.output.review }}"
+      output:
+        variable: result
+        format: json
+    - id: send_decision
+      type: code
+      language: typescript
+      codeFile: steps/send_decision.ts
+      description: Send the approval decision through Slack and Outlook and record the audit log.
+      friendlyMessage: Sending the review decision
+      input:
+        request: "{{ steps.normalize_request.output.request }}"
+        review: "{{ steps.check_allowlist.output.review }}"
+        decision: "{{ steps.wait_for_it_approval.output.decision }}"
+      output:
+        variable: result
+        format: json

@@ -1,0 +1,22 @@
+{
+  "id": "refund-intent-classifier",
+  "name": "Refund Intent Classifier",
+  "description": "Classifies a support ticket as refund, cancellation, or another request and suggests a Stripe refund reason.",
+  "status": "published",
+  "model": { "provider": "gateway", "model": "default" },
+  "instructions": "You classify inbound support tickets for billing operations.\n\nGiven the ticket subject, description, status, and requester email, return JSON with:\n- intent: one of refund, cancellation, other. Use refund when the customer wants money back. Use cancellation when they want to stop a subscription or service. Use other when the ticket is not a refund or cancellation.\n- requested_amount_hint: a short phrase with any amount the customer named, or an empty string.\n- stripe_reason: one of requested_by_customer, duplicate, or unknown. Use duplicate only when the customer clearly describes a duplicate charge. Never return fraudulent.\n- summary: one sentence explaining the request using only the ticket text.\n- confidence: high, medium, or low.\n\nDo not invent charges, account names, or policy. Do not include any text outside the JSON.",
+  "output": {
+    "mode": "object",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "intent": { "type": "string", "enum": ["refund", "cancellation", "other"] },
+        "requested_amount_hint": { "type": "string" },
+        "stripe_reason": { "type": "string", "enum": ["requested_by_customer", "duplicate", "unknown"] },
+        "summary": { "type": "string" },
+        "confidence": { "type": "string", "enum": ["high", "medium", "low"] }
+      },
+      "required": ["intent", "requested_amount_hint", "stripe_reason", "summary", "confidence"]
+    }
+  }
+}

@@ -1,0 +1,93 @@
+apiVersion: metaphor.run/v1
+kind: Playbook
+metadata:
+  id: stripe-high-value-invoice-approval
+  name: Stripe High-Value Invoice Approval
+  description: Hold Stripe invoices at or above a cent threshold for Slack approval, then finalize and send only after a person approves.
+spec:
+  trigger:
+    type: manual
+  inputSchema:
+    type: object
+    properties:
+      invoice_id:
+        type: string
+        description: Optional Stripe invoice id. When omitted, draft invoices are listed.
+      amount_threshold_cents:
+        type: number
+        description: Invoices with amount due at or above this many cents require approval before send
+      slack_channel:
+        type: string
+        description: Slack channel ID or name for review and audit messages
+      approver_name:
+        type: string
+        description: Optional named approver shown in the waitForInput prompt
+      draft_limit:
+        type: number
+        description: Maximum draft invoices to load when invoice_id is omitted. Defaults to 10.
+    required:
+      - amount_threshold_cents
+      - slack_channel
+  steps:
+    - id: load_invoices
+      type: code
+      language: typescript
+      codeFile: steps/load_invoices.ts
+      description: Load one Stripe invoice by id, or list draft invoices when invoice_id is omitted.
+      friendlyMessage: Loading Stripe invoices
+      input:
+        invoice_id: "{{ flow.input.invoice_id }}"
+        draft_limit: "{{ flow.input.draft_limit }}"
+      output:
+        variable: result
+        format: json
+    - id: evaluate_threshold
+      type: code
+      language: typescript
+      codeFile: steps/evaluate_threshold.ts
+      description: Compare each invoice amount due with amount_threshold_cents and mark which invoices must be held.
+      friendlyMessage: Checking invoice amounts
+      input:
+        invoices: "{{ steps.load_invoices.output.invoices }}"
+        amount_threshold_cents: "{{ flow.input.amount_threshold_cents }}"
+      output:
+        variable: result
+        format: json
+    - id: request_approval
+      type: code
+      language: typescript
+      codeFile: steps/request_approval.ts
+      description: For invoices at or above the threshold, post Slack review details and wait for approval. Below-threshold invoices return not_held.
+      friendlyMessage: Waiting for invoice approval
+      input:
+        invoices: "{{ steps.evaluate_threshold.output.invoices }}"
+        slack_channel: "{{ flow.input.slack_channel }}"
+        approver_name: "{{ flow.input.approver_name }}"
+        amount_threshold_cents: "{{ flow.input.amount_threshold_cents }}"
+      output:
+        variable: result
+        format: json
+    - id: finalize_and_send
+      type: code
+      language: typescript
+      codeFile: steps/finalize_and_send.ts
+      description: Finalize and send only invoices that were approved. Denied and not_held invoices are left unchanged.
+      friendlyMessage: Finalizing approved invoices
+      input:
+        invoices: "{{ steps.request_approval.output.invoices }}"
+      output:
+        variable: result
+        format: json
+    - id: audit_slack
+      type: code
+      language: typescript
+      codeFile: steps/audit_slack.ts
+      description: Post a Slack audit of who decided, when, and whether each invoice was sent, denied or not held.
+      friendlyMessage: Posting the invoice audit
+      input:
+        invoices: "{{ steps.finalize_and_send.output.invoices }}"
+        slack_channel: "{{ flow.input.slack_channel }}"
+        amount_threshold_cents: "{{ flow.input.amount_threshold_cents }}"
+      output:
+        variable: result
+        format: json

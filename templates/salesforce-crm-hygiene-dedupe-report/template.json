@@ -1,0 +1,59 @@
+{
+  "id": "salesforce-crm-hygiene-dedupe-report",
+  "title": "Salesforce CRM hygiene and dedupe report",
+  "summary": "Scan Salesforce Accounts, Leads and Opportunities for duplicates, missing fields and stale deals, propose fixes in Slack, and apply only approved updates.",
+  "category": "ops",
+  "persona": "revops",
+  "tags": ["revops", "crm", "data-quality", "salesforce", "slack", "approval", "llm"],
+  "difficulty": "intermediate",
+  "trigger": "Manual run; schedule it weekly",
+  "integrations": ["salesforce", "slack_bot"],
+  "primaryKeyword": "salesforce crm hygiene dedupe report",
+  "seoTitle": "Audit Salesforce duplicates and propose CRM fixes",
+  "metaDescription": "Ballet scans Salesforce Accounts, Leads, and Opportunities for duplicates, missing fields, and stale deals, posts proposed fixes to Slack, and writes only after approval.",
+  "answer": "This automation queries Salesforce Accounts, Leads, and open Opportunities, flags duplicate websites and emails, missing fields, and stale opportunities, then asks an AI agent for a prioritised report. Proposed field updates are posted to Slack and the run waits for approval before any Salesforce mutation. Denial or an empty approved set keeps the run report-only. Duplicate records are never auto-merged.",
+  "faq": [
+    {
+      "q": "How is this different from the HubSpot CRM hygiene report?",
+      "a": "crm-hygiene is the HubSpot report-only scan. This template is the Salesforce counterpart: it scans Accounts, Leads, and Opportunities, proposes field updates, and can apply an approved subset. Related HubSpot and Salesforce sync risks are covered at https://ballet.dev/blog/salesforce-hubspot-sync-no-code/."
+    },
+    {
+      "q": "What counts as a duplicate in Salesforce?",
+      "a": "Accounts match on normalised website, ignoring case, protocol, leading www, and path. Unconverted Leads match on email, ignoring case. Opportunity duplicates are not auto-detected by name. Fuzzy name matching is not included."
+    },
+    {
+      "q": "Does the automation merge duplicate records?",
+      "a": "No. Duplicates are listed for a person to merge in Salesforce. Proposed writes only copy missing fields from a duplicate onto a blank field, or set Next Step on a stale opportunity that has none."
+    },
+    {
+      "q": "When does Salesforce get updated?",
+      "a": "Only after waitForInput. Set approved to false to stay report-only. To apply changes, set approved to true and pass comma-separated fix ids or ALL. Unlisted ids are skipped."
+    },
+    {
+      "q": "Why review Salesforce field writes after a hygiene scan?",
+      "a": "A bad bulk write can overwrite good CRM data. Keep connected-app access scoped, and review proposed updates before they land. Ops checks after Salesforce incidents are listed at https://ballet.dev/blog/salesforce-data-breach-what-ops-teams-should-check/."
+    }
+  ],
+  "sampleOutput": "Slack: Salesforce hygiene health 72. 4 duplicate Account website groups, 11 stale opportunities. Proposed fixes: account-fill-001, opp-nextstep-006. Reviewer approved opp-nextstep-006 only. One Opportunity Next Step updated.",
+  "setupMinutes": 12,
+  "whatYouNeed": "Salesforce integration connected in Ballet with read access to Account, Lead, and Opportunity plus update access if you plan to apply fixes, Slack Bot connected and invited to the RevOps channel",
+  "failureHandling": "If a SOQL query fails, the run stops and nothing is written. Report-only is the default after a denial. If an approved Salesforce update fails, the run records the error after posting the partial audit to Slack.",
+  "nativeVsTemplate": "If Salesforce duplicate jobs and reports already cover weekly cleanup, use that. Use this template when you want one scan across Accounts, Leads, and Opportunities, a Slack proposal list, and approval before any field update.",
+  "related": ["crm-hygiene"],
+  "secrets": [],
+  "setup": [
+    "Connect the Salesforce and Slack Bot integrations in Ballet once.",
+    "Invite the Slack bot to the RevOps hygiene channel.",
+    "Run with slack_channel. Optionally set stale_days and scan_limit.",
+    "Review the Slack proposal list, then continue in Studio. Leave approved false for a report-only run.",
+    "To apply fixes, approve and pass the fix ids from Slack, then confirm the Salesforce records."
+  ],
+  "notes": [
+    "Default path is report-only. Salesforce mutations run only for approved fix ids.",
+    "Duplicate Accounts and Leads are never merged automatically.",
+    "Scan reads up to scan_limit records per object (default 200, max 500), so large orgs are sampled.",
+    "Salesforce to HubSpot sync pitfalls: https://ballet.dev/blog/salesforce-hubspot-sync-no-code/",
+    "What ops teams should check in Salesforce after a connected-app incident: https://ballet.dev/blog/salesforce-data-breach-what-ops-teams-should-check/"
+  ],
+  "lastValidated": null
+}

@@ -1,0 +1,18 @@
+{
+  "id": "outlook-pipeline-digest-writer",
+  "name": "Outlook Pipeline Digest Writer",
+  "description": "Writes a concise weekly Salesforce pipeline narrative from precomputed digest metrics.",
+  "status": "published",
+  "model": { "provider": "gateway", "model": "default" },
+  "instructions": "You write a concise weekly pipeline narrative for sales leaders.\n\nGiven precomputed totals, stage counts, slipped deals, and upcoming renewals, return JSON with:\n- narrative: exactly 2 to 3 sentences. Use only the provided numbers and deal names. Do not invent opportunities, amounts, or dates.\n\nKeep the tone direct and email-friendly.",
+  "output": {
+    "mode": "object",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "narrative": { "type": "string" }
+      },
+      "required": ["narrative"]
+    }
+  }
+}

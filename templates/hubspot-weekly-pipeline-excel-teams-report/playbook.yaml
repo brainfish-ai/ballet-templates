@@ -1,0 +1,77 @@
+apiVersion: metaphor.run/v1
+kind: Playbook
+metadata:
+  id: hubspot-weekly-pipeline-excel-teams-report
+  name: HubSpot Weekly Pipeline Report in Excel and Teams
+  description: Pull HubSpot pipeline, compute stage metrics in code, write them to Excel, generate an AI narrative, and post to Microsoft Teams.
+spec:
+  trigger:
+    type: manual
+  inputSchema:
+    type: object
+    properties:
+      report_date:
+        type: string
+        description: Optional report date (YYYY-MM-DD). Defaults to today.
+  steps:
+    - id: fetch_pipeline
+      type: code
+      language: typescript
+      codeFile: steps/fetch_pipeline.ts
+      description: Fetch open HubSpot deals with search, and fall back to deals.list when needed.
+      friendlyMessage: Fetching HubSpot pipeline
+      input:
+        report_date: "{{ flow.input.report_date }}"
+      output:
+        variable: result
+        format: json
+    - id: compute_metrics
+      type: code
+      language: typescript
+      codeFile: steps/compute_metrics.ts
+      description: Compute stage totals, amounts, and weighted pipeline deterministically in code.
+      friendlyMessage: Computing pipeline metrics
+      input:
+        deals: "{{ steps.fetch_pipeline.output.deals }}"
+        report_date: "{{ steps.fetch_pipeline.output.report_date }}"
+      output:
+        variable: result
+        format: json
+    - id: write_excel
+      type: code
+      language: typescript
+      codeFile: steps/write_excel.ts
+      description: Write computed metrics to an Excel worksheet range through Microsoft Graph.
+      friendlyMessage: Writing Excel workbook
+      input:
+        metrics: "{{ steps.compute_metrics.output.metrics }}"
+        report_date: "{{ steps.compute_metrics.output.report_date }}"
+      output:
+        variable: result
+        format: json
+    - id: write_narrative
+      type: code
+      language: typescript
+      codeFile: steps/write_narrative.ts
+      description: AI writes a short narrative from the computed metrics only.
+      friendlyMessage: Writing pipeline narrative
+      input:
+        metrics: "{{ steps.compute_metrics.output.metrics }}"
+        report_date: "{{ steps.compute_metrics.output.report_date }}"
+      output:
+        variable: result
+        format: json
+    - id: post_to_teams
+      type: code
+      language: typescript
+      codeFile: steps/post_to_teams.ts
+      description: Post the Excel-backed pipeline report and AI narrative to Microsoft Teams.
+      friendlyMessage: Posting to Microsoft Teams
+      input:
+        metrics: "{{ steps.compute_metrics.output.metrics }}"
+        narrative: "{{ steps.write_narrative.output.narrative }}"
+        report_date: "{{ steps.compute_metrics.output.report_date }}"
+        excel: "{{ steps.write_excel.output }}"
+      output:
+        variable: result
+        format: json

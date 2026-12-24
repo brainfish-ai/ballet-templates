@@ -1,0 +1,58 @@
+{
+  "id": "intercom-conversation-triage",
+  "title": "Intercom conversation triage to Slack",
+  "summary": "Classify Intercom conversations by urgency, churn risk, and category, redact PII, alert Slack on high-risk threads, and leave an optional internal note.",
+  "category": "support",
+  "tags": ["support", "intercom", "slack", "triage", "llm", "pii"],
+  "difficulty": "beginner",
+  "trigger": "Manual run; schedule it at the start of each shift",
+  "integrations": ["intercom", "slack_bot"],
+  "primaryKeyword": "intercom triage automation slack",
+  "seoTitle": "Triage Intercom conversations and alert Slack",
+  "metaDescription": "Ballet classifies Intercom conversations for urgency, churn risk, and category, redacts emails, phones, and card digits, then alerts Slack on high-risk threads.",
+  "answer": "This automation loads one Intercom conversation by id, or searches open conversations, classifies each thread for urgency, churn risk, and category (bug, billing, or how-to), redacts emails, phone numbers, and card-like digits in code, posts a Slack summary when urgency or churn risk is high, and optionally writes an internal Intercom note. Nothing is sent to the customer.",
+  "faq": [
+    {
+      "q": "What automation solutions work for Zendesk or Intercom support triage?",
+      "a": "Zendesk triage templates already exist in this library. This is the first Intercom template: it classifies conversations, redacts PII, and alerts Slack. For how Zendesk and Intercom coverage compares across tools, see https://ballet.dev/blog/n8n-vs-zapier-for-customer-support-automation/."
+    },
+    {
+      "q": "How do I send Intercom triage alerts to Slack?",
+      "a": "Connect Intercom and Slack Bot, invite the bot to your triage channel, and run the automation with slack_channel. Pass conversation_id for one thread, or omit it to search open conversations. Slack posts only when urgency or churn risk is high, and the excerpt is redacted first."
+    },
+    {
+      "q": "Does this automation reply to the customer?",
+      "a": "No. Optional Intercom writeback uses conversations.reply with message_type note, which is an internal note. Customer-visible comments are never sent. CS ops controls for customer data are covered at https://ballet.dev/blog/cs-ops-automation-customer-data-security/."
+    },
+    {
+      "q": "What PII is redacted before Slack?",
+      "a": "The redact_pii step replaces emails, phone-like numbers, and 13 to 19 digit card-like sequences. The AI classifier still sees the original conversation text so labels stay accurate. Slack and the stored excerpt use the redacted copy."
+    },
+    {
+      "q": "How do I write the triage result back to Intercom?",
+      "a": "Pass admin_id for the Intercom admin who should author the note. If admin_id is omitted, the run still classifies and may post to Slack, and the note step is skipped."
+    }
+  ],
+  "sampleOutput": "Slack: Intercom triage: 2 conversations need attention. #9981 billing · urgency high · churn high. Customer asked to cancel after a failed invoice. Redacted excerpt: Please refund [redacted-email]. Internal note written on both conversations.",
+  "setupMinutes": 10,
+  "whatYouNeed": "Intercom integration connected in Ballet, Slack Bot integration connected, Slack bot invited to the triage channel, optional Intercom admin id for internal notes",
+  "failureHandling": "If Intercom search or get fails, the run stops and the error appears in history. Slack is skipped when no conversation is high urgency or high churn risk. If admin_id is set and a note fails, the run fails so the miss is visible. Re-run after fixing the connection.",
+  "nativeVsTemplate": "If Intercom Inbox rules and Fin already route conversations, use that. Use this template when you want a fixed category list, PII redaction before Slack, and an internal note without customer-visible replies.",
+  "related": ["l1-ticket-triage", "zendesk-ticket-triage", "support-reply-drafter"],
+  "secrets": [],
+  "setup": [
+    "Connect the Intercom and Slack Bot integrations in Ballet once.",
+    "Invite the Slack bot to the triage channel.",
+    "Run with slack_channel and either conversation_id or max_conversations.",
+    "Optionally pass admin_id to write an internal Intercom note after classification.",
+    "Attach a schedule in Studio if you want a shift-start sweep of open conversations."
+  ],
+  "notes": [
+    "This is the first Intercom template in the catalog. Conversations are read with conversations.search and conversations.get.",
+    "Internal notes use conversations.reply with message_type note. Customer comments are not sent.",
+    "PII redaction runs in code after classification so Slack never receives raw emails, phones, or card-like digits.",
+    "Support automation comparison for Zendesk and Intercom: https://ballet.dev/blog/n8n-vs-zapier-for-customer-support-automation/",
+    "CS ops customer-data controls: https://ballet.dev/blog/cs-ops-automation-customer-data-security/"
+  ],
+  "lastValidated": null
+}

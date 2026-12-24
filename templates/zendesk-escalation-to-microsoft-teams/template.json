@@ -1,0 +1,70 @@
+{
+  "id": "zendesk-escalation-to-microsoft-teams",
+  "title": "Zendesk Escalation to Microsoft Teams",
+  "summary": "Escalate a Zendesk ticket or urgent ticket list to Microsoft Teams after redacting customer PII and computing SLA timers in code.",
+  "category": "support",
+  "tags": ["zendesk", "microsoft-teams", "support", "sla", "escalation", "pii"],
+  "difficulty": "intermediate",
+  "trigger": "Manual run with ticket_id, or list urgent tickets",
+  "integrations": ["zendesk", "microsoft-teams"],
+  "primaryKeyword": "zendesk escalation microsoft teams adaptive card",
+  "seoTitle": "Escalate Zendesk tickets to Microsoft Teams",
+  "metaDescription": "Ballet fetches Zendesk tickets, redacts customer PII in code, computes SLA timers, and posts Adaptive Cards to Microsoft Teams through Microsoft Graph.",
+  "answer": "This automation loads one Zendesk ticket by ticket_id or lists urgent open tickets, redacts customer emails and phone numbers in code, computes SLA timer fields from due dates or priority defaults, and posts an Adaptive Card to Microsoft Teams through Microsoft Graph. Teams uses a Graph token, not one-click OAuth. Zendesk is the native connector.",
+  "faq": [
+    {
+      "q": "How do I escalate Zendesk tickets to Microsoft Teams?",
+      "a": "Connect Zendesk, store MICROSOFT_GRAPH_TOKEN, TEAMS_TEAM_ID, and TEAMS_CHANNEL_ID, then run with ticket_id or leave ticket_id empty to list urgent tickets. Ballet redacts PII, computes SLA fields, and posts an Adaptive Card."
+    },
+    {
+      "q": "Is Microsoft Teams one-click OAuth here?",
+      "a": "No. Microsoft Teams is Custom HTTP through Microsoft Graph. Create an Entra ID app with ChannelMessage.Send and store MICROSOFT_GRAPH_TOKEN. Zendesk is the native OAuth connector."
+    },
+    {
+      "q": "How is customer PII handled?",
+      "a": "redact_and_sla replaces emails, phone numbers, and long digit sequences in the subject and description before the Teams post. The Adaptive Card uses the redacted text only."
+    },
+    {
+      "q": "How are SLA timers computed?",
+      "a": "If Zendesk returns due_at, the step computes minutes remaining or overdue. Otherwise it applies a priority default SLA window in code: urgent 60 minutes, high 4 hours, normal 8 hours, low 24 hours."
+    },
+    {
+      "q": "Where can I read more about CS ops buying questions?",
+      "a": "See https://ballet.dev/blog/zendesk-bridge-and-salesforce-cresta-what-a-cs-ops-buyer-should-ask/"
+    }
+  ],
+  "sampleOutput": "Teams Adaptive Card: Zendesk #1842 urgent, SLA 18 minutes remaining. Subject redacted to Login loop after SSO. Customer email replaced with [redacted-email].",
+  "setupMinutes": 20,
+  "whatYouNeed": "Zendesk integration connected in Ballet, Microsoft Graph app with ChannelMessage.Send, secrets MICROSOFT_GRAPH_TOKEN, TEAMS_TEAM_ID, and TEAMS_CHANNEL_ID",
+  "failureHandling": "If Zendesk or Microsoft Graph fails, the error appears in run history and the Adaptive Card is not posted. Empty urgent lists complete without a Teams post.",
+  "nativeVsTemplate": "If Zendesk native Teams notifications already cover escalations, use that. Use this template when PII redaction and SLA timers must run in code before a Microsoft Graph Adaptive Card. Teams here is not one-click OAuth.",
+  "related": ["zendesk-to-jira-bug-escalation", "l1-ticket-triage", "hubspot-form-submission-to-microsoft-teams"],
+  "secrets": [
+    {
+      "name": "MICROSOFT_GRAPH_TOKEN",
+      "description": "Bearer token for Microsoft Graph with ChannelMessage.Send. This is a Graph token, not one-click OAuth."
+    },
+    {
+      "name": "TEAMS_TEAM_ID",
+      "description": "Microsoft Teams team ID for Zendesk escalations."
+    },
+    {
+      "name": "TEAMS_CHANNEL_ID",
+      "description": "Microsoft Teams channel ID for Zendesk escalation cards."
+    }
+  ],
+  "setup": [
+    "Connect the Zendesk integration in Ballet once.",
+    "Create an Entra ID app with ChannelMessage.Send, then store MICROSOFT_GRAPH_TOKEN, TEAMS_TEAM_ID, and TEAMS_CHANNEL_ID. Teams uses this Graph token; it is not one-click OAuth.",
+    "Run with ticket_id for one ticket, or omit ticket_id to list urgent open tickets.",
+    "Confirm the Adaptive Card in Microsoft Teams uses redacted text and SLA timer fields."
+  ],
+  "notes": [
+    "Microsoft Teams is Custom HTTP via Microsoft Graph. Zendesk uses the Ballet native connector.",
+    "Microsoft Graph token setup is required. Never treat Teams as one-click OAuth in this template.",
+    "Microsoft Graph permission required: ChannelMessage.Send.",
+    "PII redaction and SLA math run in steps/redact_and_sla.ts before the Teams post.",
+    "Further reading: https://ballet.dev/blog/zendesk-bridge-and-salesforce-cresta-what-a-cs-ops-buyer-should-ask/"
+  ],
+  "lastValidated": null
+}

@@ -1,0 +1,110 @@
+apiVersion: metaphor.run/v1
+kind: Playbook
+metadata:
+  id: customer-renewal-brief-salesforce-zendesk
+  name: Customer Renewal Brief from Salesforce, Zendesk and Stripe
+  description: Pull live Salesforce, Zendesk and Stripe history for a renewal, flag risk in code, write an AI brief and post it to Slack.
+spec:
+  trigger:
+    type: manual
+  inputSchema:
+    type: object
+    properties:
+      account_id:
+        type: string
+        description: Salesforce Account Id. Provide this or opportunity_id.
+      opportunity_id:
+        type: string
+        description: Salesforce Opportunity Id for the renewal. Provide this or account_id.
+      slack_channel:
+        type: string
+        description: Slack channel ID or name for the renewal brief
+      zendesk_organization_id:
+        type: number
+        description: Optional Zendesk organization id used to filter tickets for this account
+      stripe_customer_id:
+        type: string
+        description: Optional Stripe customer id. When omitted, the automation searches Stripe by account name.
+    required:
+      - slack_channel
+  steps:
+    - id: fetch_salesforce
+      type: code
+      language: typescript
+      codeFile: steps/fetch_salesforce.ts
+      description: Fetch the Salesforce Account and renewal Opportunity from account_id or opportunity_id.
+      friendlyMessage: Fetching Salesforce renewal context
+      input:
+        account_id: "{{ flow.input.account_id }}"
+        opportunity_id: "{{ flow.input.opportunity_id }}"
+      output:
+        variable: result
+        format: json
+    - id: fetch_zendesk
+      type: code
+      language: typescript
+      codeFile: steps/fetch_zendesk.ts
+      description: List Zendesk tickets and keep those for this customer organization.
+      friendlyMessage: Fetching Zendesk support history
+      input:
+        account: "{{ steps.fetch_salesforce.output.account }}"
+        zendesk_organization_id: "{{ flow.input.zendesk_organization_id }}"
+      output:
+        variable: result
+        format: json
+    - id: fetch_stripe
+      type: code
+      language: typescript
+      codeFile: steps/fetch_stripe.ts
+      description: Look up Stripe customer, subscriptions and invoices for billing status.
+      friendlyMessage: Fetching Stripe billing status
+      input:
+        account: "{{ steps.fetch_salesforce.output.account }}"
+        stripe_customer_id: "{{ flow.input.stripe_customer_id }}"
+      output:
+        variable: result
+        format: json
+    - id: score_risk
+      type: code
+      language: typescript
+      codeFile: steps/score_risk.ts
+      description: Flag renewal risk from support, billing and CRM signals with deterministic rules.
+      friendlyMessage: Scoring renewal risk
+      input:
+        account: "{{ steps.fetch_salesforce.output.account }}"
+        opportunity: "{{ steps.fetch_salesforce.output.opportunity }}"
+        zendesk: "{{ steps.fetch_zendesk.output.zendesk }}"
+        stripe: "{{ steps.fetch_stripe.output.stripe }}"
+      output:
+        variable: result
+        format: json
+    - id: write_brief
+      type: code
+      language: typescript
+      codeFile: steps/write_brief.ts
+      description: AI writes a renewal brief from the fetched facts and deterministic risk flags.
+      friendlyMessage: Writing the renewal brief
+      input:
+        account: "{{ steps.fetch_salesforce.output.account }}"
+        opportunity: "{{ steps.fetch_salesforce.output.opportunity }}"
+        zendesk: "{{ steps.fetch_zendesk.output.zendesk }}"
+        stripe: "{{ steps.fetch_stripe.output.stripe }}"
+        risk: "{{ steps.score_risk.output.risk }}"
+      output:
+        variable: result
+        format: json
+    - id: post_slack
+      type: code
+      language: typescript
+      codeFile: steps/post_slack.ts
+      description: Post the renewal brief, risk flags and source facts to Slack.
+      friendlyMessage: Posting the renewal brief
+      input:
+        slack_channel: "{{ flow.input.slack_channel }}"
+        account: "{{ steps.fetch_salesforce.output.account }}"
+        opportunity: "{{ steps.fetch_salesforce.output.opportunity }}"
+        risk: "{{ steps.score_risk.output.risk }}"
+        brief: "{{ steps.write_brief.output.brief }}"
+      output:
+        variable: result
+        format: json

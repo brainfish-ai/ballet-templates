@@ -170,6 +170,37 @@
       "path": "templates/customer-health-churn-risk-score"
     },
     {
+      "id": "customer-renewal-brief-salesforce-zendesk",
+      "title": "Customer Renewal Brief from Salesforce, Zendesk and Stripe",
+      "summary": "Build a live renewal brief from Salesforce, Zendesk and Stripe, flag risk in code, write an AI narrative and post it to Slack.",
+      "category": "sales",
+      "tags": [
+        "salesforce",
+        "zendesk",
+        "stripe",
+        "slack",
+        "renewals",
+        "customer-success",
+        "manual",
+        "llm"
+      ],
+      "difficulty": "intermediate",
+      "trigger": "Manual run with a Salesforce account or opportunity id",
+      "integrations": [
+        "salesforce",
+        "zendesk",
+        "stripe",
+        "slack_bot"
+      ],
+      "mcpServers": [],
+      "secrets": [],
+      "agents": [
+        "renewal-brief-writer"
+      ],
+      "steps": 6,
+      "path": "templates/customer-renewal-brief-salesforce-zendesk"
+    },
+    {
       "id": "daily-api-digest-slack",
       "title": "Daily API Digest to Slack",
       "summary": "Pull records from any JSON API, summarise them, and post a digest to Slack on a schedule.",
@@ -400,6 +431,38 @@
       "path": "templates/github-issue-triage"
     },
     {
+      "id": "github-security-alerts-weekly-digest",
+      "title": "GitHub Security Alerts Weekly Digest",
+      "summary": "Collect GitHub Dependabot and code scanning alerts, summarize severity in code, write an AI digest and post it to Slack with optional Teams.",
+      "category": "security",
+      "tags": [
+        "github",
+        "slack",
+        "security",
+        "dependabot",
+        "code-scanning",
+        "manual",
+        "llm"
+      ],
+      "difficulty": "intermediate",
+      "trigger": "Manual run (attach a weekly schedule in Studio)",
+      "integrations": [
+        "github",
+        "slack_bot"
+      ],
+      "mcpServers": [],
+      "secrets": [
+        "MICROSOFT_GRAPH_TOKEN",
+        "TEAMS_TEAM_ID",
+        "TEAMS_CHANNEL_ID"
+      ],
+      "agents": [
+        "security-digest-writer"
+      ],
+      "steps": 5,
+      "path": "templates/github-security-alerts-weekly-digest"
+    },
+    {
       "id": "help-centre-audit",
       "title": "Contact-driver & help-centre audit",
       "summary": "Paste your help centre URL and get the likely reasons customers contact support, the article gaps and the top 3 fixes.",
@@ -569,6 +632,40 @@
       "path": "templates/hubspot-meeting-follow-up-outlook"
     },
     {
+      "id": "hubspot-weekly-pipeline-excel-teams-report",
+      "title": "HubSpot Weekly Pipeline Report in Excel and Teams",
+      "summary": "Pull HubSpot pipeline weekly, compute stage metrics in code, write them to Excel via Microsoft Graph, AI narrative only, then post to Microsoft Teams.",
+      "category": "sales",
+      "tags": [
+        "hubspot",
+        "excel",
+        "microsoft-teams",
+        "sales",
+        "schedule",
+        "llm"
+      ],
+      "difficulty": "intermediate",
+      "trigger": "Manual (attach a weekly schedule in Studio)",
+      "integrations": [
+        "hubspot",
+        "excel",
+        "microsoft-teams"
+      ],
+      "mcpServers": [],
+      "secrets": [
+        "MICROSOFT_GRAPH_TOKEN",
+        "EXCEL_WORKBOOK_ID",
+        "EXCEL_WORKSHEET_NAME",
+        "TEAMS_TEAM_ID",
+        "TEAMS_CHANNEL_ID"
+      ],
+      "agents": [
+        "hubspot-pipeline-narrative-writer"
+      ],
+      "steps": 5,
+      "path": "templates/hubspot-weekly-pipeline-excel-teams-report"
+    },
+    {
       "id": "inbound-lead-slack-alert",
       "title": "Inbound Lead Slack Alert",
       "summary": "Score every form submission that hits a webhook and post it to Slack, flagging hot leads.",
@@ -592,6 +689,65 @@
       ],
       "steps": 2,
       "path": "templates/inbound-lead-slack-alert"
+    },
+    {
+      "id": "intercom-bug-escalation-to-linear",
+      "title": "Intercom Bug Escalation to Linear",
+      "summary": "Triage an Intercom conversation with AI, create a Linear issue through MCP when it is a bug, confirm in Slack, and leave an Intercom note.",
+      "category": "mcp",
+      "tags": [
+        "intercom",
+        "linear",
+        "mcp",
+        "slack",
+        "support",
+        "bug",
+        "escalation",
+        "llm"
+      ],
+      "difficulty": "intermediate",
+      "trigger": "Manual run with an Intercom conversation id",
+      "integrations": [
+        "intercom",
+        "linear",
+        "slack_bot"
+      ],
+      "mcpServers": [
+        "linear"
+      ],
+      "secrets": [],
+      "agents": [
+        "intercom-bug-triage"
+      ],
+      "steps": 6,
+      "path": "templates/intercom-bug-escalation-to-linear"
+    },
+    {
+      "id": "intercom-conversation-triage",
+      "title": "Intercom conversation triage to Slack",
+      "summary": "Classify Intercom conversations by urgency, churn risk, and category, redact PII, alert Slack on high-risk threads, and leave an optional internal note.",
+      "category": "support",
+      "tags": [
+        "support",
+        "intercom",
+        "slack",
+        "triage",
+        "llm",
+        "pii"
+      ],
+      "difficulty": "beginner",
+      "trigger": "Manual run; schedule it at the start of each shift",
+      "integrations": [
+        "intercom",
+        "slack_bot"
+      ],
+      "mcpServers": [],
+      "secrets": [],
+      "agents": [
+        "intercom-triage-classifier"
+      ],
+      "steps": 5,
+      "path": "templates/intercom-conversation-triage"
     },
     {
       "id": "l1-ticket-triage",
@@ -702,6 +858,39 @@
       ],
       "steps": 3,
       "path": "templates/mcp-linear-weekly-digest"
+    },
+    {
+      "id": "mcp-notion-meeting-notes-to-crm",
+      "title": "Notion Meeting Notes to CRM via MCP",
+      "summary": "Fetch Notion meeting notes through MCP, extract actions and deal updates, wait for approval, then update Salesforce and create Linear follow-up tasks.",
+      "category": "mcp",
+      "tags": [
+        "mcp",
+        "notion",
+        "salesforce",
+        "linear",
+        "crm",
+        "meeting-notes",
+        "approval",
+        "llm"
+      ],
+      "difficulty": "intermediate",
+      "trigger": "Manual run with a Notion page id or search query",
+      "integrations": [
+        "notion",
+        "salesforce",
+        "linear"
+      ],
+      "mcpServers": [
+        "notion",
+        "linear"
+      ],
+      "secrets": [],
+      "agents": [
+        "meeting-notes-extractor"
+      ],
+      "steps": 6,
+      "path": "templates/mcp-notion-meeting-notes-to-crm"
     },
     {
       "id": "mcp-slack-thread-to-linear",
@@ -821,6 +1010,33 @@
       ],
       "steps": 5,
       "path": "templates/onedrive-contract-to-salesforce"
+    },
+    {
+      "id": "outlook-salesforce-weekly-pipeline-digest",
+      "title": "Salesforce Weekly Pipeline Digest in Outlook",
+      "summary": "Query open Salesforce opportunities, compute slipped deals and upcoming renewals in code, add an AI narrative, and email the digest through Outlook.",
+      "category": "sales",
+      "tags": [
+        "salesforce",
+        "outlook",
+        "sales",
+        "pipeline",
+        "schedule",
+        "llm"
+      ],
+      "difficulty": "beginner",
+      "trigger": "Manual (attach a weekly schedule in Studio)",
+      "integrations": [
+        "salesforce",
+        "outlook"
+      ],
+      "mcpServers": [],
+      "secrets": [],
+      "agents": [
+        "outlook-pipeline-digest-writer"
+      ],
+      "steps": 4,
+      "path": "templates/outlook-salesforce-weekly-pipeline-digest"
     },
     {
       "id": "outlook-support-inbox-to-zendesk",
@@ -1055,6 +1271,35 @@
       "path": "templates/salesforce-closed-won-teams-deal-room"
     },
     {
+      "id": "salesforce-crm-hygiene-dedupe-report",
+      "title": "Salesforce CRM hygiene and dedupe report",
+      "summary": "Scan Salesforce Accounts, Leads and Opportunities for duplicates, missing fields and stale deals, propose fixes in Slack, and apply only approved updates.",
+      "category": "ops",
+      "persona": "revops",
+      "tags": [
+        "revops",
+        "crm",
+        "data-quality",
+        "salesforce",
+        "slack",
+        "approval",
+        "llm"
+      ],
+      "difficulty": "intermediate",
+      "trigger": "Manual run; schedule it weekly",
+      "integrations": [
+        "salesforce",
+        "slack_bot"
+      ],
+      "mcpServers": [],
+      "secrets": [],
+      "agents": [
+        "sf-hygiene-analyst"
+      ],
+      "steps": 5,
+      "path": "templates/salesforce-crm-hygiene-dedupe-report"
+    },
+    {
       "id": "salesforce-deal-risk-review",
       "title": "Salesforce Deal Risk Review",
       "summary": "Score at-risk Salesforce opportunities from email activity and AI-flagged deal patterns, with approval required before Salesforce writeback.",
@@ -1135,6 +1380,32 @@
       ],
       "steps": 3,
       "path": "templates/salesforce-lead-enrichment"
+    },
+    {
+      "id": "salesforce-lead-routing-slack",
+      "title": "Salesforce Lead Routing to Slack",
+      "summary": "Route a Salesforce Lead with deterministic territory, segment and ICP rules, write OwnerId and Status, then post a Slack assignment alert.",
+      "category": "sales",
+      "persona": "revops",
+      "tags": [
+        "salesforce",
+        "slack",
+        "sales",
+        "lead-routing",
+        "revops",
+        "manual"
+      ],
+      "difficulty": "intermediate",
+      "trigger": "Manual run with a Salesforce lead_id",
+      "integrations": [
+        "salesforce",
+        "slack_bot"
+      ],
+      "mcpServers": [],
+      "secrets": [],
+      "agents": [],
+      "steps": 4,
+      "path": "templates/salesforce-lead-routing-slack"
     },
     {
       "id": "salesforce-opportunity-to-microsoft-teams",
@@ -1282,6 +1553,32 @@
       "path": "templates/salesforce-weekly-pipeline-excel-report"
     },
     {
+      "id": "shadow-ai-approved-tools-review",
+      "title": "Shadow AI Approved Tools Review",
+      "summary": "Review an AI or software purchase request against an approved-tools allowlist, flag customer PII risk, wait for IT approval, then notify Slack and Outlook.",
+      "category": "security",
+      "tags": [
+        "security",
+        "shadow-ai",
+        "allowlist",
+        "slack",
+        "outlook",
+        "approval",
+        "governance"
+      ],
+      "difficulty": "intermediate",
+      "trigger": "Manual run with a tool request (attach Slack-style fields)",
+      "integrations": [
+        "slack_bot",
+        "outlook"
+      ],
+      "mcpServers": [],
+      "secrets": [],
+      "agents": [],
+      "steps": 4,
+      "path": "templates/shadow-ai-approved-tools-review"
+    },
+    {
       "id": "sharepoint-document-approval-teams",
       "title": "SharePoint Document Approval in Microsoft Teams",
       "summary": "Route new SharePoint documents for approval in Microsoft Teams with an AI review summary, native waitForInput audit trail, and SharePoint metadata writeback.",
@@ -1404,6 +1701,61 @@
       "path": "templates/stripe-failed-payment-dunning"
     },
     {
+      "id": "stripe-high-value-invoice-approval",
+      "title": "Stripe High-Value Invoice Approval",
+      "summary": "Hold Stripe invoices at or above a cent threshold for Slack approval, then finalize and send only after a person approves.",
+      "category": "ops",
+      "tags": [
+        "stripe",
+        "slack",
+        "ops",
+        "approval",
+        "invoices",
+        "manual"
+      ],
+      "difficulty": "intermediate",
+      "trigger": "Manual run with an invoice id or a draft invoice list",
+      "integrations": [
+        "stripe",
+        "slack_bot"
+      ],
+      "mcpServers": [],
+      "secrets": [],
+      "agents": [],
+      "steps": 5,
+      "path": "templates/stripe-high-value-invoice-approval"
+    },
+    {
+      "id": "stripe-refund-approval-gate",
+      "title": "Stripe refund approval from Zendesk",
+      "summary": "Match a Zendesk refund ticket to Stripe and Salesforce, post a Slack summary, wait for approval, then refund only if approved and write the audit trail.",
+      "category": "support",
+      "tags": [
+        "approval",
+        "llm",
+        "stripe",
+        "zendesk",
+        "salesforce",
+        "slack",
+        "support"
+      ],
+      "difficulty": "advanced",
+      "trigger": "Manual run with a Zendesk ticket id",
+      "integrations": [
+        "zendesk",
+        "stripe",
+        "salesforce",
+        "slack_bot"
+      ],
+      "mcpServers": [],
+      "secrets": [],
+      "agents": [
+        "refund-intent-classifier"
+      ],
+      "steps": 6,
+      "path": "templates/stripe-refund-approval-gate"
+    },
+    {
       "id": "support-reply-drafter",
       "title": "Support Reply Drafter",
       "summary": "Paste a customer message and get a polite, source-aware draft reply to review and send.",
@@ -1487,6 +1839,37 @@
       "path": "templates/website-outage-response"
     },
     {
+      "id": "weekly-executive-report-crm-slack",
+      "title": "Weekly executive report to Slack",
+      "summary": "Pull Salesforce pipeline, Zendesk tickets and Stripe paid invoices, compute weekly metrics in code, write a short AI narrative, and post to Slack.",
+      "category": "ops",
+      "tags": [
+        "ops",
+        "salesforce",
+        "zendesk",
+        "stripe",
+        "slack",
+        "schedule",
+        "llm",
+        "report"
+      ],
+      "difficulty": "intermediate",
+      "trigger": "Manual run; attach a weekly schedule in Studio",
+      "integrations": [
+        "salesforce",
+        "zendesk",
+        "stripe",
+        "slack_bot"
+      ],
+      "mcpServers": [],
+      "secrets": [],
+      "agents": [
+        "exec-weekly-narrative"
+      ],
+      "steps": 5,
+      "path": "templates/weekly-executive-report-crm-slack"
+    },
+    {
       "id": "weekly-pipeline-report",
       "title": "Weekly Pipeline Report",
       "summary": "Pull HubSpot deals on a schedule, compute stage totals and week-over-week change, append to Google Sheets, generate AI commentary, and post to Slack.",
@@ -1541,6 +1924,35 @@
       ],
       "steps": 2,
       "path": "templates/win-loss-by-competitor"
+    },
+    {
+      "id": "zendesk-escalation-to-microsoft-teams",
+      "title": "Zendesk Escalation to Microsoft Teams",
+      "summary": "Escalate a Zendesk ticket or urgent ticket list to Microsoft Teams after redacting customer PII and computing SLA timers in code.",
+      "category": "support",
+      "tags": [
+        "zendesk",
+        "microsoft-teams",
+        "support",
+        "sla",
+        "escalation",
+        "pii"
+      ],
+      "difficulty": "intermediate",
+      "trigger": "Manual run with ticket_id, or list urgent tickets",
+      "integrations": [
+        "zendesk",
+        "microsoft-teams"
+      ],
+      "mcpServers": [],
+      "secrets": [
+        "MICROSOFT_GRAPH_TOKEN",
+        "TEAMS_TEAM_ID",
+        "TEAMS_CHANNEL_ID"
+      ],
+      "agents": [],
+      "steps": 3,
+      "path": "templates/zendesk-escalation-to-microsoft-teams"
     },
     {
       "id": "zendesk-negative-csat-alert",

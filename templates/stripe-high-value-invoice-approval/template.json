@@ -1,0 +1,58 @@
+{
+  "id": "stripe-high-value-invoice-approval",
+  "title": "Stripe High-Value Invoice Approval",
+  "summary": "Hold Stripe invoices at or above a cent threshold for Slack approval, then finalize and send only after a person approves.",
+  "category": "ops",
+  "tags": ["stripe", "slack", "ops", "approval", "invoices", "manual"],
+  "difficulty": "intermediate",
+  "trigger": "Manual run with an invoice id or a draft invoice list",
+  "integrations": ["stripe", "slack_bot"],
+  "primaryKeyword": "stripe high value invoice slack approval",
+  "seoTitle": "Approve high-value Stripe invoices in Slack before sending",
+  "metaDescription": "Ballet compares Stripe invoice amounts with a cent threshold, skips approval below it, and for high-value invoices waits in Slack before finalize and send.",
+  "answer": "This automation loads a Stripe invoice by invoice_id, or lists draft invoices when invoice_id is omitted, then compares amount due with amount_threshold_cents. Invoices below the threshold skip approval and return not_held. Invoices at or above the threshold post review details to Slack, wait on metaphor.waitForInput, and only then call invoices.finalize and invoices.send if approved. Denied invoices are not finalized or sent. Slack receives an audit with who decided and when.",
+  "faq": [
+    {
+      "q": "How can receivables software trigger Slack approvals for high-value invoices before sending?",
+      "a": "Connect Stripe and Slack Bot, set amount_threshold_cents, and run this automation with an invoice_id or with invoice_id omitted to list drafts. High-value invoices pause for approval before finalize and send. See https://ballet.dev/blog/where-approval-step-goes-in-ai-workflows/."
+    },
+    {
+      "q": "What happens when an invoice is below the threshold?",
+      "a": "evaluate_threshold marks it not_held. request_approval skips waitForInput, finalize_and_send leaves the invoice unchanged, and the Slack audit records not_held."
+    },
+    {
+      "q": "What happens if the approver denies the invoice?",
+      "a": "Denied invoices are not finalized or sent. audit_slack posts a denial audit with the named approver, timestamp and notes."
+    },
+    {
+      "q": "Does this send invoices without a person when they are high value?",
+      "a": "No. Amounts at or above amount_threshold_cents always wait for metaphor.waitForInput. Finalize and send run only after approved is true."
+    },
+    {
+      "q": "What is stored as the audit trail?",
+      "a": "Each invoice keeps decision status, named approver, decided_at, notes, and whether finalize and send ran. The Slack audit and Ballet run history keep that record. See https://ballet.dev/blog/audit-trail-change-control-automations/."
+    }
+  ],
+  "sampleOutput": "Slack #billing: High-value Stripe invoice in_123 needs approval. Amount due: 250000 USD cents, threshold 100000. After approval, invoice finalized and sent. Audit: approved by billing lead at 2026-12-24T08:40:00.000Z.",
+  "setupMinutes": 15,
+  "whatYouNeed": "Stripe and Slack Bot integrations connected in Ballet, a Slack billing channel, amount_threshold_cents, and either a Stripe invoice_id or draft invoices in Stripe",
+  "failureHandling": "If Stripe or Slack fails, the error appears in run history and later steps stop. Denial and not_held paths skip finalize and send. Approval is required before any high-value send.",
+  "nativeVsTemplate": "If Stripe automatic invoice sending already matches your controls, use that. Use this template when high-value invoices must pause for Slack review and a named approval before finalize and send.",
+  "related": ["stripe-failed-payment-dunning", "stripe-churn-alert", "salesforce-discount-approval-teams"],
+  "secrets": [],
+  "setup": [
+    "Connect the Stripe and Slack Bot integrations in Ballet once and invite the bot to the billing channel.",
+    "Choose amount_threshold_cents, for example 100000 for 1,000.00 in a two-decimal currency.",
+    "Run with invoice_id for one invoice, or omit invoice_id to list draft invoices.",
+    "When a high-value invoice is held, review the Slack details and approve or deny in Ballet.",
+    "Confirm the Slack audit shows who decided, when, and whether the invoice was sent."
+  ],
+  "notes": [
+    "Below-threshold invoices return not_held and are not finalized or sent by this automation.",
+    "invoices.send is intended for invoices whose collection method is send_invoice. Confirm that setting on the Stripe invoice before approving.",
+    "When invoice_id is omitted, load_invoices lists draft invoices up to draft_limit, default 10.",
+    "approver_name is optional display text. The waitForInput decision still records decided_at on the run.",
+    "See https://ballet.dev/blog/where-approval-step-goes-in-ai-workflows/ and https://ballet.dev/blog/audit-trail-change-control-automations/."
+  ],
+  "lastValidated": null
+}
