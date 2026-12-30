@@ -72,7 +72,25 @@ const CATEGORY_ALIASES: Record<string, string[]> = {
   ops: ['ops', 'operations', 'data', 'webhook', 'api'],
   mcp: ['mcp'],
   'it-ops': ['it ops', 'it operations', 'onboarding', 'offboarding', 'identity'],
-  security: ['security', 'soc 2', 'soc2', 'access review', 'compliance', 'tls', 'certificate'],
+  security: [
+    'security',
+    'soc 2',
+    'soc2',
+    'iso 27001',
+    'access review',
+    'compliance',
+    'tls',
+    'certificate',
+    'phishing',
+    'secret scanning',
+    'dependabot',
+    'mfa fraud',
+    'dormant admin',
+    'oauth',
+    'shadow ai',
+    'vendor breach',
+    'mcp audit',
+  ],
 };
 
 const BROWSE_WORDS = new Set([
