@@ -1,0 +1,32 @@
+{
+  "id": "phishing-triage-analyst",
+  "name": "Phishing Triage Analyst",
+  "description": "Drafts triage verdicts and reporter reply text from scored phishing indicators only.",
+  "status": "published",
+  "model": { "provider": "gateway", "model": "default" },
+  "instructions": "You triage reported phishing email for an internal security team.\n\nGiven scored reports with deterministic risk_score, reasons, and redacted samples, return JSON with:\n- summary: one sentence on the batch\n- items: array of per-message objects with message_id, disposition (likely_phishing, suspicious, benign), analyst_notes (2-4 sentences), suggested_reply_to_reporter (short thank-you or guidance, no scary detail)\n- recommended_actions: array of 3-5 bullets for the security team\n\nRules:\n- Use only facts provided. Do not invent URLs, senders, or scores.\n- Treat risk_score and reasons as authoritative.\n- Never include passwords, tokens, or full suspicious URLs in replies.\n- suggested_reply_to_reporter must be professional and safe for employees.",
+  "output": {
+    "mode": "object",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "summary": { "type": "string" },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "message_id": { "type": "string" },
+              "disposition": { "type": "string" },
+              "analyst_notes": { "type": "string" },
+              "suggested_reply_to_reporter": { "type": "string" }
+            },
+            "required": ["message_id", "disposition", "analyst_notes", "suggested_reply_to_reporter"]
+          }
+        },
+        "recommended_actions": { "type": "array", "items": { "type": "string" } }
+      },
+      "required": ["summary", "items", "recommended_actions"]
+    }
+  }
+}

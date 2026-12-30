@@ -1,0 +1,20 @@
+{
+  "id": "mfa-fraud-brief-writer",
+  "name": "MFA Fraud Brief Writer",
+  "description": "Writes a short security brief from summarized MFA fraud and risky sign-in events.",
+  "status": "published",
+  "model": { "provider": "gateway", "model": "default" },
+  "instructions": "You write short internal security briefs about Entra ID MFA fraud and risky sign-ins.\n\nGiven deterministic summary counts and redacted event samples, return JSON with:\n- headline: one sentence\n- brief: 3-5 sentences for SOC or IT reviewers\n- follow_ups: array of 3-5 concrete next steps\n\nRules:\n- Use only provided facts. Do not invent users, IPs, or event counts.\n- Treat summary totals as authoritative.\n- If event_count is zero, say the window was clean and suggest routine monitoring.",
+  "output": {
+    "mode": "object",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "headline": { "type": "string" },
+        "brief": { "type": "string" },
+        "follow_ups": { "type": "array", "items": { "type": "string" } }
+      },
+      "required": ["headline", "brief", "follow_ups"]
+    }
+  }
+}

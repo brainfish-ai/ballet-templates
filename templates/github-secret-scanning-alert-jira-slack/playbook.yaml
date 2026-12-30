@@ -1,0 +1,94 @@
+apiVersion: metaphor.run/v1
+kind: Playbook
+metadata:
+  id: github-secret-scanning-alert-jira-slack
+  name: GitHub secret scanning alert to Jira and Slack
+  description: Collect open GitHub secret scanning alerts, summarize types in code, post Slack, wait for approval, then create Jira issues when approved.
+spec:
+  trigger:
+    type: manual
+  inputSchema:
+    type: object
+    properties:
+      github_repos:
+        type: array
+        items:
+          type: string
+        description: List of owner/repo repositories to scan for open secret scanning alerts
+      slack_channel:
+        type: string
+        description: Slack channel for secret scanning alerts
+      jira_project_key:
+        type: string
+        description: Jira project key for remediation tickets
+      issue_type:
+        type: string
+        description: Jira issue type name (default Task)
+    required:
+      - github_repos
+      - slack_channel
+      - jira_project_key
+  steps:
+    - id: collect_secret_alerts
+      type: code
+      language: typescript
+      codeFile: steps/collect_secret_alerts.ts
+      description: Collect open GitHub secret scanning alerts for each repository.
+      friendlyMessage: Collecting secret scanning alerts
+      input:
+        github_repos: "{{ flow.input.github_repos }}"
+      output:
+        variable: result
+        format: json
+    - id: summarize_alerts
+      type: code
+      language: typescript
+      codeFile: steps/summarize_alerts.ts
+      description: Summarize alert metadata and secret types without logging secret values.
+      friendlyMessage: Summarizing alerts
+      input:
+        evidence: "{{ steps.collect_secret_alerts.output.evidence }}"
+      output:
+        variable: result
+        format: json
+    - id: post_slack
+      type: code
+      language: typescript
+      codeFile: steps/post_slack.ts
+      description: Post Slack alert with secret scanning metadata only.
+      friendlyMessage: Posting Slack alert
+      input:
+        slack_channel: "{{ flow.input.slack_channel }}"
+        evidence: "{{ steps.collect_secret_alerts.output.evidence }}"
+        summary: "{{ steps.summarize_alerts.output.summary }}"
+      output:
+        variable: result
+        format: json
+    - id: approve_ticket
+      type: code
+      language: typescript
+      codeFile: steps/approve_ticket.ts
+      description: Wait for approval before creating Jira remediation tickets.
+      friendlyMessage: Waiting for Jira approval
+      input:
+        evidence: "{{ steps.collect_secret_alerts.output.evidence }}"
+        summary: "{{ steps.summarize_alerts.output.summary }}"
+        jira_project_key: "{{ flow.input.jira_project_key }}"
+      output:
+        variable: result
+        format: json
+    - id: create_jira
+      type: code
+      language: typescript
+      codeFile: steps/create_jira.ts
+      description: Create Jira issues for approved alerts via Custom HTTP.
+      friendlyMessage: Creating Jira tickets
+      input:
+        evidence: "{{ steps.collect_secret_alerts.output.evidence }}"
+        summary: "{{ steps.summarize_alerts.output.summary }}"
+        decision: "{{ steps.approve_ticket.output.decision }}"
+        jira_project_key: "{{ flow.input.jira_project_key }}"
+        issue_type: "{{ flow.input.issue_type }}"
+      output:
+        variable: result
+        format: json

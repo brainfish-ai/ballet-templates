@@ -1,0 +1,99 @@
+apiVersion: metaphor.run/v1
+kind: Playbook
+metadata:
+  id: gmail-phishing-report-triage-slack
+  name: Gmail phishing report triage to Slack
+  description: Pull phishing reports from Gmail, score indicators in code, draft an AI triage verdict, post Slack, wait for approval, then reply to the reporter via Gmail.
+spec:
+  trigger:
+    type: manual
+  inputSchema:
+    type: object
+    properties:
+      search_query:
+        type: string
+        description: Gmail search query for reported messages (default subject phishing OR report)
+      max_reports:
+        type: number
+        description: Maximum messages to triage in one run (default 10)
+      slack_channel:
+        type: string
+        description: Slack channel ID or name for security alerts
+    required:
+      - slack_channel
+  steps:
+    - id: fetch_reports
+      type: code
+      language: typescript
+      codeFile: steps/fetch_reports.ts
+      description: Pull recent phishing report messages from Gmail.
+      friendlyMessage: Fetching Gmail reports
+      input:
+        search_query: "{{ flow.input.search_query }}"
+        max_reports: "{{ flow.input.max_reports }}"
+      output:
+        variable: result
+        format: json
+    - id: score_indicators
+      type: code
+      language: typescript
+      codeFile: steps/score_indicators.ts
+      description: Score headers and URLs deterministically without logging secrets.
+      friendlyMessage: Scoring indicators
+      input:
+        reports: "{{ steps.fetch_reports.output.reports }}"
+      output:
+        variable: result
+        format: json
+    - id: draft_verdict
+      type: code
+      language: typescript
+      codeFile: steps/draft_verdict.ts
+      description: AI drafts a triage verdict from scored reports only.
+      friendlyMessage: Drafting triage verdict
+      input:
+        reports: "{{ steps.fetch_reports.output.reports }}"
+        scoring: "{{ steps.score_indicators.output }}"
+      output:
+        variable: result
+        format: json
+    - id: post_slack_alert
+      type: code
+      language: typescript
+      codeFile: steps/post_slack_alert.ts
+      description: Post a Slack alert with scores and the draft verdict for security review.
+      friendlyMessage: Posting Slack alert
+      input:
+        slack_channel: "{{ flow.input.slack_channel }}"
+        reports: "{{ steps.fetch_reports.output.reports }}"
+        scoring: "{{ steps.score_indicators.output }}"
+        verdict: "{{ steps.draft_verdict.output.verdict }}"
+      output:
+        variable: result
+        format: json
+    - id: approve_reply
+      type: code
+      language: typescript
+      codeFile: steps/approve_reply.ts
+      description: Wait for security approval before emailing reporters.
+      friendlyMessage: Waiting for reply approval
+      input:
+        reports: "{{ steps.fetch_reports.output.reports }}"
+        scoring: "{{ steps.score_indicators.output }}"
+        verdict: "{{ steps.draft_verdict.output.verdict }}"
+      output:
+        variable: result
+        format: json
+    - id: reply_reporter
+      type: code
+      language: typescript
+      codeFile: steps/reply_reporter.ts
+      description: Send approved Gmail replies to reporters and record the audit trail.
+      friendlyMessage: Replying to reporters
+      input:
+        reports: "{{ steps.fetch_reports.output.reports }}"
+        verdict: "{{ steps.draft_verdict.output.verdict }}"
+        decision: "{{ steps.approve_reply.output.decision }}"
+      output:
+        variable: result
+        format: json

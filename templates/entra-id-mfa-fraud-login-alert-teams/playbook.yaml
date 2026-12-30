@@ -1,0 +1,98 @@
+apiVersion: metaphor.run/v1
+kind: Playbook
+metadata:
+  id: entra-id-mfa-fraud-login-alert-teams
+  name: Entra ID MFA fraud and suspicious login alert
+  description: Query Microsoft Graph for MFA fraud and risky sign-in signals, summarize in code, post Teams, wait for approval, then optionally notify a manager via Outlook.
+spec:
+  trigger:
+    type: manual
+  inputSchema:
+    type: object
+    properties:
+      lookback_hours:
+        type: number
+        description: Hours of audit and sign-in history to query (default 24)
+      max_events:
+        type: number
+        description: Maximum events to include in the report (default 50)
+      manager_email:
+        type: string
+        description: Optional manager email for Outlook notification when approved
+    required: []
+  steps:
+    - id: query_mfa_fraud
+      type: code
+      language: typescript
+      codeFile: steps/query_mfa_fraud.ts
+      description: Query Microsoft Graph directory audits and sign-ins for MFA fraud signals.
+      friendlyMessage: Querying MFA fraud events
+      input:
+        lookback_hours: "{{ flow.input.lookback_hours }}"
+        max_events: "{{ flow.input.max_events }}"
+      output:
+        variable: result
+        format: json
+    - id: summarize_events
+      type: code
+      language: typescript
+      codeFile: steps/summarize_events.ts
+      description: Summarize MFA fraud and risky sign-in events deterministically in code.
+      friendlyMessage: Summarizing events
+      input:
+        events: "{{ steps.query_mfa_fraud.output.events }}"
+      output:
+        variable: result
+        format: json
+    - id: draft_brief
+      type: code
+      language: typescript
+      codeFile: steps/draft_brief.ts
+      description: Optional AI brief for security reviewers from summarized events only.
+      friendlyMessage: Drafting security brief
+      input:
+        events: "{{ steps.query_mfa_fraud.output.events }}"
+        summary: "{{ steps.summarize_events.output.summary }}"
+      output:
+        variable: result
+        format: json
+    - id: post_teams_alert
+      type: code
+      language: typescript
+      codeFile: steps/post_teams_alert.ts
+      description: Post a Microsoft Teams Adaptive Card with MFA fraud summary and brief.
+      friendlyMessage: Posting Teams alert
+      input:
+        events: "{{ steps.query_mfa_fraud.output.events }}"
+        summary: "{{ steps.summarize_events.output.summary }}"
+        brief: "{{ steps.draft_brief.output.brief }}"
+      output:
+        variable: result
+        format: json
+    - id: approve_notify
+      type: code
+      language: typescript
+      codeFile: steps/approve_notify.ts
+      description: Wait for approval before optional Outlook manager notification.
+      friendlyMessage: Waiting for notify approval
+      input:
+        summary: "{{ steps.summarize_events.output.summary }}"
+        brief: "{{ steps.draft_brief.output.brief }}"
+        manager_email: "{{ flow.input.manager_email }}"
+      output:
+        variable: result
+        format: json
+    - id: notify_manager
+      type: code
+      language: typescript
+      codeFile: steps/notify_manager.ts
+      description: Optionally email the user's manager through Outlook when approved.
+      friendlyMessage: Notifying manager
+      input:
+        summary: "{{ steps.summarize_events.output.summary }}"
+        brief: "{{ steps.draft_brief.output.brief }}"
+        decision: "{{ steps.approve_notify.output.decision }}"
+        manager_email: "{{ flow.input.manager_email }}"
+      output:
+        variable: result
+        format: json

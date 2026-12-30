@@ -1,0 +1,66 @@
+{
+  "id": "github-secret-scanning-alert-jira-slack",
+  "title": "GitHub secret scanning alert to Jira and Slack",
+  "summary": "Collect open GitHub secret scanning alerts, summarize types in code, post Slack, waitForInput, then create Jira issues when approved. Never logs secret values.",
+  "category": "security",
+  "tags": ["github", "slack", "jira", "secret-scanning", "security", "approval"],
+  "difficulty": "intermediate",
+  "trigger": "Manual run (attach a schedule in Studio)",
+  "integrations": ["github", "slack_bot", "jira"],
+  "primaryKeyword": "github secret scanning alert slack jira",
+  "seoTitle": "Route GitHub secret scanning alerts to Slack and Jira",
+  "metaDescription": "Ballet lists open GitHub secret scanning alerts, summarizes secret_type and paths in code, posts Slack, waits for approval, then creates Jira tickets without exposing secrets.",
+  "answer": "This automation calls the GitHub REST API for open secret scanning alerts on each owner/repo, summarizes alert metadata deterministically in code, posts Slack with secret_type and html_url only, waits on metaphor.waitForInput, then creates Jira issues through Custom HTTP when approved. Secret values never appear in Slack, Jira, or run logs.",
+  "faq": [
+    {
+      "q": "How do I send GitHub secret scanning alerts to Slack and Jira?",
+      "a": "Connect GitHub and Slack Bot, store JIRA_BASE_URL, JIRA_EMAIL, and JIRA_API_TOKEN, then run with github_repos, slack_channel, and jira_project_key. Approve tickets in Studio before Jira create."
+    },
+    {
+      "q": "Are exposed secrets printed in Slack or Jira?",
+      "a": "No. Only alert metadata is used: secret_type, path, state, html_url, and repository. summarize_alerts never includes secret values."
+    },
+    {
+      "q": "How is Jira authenticated?",
+      "a": "Custom HTTP with Basic auth using JIRA_EMAIL and JIRA_API_TOKEN against JIRA_BASE_URL, matching zendesk-to-jira-bug-escalation."
+    },
+    {
+      "q": "Which GitHub permission is required?",
+      "a": "The GitHub connection needs secret scanning alert read access on the listed repositories."
+    }
+  ],
+  "sampleOutput": "Slack #security: 4 open secret scanning alerts (2 github_pat, 1 aws). After approval, Jira SEC-401 and SEC-402 created with html_url links only.",
+  "setupMinutes": 20,
+  "whatYouNeed": "GitHub and Slack Bot connected, Jira Cloud site URL and API token, github_repos list, slack_channel, jira_project_key",
+  "failureHandling": "If GitHub, Slack, or Jira HTTP fails, the error appears in run history. Jira create is skipped when approval is denied.",
+  "nativeVsTemplate": "If GitHub already notifies your SIEM or Jira natively, use that. Use this template when you want Ballet approval gates and metadata-only Slack plus Jira output.",
+  "related": ["github-security-alerts-weekly-digest", "soc2-evidence-collection", "zendesk-to-jira-bug-escalation"],
+  "secrets": [
+    {
+      "name": "JIRA_BASE_URL",
+      "description": "Jira Cloud base URL, for example https://your-domain.atlassian.net"
+    },
+    {
+      "name": "JIRA_EMAIL",
+      "description": "Atlassian account email for Basic auth with the API token"
+    },
+    {
+      "name": "JIRA_API_TOKEN",
+      "description": "Atlassian API token paired with JIRA_EMAIL"
+    }
+  ],
+  "setup": [
+    "Connect GitHub and Slack Bot in Ballet once.",
+    "Store JIRA_BASE_URL, JIRA_EMAIL, and JIRA_API_TOKEN as Ballet secrets.",
+    "Grant GitHub secret scanning alert read on target repositories.",
+    "Run with github_repos, slack_channel, and jira_project_key.",
+    "Approve a test Jira create and confirm Slack plus run history show metadata only."
+  ],
+  "notes": [
+    "Never include secret values in Slack/Jira. Only alert metadata (secret_type, path, state, html_url).",
+    "jira is listed for hub discovery. Runtime Jira calls use metaphor.secret plus fetch.",
+    "collect_secret_alerts uses metaphor.integration github api.get for the secret scanning alerts endpoint.",
+    "One Jira issue may be created per alert when approved; edit create_jira.ts for batching if needed."
+  ],
+  "lastValidated": null
+}

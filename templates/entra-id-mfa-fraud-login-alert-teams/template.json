@@ -1,0 +1,66 @@
+{
+  "id": "entra-id-mfa-fraud-login-alert-teams",
+  "title": "Entra ID MFA fraud and suspicious login alert",
+  "summary": "Query Microsoft Graph for MFA fraud and risky sign-ins, summarize in code, post Teams Adaptive Card, waitForInput, then optional Outlook manager notify.",
+  "category": "security",
+  "tags": ["entra-id", "microsoft-teams", "outlook", "mfa", "security", "approval", "llm"],
+  "difficulty": "advanced",
+  "trigger": "Manual run (attach a schedule in Studio)",
+  "integrations": ["entra-id", "microsoft-teams", "outlook"],
+  "primaryKeyword": "entra id mfa fraud alert teams",
+  "seoTitle": "Alert on Entra ID MFA fraud and suspicious sign-ins in Teams",
+  "metaDescription": "Ballet queries Microsoft Graph for MFA fraud reports and risky sign-ins, summarizes them in code, posts Teams, waits for approval, then optionally emails a manager in Outlook.",
+  "answer": "This automation queries Microsoft Graph directoryAudits and signIns for MFA fraud and risky login signals using MICROSOFT_GRAPH_TOKEN, summarizes counts in code, drafts an optional AI brief, posts a Teams Adaptive Card, waits on metaphor.waitForInput, then may send Outlook mail to a manager when approved. Empty API results still produce a structured report.",
+  "faq": [
+    {
+      "q": "How do I alert on Entra ID MFA fraud in Microsoft Teams?",
+      "a": "Store MICROSOFT_GRAPH_TOKEN, TEAMS_TEAM_ID, and TEAMS_CHANNEL_ID, run with lookback_hours, review the Teams card, then approve optional manager email in Studio."
+    },
+    {
+      "q": "Which Microsoft Graph permissions are required?",
+      "a": "AuditLog.Read.All and Directory.Read.All for directoryAudits and signIns. ChannelMessage.Send for Teams. Mail.Send if Outlook manager notify is used."
+    },
+    {
+      "q": "What if Graph returns no events?",
+      "a": "query_mfa_fraud and summarize_events still return structured empty reports so run history shows a clean scan."
+    },
+    {
+      "q": "Is manager email mandatory?",
+      "a": "No. manager_email is optional. notify_manager skips Outlook when not approved or when no manager email is set."
+    }
+  ],
+  "sampleOutput": "Teams security channel: 2 MFA fraud directory audits and 1 risky sign-in in the last 24h. After approval, Outlook notified manager@contoso.com with metadata only.",
+  "setupMinutes": 25,
+  "whatYouNeed": "Microsoft Graph app with AuditLog.Read.All, Directory.Read.All, ChannelMessage.Send, optional Mail.Send; secrets MICROSOFT_GRAPH_TOKEN, TEAMS_TEAM_ID, TEAMS_CHANNEL_ID",
+  "failureHandling": "If Graph, Teams, or Outlook fails, the error appears in run history. Manager email is never sent without approve_notify approval.",
+  "nativeVsTemplate": "If Entra ID Protection or Sentinel already pages your SOC, use that. Use this template when you want Teams alerting with Ballet approval before manager email.",
+  "related": ["entra-id-offboarding-access-revocation", "entra-id-stale-guest-review", "quarterly-user-access-review"],
+  "secrets": [
+    {
+      "name": "MICROSOFT_GRAPH_TOKEN",
+      "description": "Bearer token for Microsoft Graph with AuditLog.Read.All, Directory.Read.All, and ChannelMessage.Send."
+    },
+    {
+      "name": "TEAMS_TEAM_ID",
+      "description": "Microsoft Teams team ID for security alerts."
+    },
+    {
+      "name": "TEAMS_CHANNEL_ID",
+      "description": "Microsoft Teams channel ID for MFA fraud Adaptive Cards."
+    }
+  ],
+  "setup": [
+    "Register an Entra ID app with AuditLog.Read.All, Directory.Read.All, and ChannelMessage.Send.",
+    "Store MICROSOFT_GRAPH_TOKEN, TEAMS_TEAM_ID, and TEAMS_CHANNEL_ID as Ballet secrets.",
+    "Connect Outlook if you will notify managers after approval.",
+    "Run with lookback_hours (default 24) and confirm Teams plus run history.",
+    "Optionally pass manager_email and approve notify_manager in Studio."
+  ],
+  "notes": [
+    "entra-id and microsoft-teams are listed for hub discovery. Calls use Microsoft Graph Custom HTTP.",
+    "Teams posting matches entra-id-stale-guest-review Adaptive Card attachment style.",
+    "Graph filters are resilient: audit query uses activityDisplayName contains Fraud reported.",
+    "AI brief uses counts from summarize_events only. It does not invent users or locations."
+  ],
+  "lastValidated": null
+}
