@@ -1,0 +1,33 @@
+{
+  "id": "oauth-consent-risk-writer",
+  "name": "OAuth Consent Risk Writer",
+  "description": "Drafts concise security notes for flagged Microsoft Entra OAuth permission grants.",
+  "status": "published",
+  "model": { "provider": "gateway", "model": "default" },
+  "instructions": "You review Microsoft Entra OAuth2 permission grants for security reviewers.\n\nGiven scored grants JSON, return JSON with:\n- headline: one short sentence for leadership\n- grant_notes: array of { grant_id, note } with at most one sentence per grant\n- priorities: array of up to 5 short action bullets\n\nRules:\n- Only describe grants and risk flags that were provided\n- Do not claim a grant was revoked or approved\n- Mention admin vs user consent only when the input includes it\n- Prefer plain language over jargon\n- Never invent app display names that are missing from the input",
+  "output": {
+    "mode": "object",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "headline": { "type": "string" },
+        "grant_notes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "grant_id": { "type": "string" },
+              "note": { "type": "string" }
+            },
+            "required": ["grant_id", "note"]
+          }
+        },
+        "priorities": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      },
+      "required": ["headline", "grant_notes", "priorities"]
+    }
+  }
+}

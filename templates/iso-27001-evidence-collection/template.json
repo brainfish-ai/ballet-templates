@@ -1,0 +1,80 @@
+{
+  "id": "iso-27001-evidence-collection",
+  "title": "ISO 27001 evidence collection",
+  "summary": "Collect GitHub and cloud evidence for ISO 27001 Annex A controls, draft AI summaries, post Slack, and optionally log rows to a SharePoint evidence list.",
+  "category": "security",
+  "tags": ["iso-27001", "github", "slack", "sharepoint", "security", "compliance", "llm", "http"],
+  "difficulty": "intermediate",
+  "trigger": "Manual run (attach a quarterly schedule in Studio)",
+  "integrations": ["github", "slack_bot", "sharepoint"],
+  "primaryKeyword": "iso 27001 evidence collection automation",
+  "seoTitle": "Automate ISO 27001 evidence collection with Ballet",
+  "metaDescription": "Ballet collects GitHub and cloud evidence, drafts Annex A control summaries with AI, posts a Slack pack, and can append SharePoint list rows. Run history is the audit trail.",
+  "answer": "This automation collects GitHub Dependabot and code scanning evidence, fetches optional cloud control JSON from your evidence API, drafts ISO 27001 Annex A summaries with AI (control ids such as A.8.8 and A.12.6), posts a Slack evidence pack, and optionally appends SharePoint list rows when also_log_sharepoint is true. Ballet run history is the durable evidence trail; AI only drafts summaries.",
+  "faq": [
+    {
+      "q": "How is this different from the SOC 2 evidence collection template?",
+      "a": "SOC 2 maps to trust services criteria such as CC6.1. This automation targets ISO 27001 Annex A control ids (A.5, A.8, A.9, A.12, and related themes) and uses the iso-control-summary-writer agent with ISO-specific keywords and summaries."
+    },
+    {
+      "q": "How can I automate ISO 27001 evidence collection?",
+      "a": "Connect GitHub and Slack Bot, store CLOUD_EVIDENCE_API_URL and CLOUD_EVIDENCE_API_TOKEN, optionally set SharePoint secrets, run with slack_channel and quarter_label, then review the Slack pack and run history."
+    },
+    {
+      "q": "Is SharePoint logging required?",
+      "a": "No. Set also_log_sharepoint to true only when MICROSOFT_GRAPH_TOKEN, SHAREPOINT_SITE_ID, and SHAREPOINT_LIST_ID are configured. Otherwise log_sharepoint_evidence records a skipped row in run history."
+    },
+    {
+      "q": "What counts as the audit trail?",
+      "a": "Every collection, draft, Slack post, and optional SharePoint append step is recorded in Ballet run history. AI summaries are drafts for reviewers, not authoritative control proof."
+    },
+    {
+      "q": "Does AI change production systems?",
+      "a": "No. Collection steps are deterministic connector and HTTP reads. The agent only drafts Annex A summary text for Slack."
+    }
+  ],
+  "sampleOutput": "Slack #compliance: ISO 27001 evidence pack for 2026-Q1. GitHub: 2 Dependabot alerts across 3 repos. Cloud: 14 Annex A evidence objects. Draft summaries for A.8.8 and A.12.6. SharePoint: 1 evidence log row appended.",
+  "setupMinutes": 25,
+  "whatYouNeed": "GitHub and Slack Bot connected in Ballet, secrets CLOUD_EVIDENCE_API_URL and CLOUD_EVIDENCE_API_TOKEN, optional Microsoft Graph token and SharePoint site and list ids, a Slack channel for compliance reviewers",
+  "failureHandling": "If GitHub, cloud HTTP, Slack, or SharePoint fails, the error appears in run history and later steps stop unless the step no-ops (SharePoint when also_log_sharepoint is false). Partial collections remain visible as evidence of what ran.",
+  "nativeVsTemplate": "If your ISMS or GRC platform already pulls GitHub and cloud evidence with ISO mappings, use that. Use this template when you want Annex A oriented summaries, Ballet run history as the trail, and optional SharePoint list logging.",
+  "related": ["soc2-evidence-collection", "quarterly-user-access-review", "github-security-alerts-weekly-digest"],
+  "secrets": [
+    {
+      "name": "CLOUD_EVIDENCE_API_URL",
+      "description": "Full URL of your cloud evidence JSON API endpoint."
+    },
+    {
+      "name": "CLOUD_EVIDENCE_API_TOKEN",
+      "description": "Bearer token for the cloud evidence API."
+    },
+    {
+      "name": "MICROSOFT_GRAPH_TOKEN",
+      "description": "Bearer token for Microsoft Graph when appending SharePoint evidence list rows."
+    },
+    {
+      "name": "SHAREPOINT_SITE_ID",
+      "description": "SharePoint site ID that hosts the evidence list."
+    },
+    {
+      "name": "SHAREPOINT_LIST_ID",
+      "description": "SharePoint list ID that receives evidence collection log rows."
+    }
+  ],
+  "setup": [
+    "Connect GitHub and Slack Bot in Ballet and invite the bot to your compliance channel.",
+    "Store CLOUD_EVIDENCE_API_URL and CLOUD_EVIDENCE_API_TOKEN as Ballet secrets.",
+    "Optional: store MICROSOFT_GRAPH_TOKEN, SHAREPOINT_SITE_ID, and SHAREPOINT_LIST_ID and align list columns with log_sharepoint_evidence.",
+    "Edit collect_github_evidence default repos or pass github_repos in the run input.",
+    "Run manually with slack_channel, quarter_label, and also_log_sharepoint as needed.",
+    "Attach a quarterly schedule in Studio."
+  ],
+  "notes": [
+    "Maps evidence themes to ISO 27001 Annex A control ids (for example A.5 organizational controls, A.8 asset handling, A.9 access control, A.12 operations security).",
+    "Cloud evidence uses Custom HTTP with CLOUD_EVIDENCE_API_URL and CLOUD_EVIDENCE_API_TOKEN. SharePoint uses Microsoft Graph like other list templates.",
+    "Run history is the evidence trail. Do not treat AI summaries as authoritative control proof.",
+    "GitHub App permissions need Dependabot alerts, code scanning alerts, and repository metadata for target repos.",
+    "Restrict the Slack channel and SharePoint list to compliance and security reviewers."
+  ],
+  "lastValidated": null
+}

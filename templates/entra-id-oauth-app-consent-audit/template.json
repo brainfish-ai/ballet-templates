@@ -1,0 +1,70 @@
+{
+  "id": "entra-id-oauth-app-consent-audit",
+  "title": "Entra ID OAuth app consent audit",
+  "summary": "Audit live Microsoft Entra OAuth2 permission grants, flag risky scopes and stale consent, wait for approval, revoke approved grants, and notify Slack plus Teams.",
+  "category": "security",
+  "tags": ["entra-id", "oauth", "consent", "slack", "microsoft-teams", "security", "approval"],
+  "difficulty": "advanced",
+  "trigger": "Manual run with Slack channel",
+  "integrations": ["entra-id", "slack_bot", "microsoft-teams"],
+  "primaryKeyword": "entra id oauth app consent audit",
+  "seoTitle": "Audit and revoke risky Entra ID OAuth app consent grants",
+  "metaDescription": "Ballet lists Microsoft Entra oauth2PermissionGrants, flags high-risk scopes and stale consent in code, drafts AI risk notes, waits for approval, revokes approved grants, and posts Slack plus Teams audit summaries.",
+  "answer": "This automation lists oauth2PermissionGrants and service principals through Microsoft Graph, scores risky scopes such as Mail.Read and Directory.ReadWrite.All in deterministic code, drafts short AI risk notes, pauses for security approval, revokes only approved grants, and notifies Slack and Microsoft Teams with an audit summary.",
+  "faq": [
+    {
+      "q": "How do I audit Entra ID OAuth app consent grants?",
+      "a": "Connect Slack Bot, store MICROSOFT_GRAPH_TOKEN and Teams channel secrets, run this automation with slack_channel, then approve approved_grant_ids in Studio before revocations run."
+    },
+    {
+      "q": "How is this different from shadow AI approved tools review?",
+      "a": "Shadow AI approved tools review checks purchase requests against a static allowlist. This automation audits live OAuth permission grants already issued in Microsoft Entra ID."
+    },
+    {
+      "q": "Which scopes are treated as high risk?",
+      "a": "score_risk flags scopes such as Mail.Read, Files.Read.All, Directory.ReadWrite.All, User.ReadWrite.All, and Application.ReadWrite.All. Edit the list in steps/score_risk.ts to match your policy."
+    },
+    {
+      "q": "Can grants be revoked without approval?",
+      "a": "No. revoke_approved only deletes grants marked approved_revoke in approve_revocations."
+    },
+    {
+      "q": "What Microsoft Graph permissions are required?",
+      "a": "Application.Read.All or Directory.Read.All to read grants and service principals, plus granting revoke access for oauth2PermissionGrants. ChannelMessage.Send for Teams notifications."
+    }
+  ],
+  "sampleOutput": "42 grants scanned, 11 flagged, 4 approved and revoked, Slack #security and Teams posted audit summaries with reviewer notes.",
+  "setupMinutes": 25,
+  "whatYouNeed": "Microsoft Graph token with OAuth grant read and revoke permissions, Slack Bot, Teams audit channel; secrets MICROSOFT_GRAPH_TOKEN, TEAMS_TEAM_ID, TEAMS_CHANNEL_ID, and slack_channel input",
+  "failureHandling": "If Graph, Slack, or Teams fails, the error appears in run history. Grants are never revoked without an approved_grant_ids reply from approve_revocations.",
+  "nativeVsTemplate": "If Microsoft Defender for Cloud Apps or Entra consent policies already block risky grants, use those. Use this template when you want a periodic grant inventory, human approval, and Slack plus Teams audit output.",
+  "related": ["shadow-ai-approved-tools-review", "entra-id-dormant-admin-account-review", "quarterly-user-access-review"],
+  "secrets": [
+    {
+      "name": "MICROSOFT_GRAPH_TOKEN",
+      "description": "Bearer token for Microsoft Graph with OAuth grant read and revoke permissions plus ChannelMessage.Send for Teams."
+    },
+    {
+      "name": "TEAMS_TEAM_ID",
+      "description": "Microsoft Teams team ID for OAuth consent audit notifications."
+    },
+    {
+      "name": "TEAMS_CHANNEL_ID",
+      "description": "Microsoft Teams channel ID for OAuth consent audit notifications."
+    }
+  ],
+  "setup": [
+    "Create an Entra ID app that can read oauth2PermissionGrants and service principals and revoke approved grants.",
+    "Store MICROSOFT_GRAPH_TOKEN, TEAMS_TEAM_ID, and TEAMS_CHANNEL_ID as Ballet secrets.",
+    "Connect Slack Bot and invite it to the security channel.",
+    "Run the automation with slack_channel and optional max_grants or stale_days.",
+    "Approve revocations in Studio, then confirm Slack and Teams audit posts."
+  ],
+  "notes": [
+    "Risk scoring is deterministic in steps/score_risk.ts. The AI agent only drafts narrative notes.",
+    "Approval uses metaphor.waitForInput. Do not add sleep loops or polling hacks.",
+    "Microsoft Graph calls for Entra and Teams use Custom HTTP; Slack uses the native Slack Bot connector.",
+    "Different from purchase allowlists: this audits live OAuth grants in the tenant."
+  ],
+  "lastValidated": null
+}

@@ -1,0 +1,20 @@
+{
+  "id": "vendor-breach-response-writer",
+  "name": "Vendor Breach Response Writer",
+  "description": "Drafts an internal security brief for a reported third-party vendor breach.",
+  "status": "published",
+  "model": { "provider": "gateway", "model": "default" },
+  "instructions": "You help security teams respond to third-party vendor breach notices.\n\nGiven incident and optional vendor CRM JSON, return JSON with:\n- brief: markdown string with sections Impact, Immediate actions, Stakeholders, Open questions\n- severity: one of low, medium, high, critical based only on the provided affected systems and summary\n- comms_draft: one short paragraph suitable for internal leadership\n\nRules:\n- Do not claim confirmed customer data loss unless the input states it\n- Do not invent vendor contacts; reference HubSpot data only when provided\n- Keep immediate actions to 5 bullets or fewer\n- Prefer clear language for incident commanders",
+  "output": {
+    "mode": "object",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "brief": { "type": "string" },
+        "severity": { "type": "string", "enum": ["low", "medium", "high", "critical"] },
+        "comms_draft": { "type": "string" }
+      },
+      "required": ["brief", "severity", "comms_draft"]
+    }
+  }
+}

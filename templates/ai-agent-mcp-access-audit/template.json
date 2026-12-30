@@ -1,0 +1,61 @@
+{
+  "id": "ai-agent-mcp-access-audit",
+  "title": "AI agent and MCP access audit",
+  "summary": "Audit connected AI agents and MCP servers against an allowlist in code, draft remediation with AI, wait for approval, then notify Slack and Outlook with a run audit log.",
+  "category": "security",
+  "tags": ["security", "mcp", "ai-agents", "allowlist", "slack", "outlook", "approval", "governance"],
+  "difficulty": "intermediate",
+  "trigger": "Manual run with inventory JSON or pasted agent and MCP list",
+  "integrations": ["slack_bot", "outlook"],
+  "primaryKeyword": "ai agent mcp access audit automation",
+  "seoTitle": "Audit AI agents and MCP connections with Ballet",
+  "metaDescription": "Ballet compares live AI agent and MCP inventory to an APPROVED_AGENTS allowlist, flags over-scoped tools, waits for approval, then sends Slack and Outlook audit notices with full run history.",
+  "answer": "Unlike shadow AI purchase reviews, this automation audits agents and MCP servers already connected in your environment. You supply inventory JSON, code checks APPROVED_AGENTS and risky write tools, AI drafts remediation notes, Security approves findings in Studio, then Slack and Outlook carry the audit log while Ballet run history captures every step.",
+  "faq": [
+    {
+      "q": "How is this different from shadow AI approved tools review?",
+      "a": "Shadow AI reviews new purchase requests before adoption. This automation audits live MCP servers, OAuth apps, and AI agents already in use against APPROVED_AGENTS and flags over-scoped write tools without customer data guardrails."
+    },
+    {
+      "q": "Where is the allowlist?",
+      "a": "APPROVED_AGENTS lives in steps/check_allowlist.ts. Edit names and aliases to match your governance register."
+    },
+    {
+      "q": "What inventory format is required?",
+      "a": "normalize_inventory accepts a JSON array or a JSON string on flow.input.inventory with objects containing name, type (agent, mcp, oauth), tools array, and data_access notes."
+    },
+    {
+      "q": "Does Ballet disconnect MCP servers automatically?",
+      "a": "No. send_audit notifies reviewers and records remediation guidance. Removal stays a manual or separate gated automation."
+    },
+    {
+      "q": "Where can I read about allowlisting AI apps?",
+      "a": "See https://ballet.dev/blog/allowlisting-ai-apps-mcp-server/ for governance patterns that pair with approval steps and run audit trails in Ballet."
+    }
+  ],
+  "sampleOutput": "Audit: 2 unapproved MCP servers (Acme CRM write, Legacy DB). Over-scoped write tools flagged. Security approved notification. Slack #it-security and Outlook to security@company.com with audit log id in run history.",
+  "setupMinutes": 15,
+  "whatYouNeed": "Slack Bot and Outlook connected, security distribution email, inventory JSON for agents and MCP servers",
+  "failureHandling": "Slack or Outlook errors appear in run history. approve_findings always runs waitForInput when findings exist. send_audit includes skipped notification flags when reviewers decline broadcast.",
+  "nativeVsTemplate": "If your IdP or CASB already inventories AI extensions, use that source. Use this template when you want a code allowlist, deterministic risk flags, human approval before notifications, and Ballet run history as the audit trail.",
+  "related": [
+    "shadow-ai-approved-tools-review",
+    "mcp-approval-gated-production-actions",
+    "soc2-evidence-collection"
+  ],
+  "secrets": [],
+  "setup": [
+    "Connect Slack Bot and Outlook in Ballet.",
+    "Edit APPROVED_AGENTS in steps/check_allowlist.ts.",
+    "Run with inventory JSON, slack_channel, and security_email.",
+    "Review findings in Studio Continue at approve_findings.",
+    "Confirm Slack and Outlook audit messages and run history."
+  ],
+  "notes": [
+    "Ballet strengths: waitForInput before broadcasting audit results, full run step audit trail, and scoped integrations without silent production writes.",
+    "Further reading: https://ballet.dev/blog/allowlisting-ai-apps-mcp-server/",
+    "Write tools without approval_gate noted in inventory are flagged as over_scoped.",
+    "Customer data_access values containing customer_pii always raise finding severity."
+  ],
+  "lastValidated": null
+}

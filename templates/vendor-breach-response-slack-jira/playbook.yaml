@@ -1,0 +1,119 @@
+apiVersion: metaphor.run/v1
+kind: Playbook
+metadata:
+  id: vendor-breach-response-slack-jira
+  name: Vendor breach response to Slack and Jira
+  description: Normalize a third-party breach report, optionally look up vendor contacts, draft an internal response brief, alert Slack, collect approval, and create a Jira incident ticket.
+spec:
+  trigger:
+    type: manual
+  inputSchema:
+    type: object
+    properties:
+      vendor_name:
+        type: string
+        description: Vendor or third party name
+      breach_summary:
+        type: string
+        description: Short description of the reported breach or vendor notice
+      affected_systems:
+        type: string
+        description: Comma-separated internal systems or data classes that may be affected
+      vendor_domain:
+        type: string
+        description: Optional vendor domain for HubSpot company lookup
+      slack_channel:
+        type: string
+        description: Slack security channel for the initial alert
+      jira_project_key:
+        type: string
+        description: Jira project key for the incident ticket
+      issue_type:
+        type: string
+        description: Jira issue type name (default Incident)
+    required:
+      - vendor_name
+      - breach_summary
+      - affected_systems
+      - slack_channel
+      - jira_project_key
+  steps:
+    - id: normalize_incident
+      type: code
+      language: typescript
+      codeFile: steps/normalize_incident.ts
+      description: Normalize manual vendor breach inputs into a structured incident record.
+      friendlyMessage: Normalizing incident
+      input:
+        vendor_name: "{{ flow.input.vendor_name }}"
+        breach_summary: "{{ flow.input.breach_summary }}"
+        affected_systems: "{{ flow.input.affected_systems }}"
+        vendor_domain: "{{ flow.input.vendor_domain }}"
+      output:
+        variable: result
+        format: json
+    - id: lookup_vendor
+      type: code
+      language: typescript
+      codeFile: steps/lookup_vendor.ts
+      description: Optionally look up vendor contacts in HubSpot by domain with soft-fail.
+      friendlyMessage: Looking up vendor contacts
+      input:
+        incident: "{{ steps.normalize_incident.output.incident }}"
+      output:
+        variable: result
+        format: json
+    - id: draft_response
+      type: code
+      language: typescript
+      codeFile: steps/draft_response.ts
+      description: Ask an AI agent to draft an internal vendor breach response brief.
+      friendlyMessage: Drafting response brief
+      input:
+        incident: "{{ steps.normalize_incident.output.incident }}"
+        vendor: "{{ steps.lookup_vendor.output.vendor }}"
+      output:
+        variable: result
+        format: json
+    - id: post_slack
+      type: code
+      language: typescript
+      codeFile: steps/post_slack.ts
+      description: Post a Slack security alert with the breach summary and response brief.
+      friendlyMessage: Posting Slack alert
+      input:
+        slack_channel: "{{ flow.input.slack_channel }}"
+        incident: "{{ steps.normalize_incident.output.incident }}"
+        brief: "{{ steps.draft_response.output.brief }}"
+      output:
+        variable: result
+        format: json
+    - id: approve_ticket
+      type: code
+      language: typescript
+      codeFile: steps/approve_ticket.ts
+      description: Collect security approval before creating the Jira incident ticket.
+      friendlyMessage: Waiting for incident approval
+      input:
+        incident: "{{ steps.normalize_incident.output.incident }}"
+        brief: "{{ steps.draft_response.output.brief }}"
+        jira_project_key: "{{ flow.input.jira_project_key }}"
+      output:
+        variable: result
+        format: json
+    - id: create_jira
+      type: code
+      language: typescript
+      codeFile: steps/create_jira.ts
+      description: Create an approved Jira incident ticket via Jira REST API.
+      friendlyMessage: Creating Jira incident
+      input:
+        incident: "{{ steps.normalize_incident.output.incident }}"
+        brief: "{{ steps.draft_response.output.brief }}"
+        decision: "{{ steps.approve_ticket.output.decision }}"
+        jira_project_key: "{{ flow.input.jira_project_key }}"
+        issue_type: "{{ flow.input.issue_type }}"
+        vendor: "{{ steps.lookup_vendor.output.vendor }}"
+      output:
+        variable: result
+        format: json

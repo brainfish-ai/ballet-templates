@@ -29,6 +29,35 @@
       "path": "templates/account-icp-scoring"
     },
     {
+      "id": "ai-agent-mcp-access-audit",
+      "title": "AI agent and MCP access audit",
+      "summary": "Audit connected AI agents and MCP servers against an allowlist in code, draft remediation with AI, wait for approval, then notify Slack and Outlook with a run audit log.",
+      "category": "security",
+      "tags": [
+        "security",
+        "mcp",
+        "ai-agents",
+        "allowlist",
+        "slack",
+        "outlook",
+        "approval",
+        "governance"
+      ],
+      "difficulty": "intermediate",
+      "trigger": "Manual run with inventory JSON or pasted agent and MCP list",
+      "integrations": [
+        "slack_bot",
+        "outlook"
+      ],
+      "mcpServers": [],
+      "secrets": [],
+      "agents": [
+        "mcp-access-remediation-writer"
+      ],
+      "steps": 5,
+      "path": "templates/ai-agent-mcp-access-audit"
+    },
+    {
       "id": "closed-won-cs-handoff",
       "title": "Closed Won CS Handoff",
       "summary": "When a HubSpot deal moves to closed won, check required handoff fields, AI writes handoff summary, creates Slack channel, requires approval before inviting customer-facing people.",
@@ -259,6 +288,104 @@
       "path": "templates/dynamics-365-opportunity-won-to-microsoft-teams"
     },
     {
+      "id": "entra-id-dormant-admin-account-review",
+      "title": "Entra ID dormant admin account review",
+      "summary": "List Entra directory admin role assignments, flag dormant or disabled admins, collect security approval, remove approved role assignments only, then post Teams and SharePoint audit records.",
+      "category": "security",
+      "tags": [
+        "entra-id",
+        "microsoft-teams",
+        "sharepoint",
+        "security",
+        "privileged-access",
+        "approval"
+      ],
+      "difficulty": "advanced",
+      "trigger": "Manual run with stale-days threshold",
+      "integrations": [
+        "entra-id",
+        "microsoft-teams",
+        "sharepoint"
+      ],
+      "mcpServers": [],
+      "secrets": [
+        "MICROSOFT_GRAPH_TOKEN",
+        "TEAMS_TEAM_ID",
+        "TEAMS_CHANNEL_ID",
+        "SHAREPOINT_SITE_ID",
+        "SHAREPOINT_LIST_ID"
+      ],
+      "agents": [],
+      "steps": 7,
+      "path": "templates/entra-id-dormant-admin-account-review"
+    },
+    {
+      "id": "entra-id-mfa-fraud-login-alert-teams",
+      "title": "Entra ID MFA fraud and suspicious login alert",
+      "summary": "Query Microsoft Graph for MFA fraud and risky sign-ins, summarize in code, post Teams Adaptive Card, waitForInput, then optional Outlook manager notify.",
+      "category": "security",
+      "tags": [
+        "entra-id",
+        "microsoft-teams",
+        "outlook",
+        "mfa",
+        "security",
+        "approval",
+        "llm"
+      ],
+      "difficulty": "advanced",
+      "trigger": "Manual run (attach a schedule in Studio)",
+      "integrations": [
+        "entra-id",
+        "microsoft-teams",
+        "outlook"
+      ],
+      "mcpServers": [],
+      "secrets": [
+        "MICROSOFT_GRAPH_TOKEN",
+        "TEAMS_TEAM_ID",
+        "TEAMS_CHANNEL_ID"
+      ],
+      "agents": [
+        "mfa-fraud-brief-writer"
+      ],
+      "steps": 6,
+      "path": "templates/entra-id-mfa-fraud-login-alert-teams"
+    },
+    {
+      "id": "entra-id-oauth-app-consent-audit",
+      "title": "Entra ID OAuth app consent audit",
+      "summary": "Audit live Microsoft Entra OAuth2 permission grants, flag risky scopes and stale consent, wait for approval, revoke approved grants, and notify Slack plus Teams.",
+      "category": "security",
+      "tags": [
+        "entra-id",
+        "oauth",
+        "consent",
+        "slack",
+        "microsoft-teams",
+        "security",
+        "approval"
+      ],
+      "difficulty": "advanced",
+      "trigger": "Manual run with Slack channel",
+      "integrations": [
+        "entra-id",
+        "slack_bot",
+        "microsoft-teams"
+      ],
+      "mcpServers": [],
+      "secrets": [
+        "MICROSOFT_GRAPH_TOKEN",
+        "TEAMS_TEAM_ID",
+        "TEAMS_CHANNEL_ID"
+      ],
+      "agents": [
+        "oauth-consent-risk-writer"
+      ],
+      "steps": 6,
+      "path": "templates/entra-id-oauth-app-consent-audit"
+    },
+    {
       "id": "entra-id-offboarding-access-revocation",
       "title": "Microsoft Entra ID Offboarding Access Revocation",
       "summary": "Disable Microsoft Entra ID sign-in, revoke sessions, remove groups, approve before delete, then notify the manager in Outlook and post evidence to Microsoft Teams.",
@@ -403,6 +530,36 @@
       "path": "templates/generic-webhook-relay"
     },
     {
+      "id": "github-critical-dependabot-to-jira",
+      "title": "GitHub critical Dependabot alerts to Jira",
+      "summary": "Collect open GitHub Dependabot alerts, filter critical and high in code, post Slack, wait for approval, then create Jira remediation tickets for approved critical alerts.",
+      "category": "security",
+      "tags": [
+        "github",
+        "dependabot",
+        "jira",
+        "slack",
+        "security",
+        "approval"
+      ],
+      "difficulty": "intermediate",
+      "trigger": "Manual run with GitHub repos and Jira project",
+      "integrations": [
+        "github",
+        "slack_bot",
+        "jira"
+      ],
+      "mcpServers": [],
+      "secrets": [
+        "JIRA_BASE_URL",
+        "JIRA_EMAIL",
+        "JIRA_API_TOKEN"
+      ],
+      "agents": [],
+      "steps": 5,
+      "path": "templates/github-critical-dependabot-to-jira"
+    },
+    {
       "id": "github-issue-triage",
       "title": "GitHub Issue Triage",
       "summary": "Label every newly opened GitHub issue with an LLM through a signed webhook.",
@@ -429,6 +586,36 @@
       ],
       "steps": 2,
       "path": "templates/github-issue-triage"
+    },
+    {
+      "id": "github-secret-scanning-alert-jira-slack",
+      "title": "GitHub secret scanning alert to Jira and Slack",
+      "summary": "Collect open GitHub secret scanning alerts, summarize types in code, post Slack, waitForInput, then create Jira issues when approved. Never logs secret values.",
+      "category": "security",
+      "tags": [
+        "github",
+        "slack",
+        "jira",
+        "secret-scanning",
+        "security",
+        "approval"
+      ],
+      "difficulty": "intermediate",
+      "trigger": "Manual run (attach a schedule in Studio)",
+      "integrations": [
+        "github",
+        "slack_bot",
+        "jira"
+      ],
+      "mcpServers": [],
+      "secrets": [
+        "JIRA_BASE_URL",
+        "JIRA_EMAIL",
+        "JIRA_API_TOKEN"
+      ],
+      "agents": [],
+      "steps": 5,
+      "path": "templates/github-secret-scanning-alert-jira-slack"
     },
     {
       "id": "github-security-alerts-weekly-digest",
@@ -461,6 +648,33 @@
       ],
       "steps": 5,
       "path": "templates/github-security-alerts-weekly-digest"
+    },
+    {
+      "id": "gmail-phishing-report-triage-slack",
+      "title": "Gmail phishing report triage to Slack",
+      "summary": "Pull Gmail phishing reports, score headers and URLs in code, AI drafts triage, Slack alert, waitForInput, then reply to reporters via Gmail.",
+      "category": "security",
+      "tags": [
+        "gmail",
+        "slack",
+        "phishing",
+        "security",
+        "approval",
+        "llm"
+      ],
+      "difficulty": "intermediate",
+      "trigger": "Manual run (attach a mailbox schedule in Studio)",
+      "integrations": [
+        "gmail",
+        "slack_bot"
+      ],
+      "mcpServers": [],
+      "secrets": [],
+      "agents": [
+        "phishing-triage-analyst"
+      ],
+      "steps": 6,
+      "path": "templates/gmail-phishing-report-triage-slack"
     },
     {
       "id": "help-centre-audit",
@@ -632,6 +846,34 @@
       "path": "templates/hubspot-meeting-follow-up-outlook"
     },
     {
+      "id": "hubspot-signup-abuse-alert-slack",
+      "title": "HubSpot signup abuse alert to Slack",
+      "summary": "Score HubSpot signups for bot abuse in code, explain the score with AI, alert Slack on high risk, and gate HubSpot writeback behind human approval.",
+      "category": "security",
+      "tags": [
+        "hubspot",
+        "slack",
+        "security",
+        "abuse",
+        "signup",
+        "approval",
+        "llm"
+      ],
+      "difficulty": "intermediate",
+      "trigger": "Manual run (or attach a HubSpot webhook for form submissions)",
+      "integrations": [
+        "hubspot",
+        "slack_bot"
+      ],
+      "mcpServers": [],
+      "secrets": [],
+      "agents": [
+        "abuse-score-explainer"
+      ],
+      "steps": 6,
+      "path": "templates/hubspot-signup-abuse-alert-slack"
+    },
+    {
       "id": "hubspot-weekly-pipeline-excel-teams-report",
       "title": "HubSpot weekly pipeline report in Excel and Teams",
       "summary": "Pull HubSpot pipeline weekly, compute stage metrics in code, write them to Excel via Microsoft Graph, AI narrative only, then post to Microsoft Teams.",
@@ -748,6 +990,42 @@
       ],
       "steps": 5,
       "path": "templates/intercom-conversation-triage"
+    },
+    {
+      "id": "iso-27001-evidence-collection",
+      "title": "ISO 27001 evidence collection",
+      "summary": "Collect GitHub and cloud evidence for ISO 27001 Annex A controls, draft AI summaries, post Slack, and optionally log rows to a SharePoint evidence list.",
+      "category": "security",
+      "tags": [
+        "iso-27001",
+        "github",
+        "slack",
+        "sharepoint",
+        "security",
+        "compliance",
+        "llm",
+        "http"
+      ],
+      "difficulty": "intermediate",
+      "trigger": "Manual run (attach a quarterly schedule in Studio)",
+      "integrations": [
+        "github",
+        "slack_bot",
+        "sharepoint"
+      ],
+      "mcpServers": [],
+      "secrets": [
+        "CLOUD_EVIDENCE_API_URL",
+        "CLOUD_EVIDENCE_API_TOKEN",
+        "MICROSOFT_GRAPH_TOKEN",
+        "SHAREPOINT_SITE_ID",
+        "SHAREPOINT_LIST_ID"
+      ],
+      "agents": [
+        "iso-control-summary-writer"
+      ],
+      "steps": 5,
+      "path": "templates/iso-27001-evidence-collection"
     },
     {
       "id": "l1-ticket-triage",
@@ -1010,6 +1288,33 @@
       ],
       "steps": 5,
       "path": "templates/onedrive-contract-to-salesforce"
+    },
+    {
+      "id": "outlook-phishing-report-triage-slack",
+      "title": "Outlook phishing report triage to Slack",
+      "summary": "Pull Outlook phishing reports, score headers and URLs in code, AI drafts triage, Slack alert, waitForInput, then reply to reporters via Outlook.",
+      "category": "security",
+      "tags": [
+        "outlook",
+        "slack",
+        "phishing",
+        "security",
+        "approval",
+        "llm"
+      ],
+      "difficulty": "intermediate",
+      "trigger": "Manual run (attach a mailbox schedule in Studio)",
+      "integrations": [
+        "outlook",
+        "slack_bot"
+      ],
+      "mcpServers": [],
+      "secrets": [],
+      "agents": [
+        "phishing-triage-analyst"
+      ],
+      "steps": 6,
+      "path": "templates/outlook-phishing-report-triage-slack"
     },
     {
       "id": "outlook-salesforce-weekly-pipeline-digest",
@@ -1802,6 +2107,40 @@
       "agents": [],
       "steps": 3,
       "path": "templates/tls-certificate-expiry-crypto-watch"
+    },
+    {
+      "id": "vendor-breach-response-slack-jira",
+      "title": "Vendor breach response to Slack and Jira",
+      "summary": "Take a manual vendor breach report, optionally look up HubSpot contacts, draft an internal response brief, alert Slack, wait for approval, and create a Jira incident ticket.",
+      "category": "security",
+      "tags": [
+        "vendor",
+        "breach",
+        "incident",
+        "hubspot",
+        "slack",
+        "jira",
+        "security",
+        "approval"
+      ],
+      "difficulty": "intermediate",
+      "trigger": "Manual run with vendor breach details",
+      "integrations": [
+        "hubspot",
+        "slack_bot",
+        "jira"
+      ],
+      "mcpServers": [],
+      "secrets": [
+        "JIRA_BASE_URL",
+        "JIRA_EMAIL",
+        "JIRA_API_TOKEN"
+      ],
+      "agents": [
+        "vendor-breach-response-writer"
+      ],
+      "steps": 6,
+      "path": "templates/vendor-breach-response-slack-jira"
     },
     {
       "id": "website-outage-response",

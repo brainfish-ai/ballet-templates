@@ -1,0 +1,70 @@
+{
+  "id": "github-critical-dependabot-to-jira",
+  "title": "GitHub critical Dependabot alerts to Jira",
+  "summary": "Collect open GitHub Dependabot alerts, filter critical and high in code, post Slack, wait for approval, then create Jira remediation tickets for approved critical alerts.",
+  "category": "security",
+  "tags": ["github", "dependabot", "jira", "slack", "security", "approval"],
+  "difficulty": "intermediate",
+  "trigger": "Manual run with GitHub repos and Jira project",
+  "integrations": ["github", "slack_bot", "jira"],
+  "primaryKeyword": "github dependabot critical alert jira",
+  "seoTitle": "Create Jira tickets from critical GitHub Dependabot alerts",
+  "metaDescription": "Ballet collects open GitHub Dependabot alerts, filters critical and high severity in code, posts a Slack digest, waits for security approval, and creates Jira issues for approved critical alerts.",
+  "answer": "This automation collects open Dependabot alerts for each owner/repo through the GitHub connector, filters critical and high severities in deterministic code, posts a Slack digest, waits for security approval with approved_alert_keys, then creates Jira issues via REST API for approved critical alerts (optionally grouped by repo).",
+  "faq": [
+    {
+      "q": "How do I open Jira tickets for critical GitHub Dependabot alerts?",
+      "a": "Connect GitHub and Slack Bot, store JIRA_BASE_URL, JIRA_EMAIL, and JIRA_API_TOKEN, run with github_repos, slack_channel, and jira_project_key, then approve alert keys in Studio before Jira issues are created."
+    },
+    {
+      "q": "How is this different from the weekly GitHub security digest?",
+      "a": "github-security-alerts-weekly-digest is a read-only weekly Slack summary. This automation adds human approval and creates Jira remediation tickets for approved critical Dependabot alerts."
+    },
+    {
+      "q": "Does AI decide which alerts are critical?",
+      "a": "No. filter_critical maps GitHub advisory severity in code. Only approved critical alert keys become Jira issues."
+    },
+    {
+      "q": "Can I create one Jira issue per repository?",
+      "a": "Yes. Set group_by_repo to true to group all approved critical alerts on a repo into a single Jira issue."
+    },
+    {
+      "q": "Are high severity alerts ticketed automatically?",
+      "a": "No. approve_tickets lists high alerts for context. Only approved_alert_keys from the critical list are ticketed unless you edit the approval step."
+    }
+  ],
+  "sampleOutput": "3 repos scanned, 5 critical alerts, Slack digest posted, 3 alert keys approved, Jira SEC-142 SEC-143 SEC-144 created with approver notes.",
+  "setupMinutes": 20,
+  "whatYouNeed": "GitHub and Slack Bot integrations, Jira Cloud API token, secrets JIRA_BASE_URL, JIRA_EMAIL, JIRA_API_TOKEN, plus github_repos and jira_project_key inputs",
+  "failureHandling": "If GitHub, Slack, or Jira fails, the error appears in run history. Jira issues are not created until approved_alert_keys is returned from approve_tickets.",
+  "nativeVsTemplate": "If GitHub Advanced Security already routes Dependabot to your ITSM through native integrations, use that. Use this template when you want a Slack digest plus explicit human approval before Jira tickets are created.",
+  "related": ["github-security-alerts-weekly-digest", "github-secret-scanning-alert-jira-slack", "soc2-evidence-collection"],
+  "secrets": [
+    {
+      "name": "JIRA_BASE_URL",
+      "description": "Jira Cloud base URL, for example https://your-domain.atlassian.net"
+    },
+    {
+      "name": "JIRA_EMAIL",
+      "description": "Email for Jira REST API basic authentication"
+    },
+    {
+      "name": "JIRA_API_TOKEN",
+      "description": "Jira API token for REST issue creation"
+    }
+  ],
+  "setup": [
+    "Connect GitHub and Slack Bot in Ballet.",
+    "Create a Jira API token and store JIRA_BASE_URL, JIRA_EMAIL, and JIRA_API_TOKEN as secrets.",
+    "Run the automation with github_repos, slack_channel, and jira_project_key.",
+    "Review the Slack digest, then approve approved_alert_keys in Studio.",
+    "Confirm Jira issues and audit notes in run history."
+  ],
+  "notes": [
+    "Severity filtering is deterministic in steps/filter_critical.ts.",
+    "Approval uses metaphor.waitForInput before any Jira write.",
+    "GitHub uses metaphor.integration; Jira uses Custom HTTP with API token secrets.",
+    "High alerts are listed for reviewer context but are not ticketed by default."
+  ],
+  "lastValidated": null
+}

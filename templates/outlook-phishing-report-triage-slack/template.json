@@ -1,0 +1,53 @@
+{
+  "id": "outlook-phishing-report-triage-slack",
+  "title": "Outlook phishing report triage to Slack",
+  "summary": "Pull Outlook phishing reports, score headers and URLs in code, AI drafts triage, Slack alert, waitForInput, then reply to reporters via Outlook.",
+  "category": "security",
+  "tags": ["outlook", "slack", "phishing", "security", "approval", "llm"],
+  "difficulty": "intermediate",
+  "trigger": "Manual run (attach a mailbox schedule in Studio)",
+  "integrations": ["outlook", "slack_bot"],
+  "primaryKeyword": "outlook phishing report triage slack",
+  "seoTitle": "Triage Outlook phishing reports with Slack alerts",
+  "metaDescription": "Ballet pulls reported phishing mail from Outlook, scores URLs and headers in code, drafts an AI verdict, posts Slack, waits for approval, then emails reporters.",
+  "answer": "This automation searches an Outlook mailbox for phishing reports, scores indicators deterministically in code, asks an AI agent for a triage verdict only, posts details to Slack, parks on metaphor.waitForInput before any reporter email, then sends replies through Outlook and records outcomes in run history.",
+  "faq": [
+    {
+      "q": "How do I triage Outlook phishing reports into Slack?",
+      "a": "Connect Outlook and Slack Bot, run with slack_channel and an optional search_query. Ballet finds reports, scores them, posts Slack, waits for your approval, then sends Outlook replies."
+    },
+    {
+      "q": "Does AI decide whether mail is phishing?",
+      "a": "Risk scores come from deterministic code in score_indicators. The phishing-triage-analyst agent only drafts narrative verdict and reply text from those scores."
+    },
+    {
+      "q": "Can reporters get email without approval?",
+      "a": "No. approve_reply uses metaphor.waitForInput. reply_reporter runs only when approved is true."
+    },
+    {
+      "q": "Which Outlook actions does this use?",
+      "a": "messages.find to list reports, messages.get for full content when needed, and messages.send for approved reporter replies."
+    }
+  ],
+  "sampleOutput": "Slack #security: 3 Outlook phishing reports scored (2 high). Verdict draft recommends quarantine on two messages. After approval, Outlook thank-you replies sent to two reporters; one held for manual review.",
+  "setupMinutes": 20,
+  "whatYouNeed": "Outlook and Slack Bot connected in Ballet, a phishing report mailbox or search query, and a Slack security channel",
+  "failureHandling": "If Outlook or Slack fails, the error appears in run history and later steps stop. Reporter emails are never sent without an approved waitForInput reply.",
+  "nativeVsTemplate": "If your SEG or Microsoft Defender already auto-triages reported mail, use that. Use this template when you want visible scoring in code, Slack alerting, and human approval before Outlook replies.",
+  "related": ["shadow-ai-approved-tools-review", "website-outage-response", "github-security-alerts-weekly-digest"],
+  "secrets": [],
+  "setup": [
+    "Connect the Outlook and Slack Bot integrations in Ballet once.",
+    "Invite the Slack bot to your security channel.",
+    "Configure mailbox_user or search_query to match how employees report phishing.",
+    "Run with slack_channel and review the Slack alert plus Studio approval step.",
+    "Confirm Outlook replies and the run audit log after approval."
+  ],
+  "notes": [
+    "Indicator scoring is deterministic code so auditors can replay the same logic.",
+    "Do not paste live credentials or message bodies with secrets into Slack.",
+    "Sponsor approval uses metaphor.waitForInput. Do not add sleep loops or polling hacks.",
+    "Attach a schedule in Studio if reports should be polled on a cadence."
+  ],
+  "lastValidated": null
+}

@@ -1,0 +1,104 @@
+apiVersion: metaphor.run/v1
+kind: Playbook
+metadata:
+  id: entra-id-dormant-admin-account-review
+  name: Entra ID dormant admin account review
+  description: List privileged directory role assignments, flag dormant or disabled admins, collect security approval, remove approved role assignments only, and post Teams plus SharePoint audit records.
+spec:
+  trigger:
+    type: manual
+  inputSchema:
+    type: object
+    properties:
+      stale_days:
+        type: number
+        description: Admins with lastSignInDateTime older than this many days are dormant (default 90)
+      max_admins:
+        type: number
+        description: Maximum admin assignments to include in one review packet (default 50)
+    required: []
+  steps:
+    - id: list_admin_roles
+      type: code
+      language: typescript
+      codeFile: steps/list_admin_roles.ts
+      description: List Microsoft Entra directory role definitions and active role assignments via Graph.
+      friendlyMessage: Listing admin role assignments
+      input:
+        max_admins: "{{ flow.input.max_admins }}"
+      output:
+        variable: result
+        format: json
+    - id: flag_dormant_admins
+      type: code
+      language: typescript
+      codeFile: steps/flag_dormant_admins.ts
+      description: Join assignments with user signInActivity and flag disabled or dormant privileged accounts.
+      friendlyMessage: Flagging dormant admins
+      input:
+        roles: "{{ steps.list_admin_roles.output.roles }}"
+        assignments: "{{ steps.list_admin_roles.output.assignments }}"
+        stale_days: "{{ flow.input.stale_days }}"
+        max_admins: "{{ flow.input.max_admins }}"
+      output:
+        variable: result
+        format: json
+    - id: build_review_packet
+      type: code
+      language: typescript
+      codeFile: steps/build_review_packet.ts
+      description: Build a deterministic security review packet for dormant privileged accounts.
+      friendlyMessage: Building review packet
+      input:
+        admins: "{{ steps.flag_dormant_admins.output.admins }}"
+        threshold: "{{ steps.flag_dormant_admins.output.threshold }}"
+      output:
+        variable: result
+        format: json
+    - id: security_approval
+      type: code
+      language: typescript
+      codeFile: steps/security_approval.ts
+      description: Collect security approval for each dormant admin role assignment with waitForInput.
+      friendlyMessage: Waiting for security approval
+      input:
+        packet: "{{ steps.build_review_packet.output.packet }}"
+      output:
+        variable: result
+        format: json
+    - id: remove_approved_roles
+      type: code
+      language: typescript
+      codeFile: steps/remove_approved_roles.ts
+      description: Remove only the directory role assignments approved by security (never delete user accounts).
+      friendlyMessage: Removing approved role assignments
+      input:
+        decisions: "{{ steps.security_approval.output.decisions }}"
+      output:
+        variable: result
+        format: json
+    - id: post_teams_audit
+      type: code
+      language: typescript
+      codeFile: steps/post_teams_audit.ts
+      description: Post a Microsoft Teams Adaptive Card summarizing dormant admin review decisions.
+      friendlyMessage: Posting Teams audit
+      input:
+        packet: "{{ steps.build_review_packet.output.packet }}"
+        decisions: "{{ steps.security_approval.output.decisions }}"
+        removals: "{{ steps.remove_approved_roles.output.removals }}"
+      output:
+        variable: result
+        format: json
+    - id: log_sharepoint_audit
+      type: code
+      language: typescript
+      codeFile: steps/log_sharepoint_audit.ts
+      description: Append dormant admin review audit rows to a Microsoft SharePoint list.
+      friendlyMessage: Logging SharePoint audit
+      input:
+        decisions: "{{ steps.security_approval.output.decisions }}"
+        removals: "{{ steps.remove_approved_roles.output.removals }}"
+      output:
+        variable: result
+        format: json

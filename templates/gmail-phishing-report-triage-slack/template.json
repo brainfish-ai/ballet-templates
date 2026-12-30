@@ -1,0 +1,53 @@
+{
+  "id": "gmail-phishing-report-triage-slack",
+  "title": "Gmail phishing report triage to Slack",
+  "summary": "Pull Gmail phishing reports, score headers and URLs in code, AI drafts triage, Slack alert, waitForInput, then reply to reporters via Gmail.",
+  "category": "security",
+  "tags": ["gmail", "slack", "phishing", "security", "approval", "llm"],
+  "difficulty": "intermediate",
+  "trigger": "Manual run (attach a mailbox schedule in Studio)",
+  "integrations": ["gmail", "slack_bot"],
+  "primaryKeyword": "gmail phishing report triage slack",
+  "seoTitle": "Triage Gmail phishing reports with Slack alerts",
+  "metaDescription": "Ballet pulls reported phishing mail from Gmail, scores URLs and headers in code, drafts an AI verdict, posts Slack, waits for approval, then emails reporters.",
+  "answer": "This automation searches Gmail for phishing reports, scores indicators deterministically in code, asks an AI agent for a triage verdict only, posts details to Slack, parks on metaphor.waitForInput before any reporter email, then sends replies through Gmail and records outcomes in run history.",
+  "faq": [
+    {
+      "q": "How do I triage Gmail phishing reports into Slack?",
+      "a": "Connect Gmail and Slack Bot, run with slack_channel and an optional search_query. Ballet finds reports, scores them, posts Slack, waits for your approval, then sends Gmail replies."
+    },
+    {
+      "q": "Does AI decide whether mail is phishing?",
+      "a": "Risk scores come from deterministic code in score_indicators. The phishing-triage-analyst agent only drafts narrative verdict and reply text from those scores."
+    },
+    {
+      "q": "Can reporters get email without approval?",
+      "a": "No. approve_reply uses metaphor.waitForInput. reply_reporter runs only when approved is true."
+    },
+    {
+      "q": "Which Gmail actions does this use?",
+      "a": "messages.find to list reports, messages.get for full content, and messages.send for approved reporter replies."
+    }
+  ],
+  "sampleOutput": "Slack #security: 2 Gmail phishing reports scored (1 high). After approval, Gmail thank-you replies sent to two reporters.",
+  "setupMinutes": 20,
+  "whatYouNeed": "Gmail and Slack Bot connected in Ballet, a phishing report search query, and a Slack security channel",
+  "failureHandling": "If Gmail or Slack fails, the error appears in run history and later steps stop. Reporter emails are never sent without an approved waitForInput reply.",
+  "nativeVsTemplate": "If Google Workspace already auto-triages reported mail, use that. Use this template when you want visible scoring in code, Slack alerting, and human approval before Gmail replies.",
+  "related": ["outlook-phishing-report-triage-slack", "shadow-ai-approved-tools-review"],
+  "secrets": [],
+  "setup": [
+    "Connect the Gmail and Slack Bot integrations in Ballet once.",
+    "Invite the Slack bot to your security channel.",
+    "Set search_query to match how employees report phishing in Gmail.",
+    "Run with slack_channel and review the Slack alert plus Studio approval step.",
+    "Confirm Gmail replies and the run audit log after approval."
+  ],
+  "notes": [
+    "Indicator scoring is deterministic code so auditors can replay the same logic.",
+    "Do not paste live credentials or message bodies with secrets into Slack.",
+    "Approval uses metaphor.waitForInput. Do not add sleep loops or polling hacks.",
+    "Pair with outlook-phishing-report-triage-slack if reports land in multiple mailboxes."
+  ],
+  "lastValidated": null
+}

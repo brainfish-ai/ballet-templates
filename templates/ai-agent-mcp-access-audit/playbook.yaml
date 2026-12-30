@@ -1,0 +1,97 @@
+apiVersion: metaphor.run/v1
+kind: Playbook
+metadata:
+  id: ai-agent-mcp-access-audit
+  name: AI agent and MCP access audit
+  description: Audit live AI agents and MCP connections against an allowlist, wait for approval, then notify Slack and Outlook with an audit log.
+spec:
+  trigger:
+    type: manual
+  inputSchema:
+    type: object
+    properties:
+      inventory:
+        description: JSON array or string listing connected agents, MCP servers, and OAuth apps
+      slack_channel:
+        type: string
+        description: Slack channel for audit summary
+      security_email:
+        type: string
+        description: Outlook recipient for the formal audit log email
+      audit_label:
+        type: string
+        description: Optional label for this audit cycle
+    required:
+      - inventory
+      - slack_channel
+      - security_email
+  steps:
+    - id: normalize_inventory
+      type: code
+      language: typescript
+      codeFile: steps/normalize_inventory.ts
+      description: Parse pasted or JSON inventory of AI agents, MCP servers, and OAuth apps.
+      friendlyMessage: Normalizing inventory
+      input:
+        inventory: "{{ flow.input.inventory }}"
+        audit_label: "{{ flow.input.audit_label }}"
+      output:
+        variable: result
+        format: json
+    - id: check_allowlist
+      type: code
+      language: typescript
+      codeFile: steps/check_allowlist.ts
+      description: Compare inventory to APPROVED_AGENTS and flag unapproved or over-scoped connections.
+      friendlyMessage: Checking allowlist
+      input:
+        inventory: "{{ steps.normalize_inventory.output.inventory }}"
+      output:
+        variable: result
+        format: json
+      routing:
+        hints:
+          - target: draft_remediation
+          - target: approve_findings
+    - id: draft_remediation
+      type: code
+      language: typescript
+      codeFile: steps/draft_remediation.ts
+      description: Draft AI remediation notes from deterministic findings without changing connections.
+      friendlyMessage: Drafting remediation notes
+      input:
+        inventory: "{{ steps.normalize_inventory.output.inventory }}"
+        findings: "{{ steps.check_allowlist.output.findings }}"
+      output:
+        variable: result
+        format: json
+    - id: approve_findings
+      type: code
+      language: typescript
+      codeFile: steps/approve_findings.ts
+      description: Wait for Security approval before sending Slack and Outlook audit notifications.
+      friendlyMessage: Waiting for audit approval
+      input:
+        inventory: "{{ steps.normalize_inventory.output.inventory }}"
+        findings: "{{ steps.check_allowlist.output.findings }}"
+        remediation: "{{ steps.draft_remediation.output.remediation }}"
+      output:
+        variable: result
+        format: json
+    - id: send_audit
+      type: code
+      language: typescript
+      codeFile: steps/send_audit.ts
+      description: Send Slack and Outlook audit notifications and record the audit log in the run result.
+      friendlyMessage: Sending audit notifications
+      input:
+        inventory: "{{ steps.normalize_inventory.output.inventory }}"
+        findings: "{{ steps.check_allowlist.output.findings }}"
+        remediation: "{{ steps.draft_remediation.output.remediation }}"
+        approval: "{{ steps.approve_findings.output.approval }}"
+        slack_channel: "{{ flow.input.slack_channel }}"
+        security_email: "{{ flow.input.security_email }}"
+        audit_label: "{{ flow.input.audit_label }}"
+      output:
+        variable: result
+        format: json

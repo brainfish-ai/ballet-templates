@@ -1,0 +1,70 @@
+{
+  "id": "vendor-breach-response-slack-jira",
+  "title": "Vendor breach response to Slack and Jira",
+  "summary": "Take a manual vendor breach report, optionally look up HubSpot contacts, draft an internal response brief, alert Slack, wait for approval, and create a Jira incident ticket.",
+  "category": "security",
+  "tags": ["vendor", "breach", "incident", "hubspot", "slack", "jira", "security", "approval"],
+  "difficulty": "intermediate",
+  "trigger": "Manual run with vendor breach details",
+  "integrations": ["hubspot", "slack_bot", "jira"],
+  "primaryKeyword": "vendor third party breach response automation",
+  "seoTitle": "Respond to vendor breaches with Slack alerts and Jira incidents",
+  "metaDescription": "Ballet normalizes a third-party breach report, optionally looks up HubSpot vendor contacts, drafts an AI internal response brief, posts Slack, waits for approval, and creates a Jira incident ticket.",
+  "answer": "This automation accepts vendor_name, breach_summary, and affected_systems, optionally looks up HubSpot companies by vendor_domain with soft-fail, drafts an internal response brief with an AI agent, posts a Slack security alert, waits for incident commander approval, then creates a Jira incident via REST API with the brief and notes in the description.",
+  "faq": [
+    {
+      "q": "How do I run a vendor third-party breach response workflow?",
+      "a": "Connect HubSpot and Slack Bot, store Jira API secrets, run with vendor_name, breach_summary, affected_systems, slack_channel, and jira_project_key, then approve the Jira ticket in Studio."
+    },
+    {
+      "q": "What if HubSpot does not have the vendor?",
+      "a": "lookup_vendor soft-fails when the domain is missing or HubSpot search errors. The automation continues with the manual incident fields only."
+    },
+    {
+      "q": "Can a Jira incident be created without approval?",
+      "a": "No. create_jira runs only when approve_ticket returns approved true."
+    },
+    {
+      "q": "How is this different from website outage response?",
+      "a": "Website outage response focuses on first-party availability incidents. This automation targets third-party vendor breach notices and procurement context."
+    },
+    {
+      "q": "Does the AI brief replace legal or PR review?",
+      "a": "No. draft_response produces an internal draft only. Approvers should validate facts before external communications."
+    }
+  ],
+  "sampleOutput": "Slack #security alerted for Acme SaaS breach, HubSpot vendor found, internal brief drafted, approver notes captured, Jira INC-77 created with full brief in the description.",
+  "setupMinutes": 20,
+  "whatYouNeed": "HubSpot and Slack Bot integrations, Jira Cloud API token, secrets JIRA_BASE_URL, JIRA_EMAIL, JIRA_API_TOKEN, plus vendor breach inputs and jira_project_key",
+  "failureHandling": "HubSpot lookup errors are recorded but do not stop the run. Slack or Jira failures appear in run history. Jira is not created without approval.",
+  "nativeVsTemplate": "If your GRC or TPRM platform already tracks vendor breaches end to end, use that. Use this template when you want a fast Slack plus Jira incident path with optional CRM context and human approval.",
+  "related": ["website-outage-response", "soc2-evidence-collection", "shadow-ai-approved-tools-review"],
+  "secrets": [
+    {
+      "name": "JIRA_BASE_URL",
+      "description": "Jira Cloud base URL, for example https://your-domain.atlassian.net"
+    },
+    {
+      "name": "JIRA_EMAIL",
+      "description": "Email for Jira REST API basic authentication"
+    },
+    {
+      "name": "JIRA_API_TOKEN",
+      "description": "Jira API token for REST issue creation"
+    }
+  ],
+  "setup": [
+    "Connect HubSpot and Slack Bot in Ballet.",
+    "Create a Jira API token and store JIRA_BASE_URL, JIRA_EMAIL, and JIRA_API_TOKEN as secrets.",
+    "Run the automation when a vendor breach notice arrives with vendor_name, breach_summary, and affected_systems.",
+    "Optional: pass vendor_domain to enrich contacts from HubSpot.",
+    "Approve the Jira incident in Studio and confirm Slack and Jira audit output."
+  ],
+  "notes": [
+    "HubSpot lookup is optional and soft-fails so incidents still run without CRM data.",
+    "Approval uses metaphor.waitForInput before any Jira write.",
+    "Slack uses metaphor.integration; Jira uses Custom HTTP with API token secrets.",
+    "AI drafts are internal only and require human approval before ticketing."
+  ],
+  "lastValidated": null
+}
