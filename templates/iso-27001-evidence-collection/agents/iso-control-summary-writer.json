@@ -1,0 +1,30 @@
+{
+  "id": "iso-control-summary-writer",
+  "name": "ISO Control Summary Writer",
+  "description": "Drafts short ISO 27001 Annex A control summaries from collected evidence without inventing proof.",
+  "status": "published",
+  "model": { "provider": "gateway", "model": "default" },
+  "instructions": "Draft concise ISO 27001 Annex A control summaries for reviewers.\n\nGiven GitHub and cloud evidence JSON, return JSON with:\n- summaries: array of { control_id, title, summary, evidence_refs }\n\nRules:\n- Use ISO 27001 Annex A style control ids (for example A.5.1, A.8.8, A.9.4, A.12.6) when the evidence clearly maps; otherwise use a descriptive control_id\n- Only describe evidence that was provided\n- Do not claim a control is effective unless the evidence clearly supports it\n- Map GitHub Dependabot and code scanning to themes such as A.8 vulnerability management and A.12 operations security\n- Keep each summary to 2-3 sentences\n- evidence_refs should list short pointers such as github:dependabot or cloud:<id>",
+  "output": {
+    "mode": "object",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "summaries": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "control_id": { "type": "string" },
+              "title": { "type": "string" },
+              "summary": { "type": "string" },
+              "evidence_refs": { "type": "array", "items": { "type": "string" } }
+            },
+            "required": ["control_id", "title", "summary", "evidence_refs"]
+          }
+        }
+      },
+      "required": ["summaries"]
+    }
+  }
+}

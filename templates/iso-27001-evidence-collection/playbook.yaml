@@ -1,0 +1,96 @@
+apiVersion: metaphor.run/v1
+kind: Playbook
+metadata:
+  id: iso-27001-evidence-collection
+  name: ISO 27001 evidence collection
+  description: Collect GitHub and cloud evidence for ISO 27001 Annex A controls, draft AI summaries, post Slack, and optionally log SharePoint evidence rows. Run history is the audit trail.
+spec:
+  trigger:
+    type: manual
+  inputSchema:
+    type: object
+    properties:
+      slack_channel:
+        type: string
+        description: Slack channel ID or name for the evidence pack
+      quarter_label:
+        type: string
+        description: Optional label for this evidence cycle, for example 2026-Q1
+      github_repos:
+        type: array
+        items:
+          type: string
+        description: Optional list of owner/repo repositories to collect evidence from
+      also_log_sharepoint:
+        type: boolean
+        description: When true, append an evidence summary row to the configured SharePoint list
+    required:
+      - slack_channel
+  steps:
+    - id: collect_github_evidence
+      type: code
+      language: typescript
+      codeFile: steps/collect_github_evidence.ts
+      description: Collect GitHub Dependabot and code scanning evidence for ISO technical controls such as A.8.8 and A.12.6.
+      friendlyMessage: Collecting GitHub evidence
+      input:
+        github_repos: "{{ flow.input.github_repos }}"
+        quarter_label: "{{ flow.input.quarter_label }}"
+      output:
+        variable: result
+        format: json
+    - id: collect_cloud_evidence
+      type: code
+      language: typescript
+      codeFile: steps/collect_cloud_evidence.ts
+      description: Fetch cloud control evidence from the configured Custom HTTP evidence API for Annex A themes.
+      friendlyMessage: Collecting cloud evidence
+      input:
+        quarter_label: "{{ flow.input.quarter_label }}"
+      output:
+        variable: result
+        format: json
+    - id: draft_control_summaries
+      type: code
+      language: typescript
+      codeFile: steps/draft_control_summaries.ts
+      description: Draft ISO 27001 Annex A control summaries from collected evidence without changing systems.
+      friendlyMessage: Drafting Annex A summaries
+      input:
+        github: "{{ steps.collect_github_evidence.output.evidence }}"
+        cloud: "{{ steps.collect_cloud_evidence.output.evidence }}"
+        quarter_label: "{{ flow.input.quarter_label }}"
+      output:
+        variable: result
+        format: json
+    - id: post_slack_pack
+      type: code
+      language: typescript
+      codeFile: steps/post_slack_pack.ts
+      description: Post the ISO 27001 evidence pack summary to Slack for reviewers.
+      friendlyMessage: Posting Slack evidence pack
+      input:
+        github: "{{ steps.collect_github_evidence.output.evidence }}"
+        cloud: "{{ steps.collect_cloud_evidence.output.evidence }}"
+        summaries: "{{ steps.draft_control_summaries.output.summaries }}"
+        slack_channel: "{{ flow.input.slack_channel }}"
+        quarter_label: "{{ flow.input.quarter_label }}"
+      output:
+        variable: result
+        format: json
+    - id: log_sharepoint_evidence
+      type: code
+      language: typescript
+      codeFile: steps/log_sharepoint_evidence.ts
+      description: Optionally append an evidence collection summary row to the SharePoint evidence list via Microsoft Graph.
+      friendlyMessage: Logging SharePoint evidence row
+      input:
+        github: "{{ steps.collect_github_evidence.output.evidence }}"
+        cloud: "{{ steps.collect_cloud_evidence.output.evidence }}"
+        summaries: "{{ steps.draft_control_summaries.output.summaries }}"
+        slack: "{{ steps.post_slack_pack.output }}"
+        quarter_label: "{{ flow.input.quarter_label }}"
+        also_log_sharepoint: "{{ flow.input.also_log_sharepoint }}"
+      output:
+        variable: result
+        format: json

@@ -1,0 +1,19 @@
+{
+  "id": "abuse-score-explainer",
+  "name": "Abuse Score Explainer",
+  "description": "Explains a deterministic HubSpot signup abuse score for security reviewers without changing the score.",
+  "status": "published",
+  "model": { "provider": "gateway", "model": "default" },
+  "instructions": "You receive a deterministic abuse score object (score, high_risk, signals) and signup fields.\n\nReturn JSON:\n- explanation: 2-4 sentences for security reviewers describing why the score is high or low\n- recommended_action: one of monitor, review, block\n\nRules:\n- Do not change the numeric score or invent signals not listed\n- If high_risk is false, keep the tone calm and note residual risk only if signals exist\n- Do not claim legal outcomes; focus on fraud and bot abuse language",
+  "output": {
+    "mode": "object",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "explanation": { "type": "string" },
+        "recommended_action": { "type": "string", "enum": ["monitor", "review", "block"] }
+      },
+      "required": ["explanation", "recommended_action"]
+    }
+  }
+}

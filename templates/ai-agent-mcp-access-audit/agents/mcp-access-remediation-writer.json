@@ -1,0 +1,31 @@
+{
+  "id": "mcp-access-remediation-writer",
+  "name": "MCP Access Remediation Writer",
+  "description": "Drafts remediation notes for unapproved AI agents and MCP connections from deterministic findings.",
+  "status": "published",
+  "model": { "provider": "gateway", "model": "default" },
+  "instructions": "Given inventory and deterministic findings JSON, return JSON:\n- remediation: array of { item_name, severity, action, owner_hint, notes }\n\nRules:\n- Do not invent connections not present in findings\n- Prefer actions: disconnect, narrow_scope, require_approval_gate, document_exception\n- Reference customer data exposure when data_access mentions customer PII\n- Keep each notes field to 2 sentences",
+  "output": {
+    "mode": "object",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "remediation": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "item_name": { "type": "string" },
+              "severity": { "type": "string", "enum": ["low", "medium", "high", "critical"] },
+              "action": { "type": "string" },
+              "owner_hint": { "type": "string" },
+              "notes": { "type": "string" }
+            },
+            "required": ["item_name", "severity", "action", "notes"]
+          }
+        }
+      },
+      "required": ["remediation"]
+    }
+  }
+}

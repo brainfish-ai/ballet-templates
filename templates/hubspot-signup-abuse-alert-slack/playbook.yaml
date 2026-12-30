@@ -1,0 +1,120 @@
+apiVersion: metaphor.run/v1
+kind: Playbook
+metadata:
+  id: hubspot-signup-abuse-alert-slack
+  name: HubSpot signup abuse alert to Slack
+  description: Score HubSpot signups for abuse in code, explain with AI, alert Slack on high risk, and gate HubSpot writeback behind approval.
+spec:
+  trigger:
+    type: manual
+  inputSchema:
+    type: object
+    properties:
+      submission_id:
+        type: string
+        description: HubSpot form submission ID
+      form_id:
+        type: string
+        description: HubSpot form ID when loading a submission
+      contact_id:
+        type: string
+        description: HubSpot contact ID when not using a form submission
+      list_recent_contacts:
+        type: boolean
+        description: When true and no ids are provided, load the most recently modified contact
+      slack_channel:
+        type: string
+        description: Slack channel for high-risk abuse alerts
+      source_ip:
+        type: string
+        description: Optional signup IP for duplicate-IP scoring
+      request_hubspot_writeback:
+        type: boolean
+        description: When true on high-risk runs, wait for approval then update HubSpot properties
+      high_risk_threshold:
+        type: number
+        description: Optional score threshold (default 70)
+    required:
+      - slack_channel
+  steps:
+    - id: fetch_submission
+      type: code
+      language: typescript
+      codeFile: steps/fetch_submission.ts
+      description: Load HubSpot form submission fields or the target contact for abuse scoring.
+      friendlyMessage: Fetching HubSpot signup
+      input:
+        submission_id: "{{ flow.input.submission_id }}"
+        form_id: "{{ flow.input.form_id }}"
+        contact_id: "{{ flow.input.contact_id }}"
+        list_recent_contacts: "{{ flow.input.list_recent_contacts }}"
+      output:
+        variable: result
+        format: json
+    - id: score_abuse
+      type: code
+      language: typescript
+      codeFile: steps/score_abuse.ts
+      description: Score signup abuse signals deterministically with disposable domains and heuristic rules.
+      friendlyMessage: Scoring abuse signals
+      input:
+        submission: "{{ steps.fetch_submission.output.submission }}"
+        source_ip: "{{ flow.input.source_ip }}"
+        high_risk_threshold: "{{ flow.input.high_risk_threshold }}"
+      output:
+        variable: result
+        format: json
+    - id: explain_score
+      type: code
+      language: typescript
+      codeFile: steps/explain_score.ts
+      description: Use AI to explain the deterministic abuse score without changing the score.
+      friendlyMessage: Explaining abuse score
+      input:
+        submission: "{{ steps.fetch_submission.output.submission }}"
+        score: "{{ steps.score_abuse.output.score }}"
+      output:
+        variable: result
+        format: json
+    - id: post_slack
+      type: code
+      language: typescript
+      codeFile: steps/post_slack.ts
+      description: Post a Slack alert when the signup is high risk.
+      friendlyMessage: Posting Slack abuse alert
+      input:
+        submission: "{{ steps.fetch_submission.output.submission }}"
+        score: "{{ steps.score_abuse.output.score }}"
+        explanation: "{{ steps.explain_score.output.explanation }}"
+        slack_channel: "{{ flow.input.slack_channel }}"
+      output:
+        variable: result
+        format: json
+    - id: approve_action
+      type: code
+      language: typescript
+      codeFile: steps/approve_action.ts
+      description: Wait for Security approval before any HubSpot writeback on high-risk signups.
+      friendlyMessage: Waiting for approval
+      input:
+        submission: "{{ steps.fetch_submission.output.submission }}"
+        score: "{{ steps.score_abuse.output.score }}"
+        explanation: "{{ steps.explain_score.output.explanation }}"
+        request_hubspot_writeback: "{{ flow.input.request_hubspot_writeback }}"
+      output:
+        variable: result
+        format: json
+    - id: update_hubspot
+      type: code
+      language: typescript
+      codeFile: steps/update_hubspot.ts
+      description: Update HubSpot contact abuse properties when approved after a high-risk alert.
+      friendlyMessage: Updating HubSpot contact
+      input:
+        submission: "{{ steps.fetch_submission.output.submission }}"
+        score: "{{ steps.score_abuse.output.score }}"
+        approval: "{{ steps.approve_action.output.approval }}"
+        request_hubspot_writeback: "{{ flow.input.request_hubspot_writeback }}"
+      output:
+        variable: result
+        format: json
