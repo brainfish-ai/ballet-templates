@@ -1,0 +1,78 @@
+{
+  "id": "entra-id-dormant-admin-account-review",
+  "title": "Entra ID dormant admin account review",
+  "summary": "List Entra directory admin role assignments, flag dormant or disabled admins, collect security approval, remove approved role assignments only, then post Teams and SharePoint audit records.",
+  "category": "security",
+  "tags": ["entra-id", "microsoft-teams", "sharepoint", "security", "privileged-access", "approval"],
+  "difficulty": "advanced",
+  "trigger": "Manual run with stale-days threshold",
+  "integrations": ["entra-id", "microsoft-teams", "sharepoint"],
+  "primaryKeyword": "entra id dormant admin accounts review",
+  "seoTitle": "Review and remove dormant Entra ID privileged admin roles",
+  "metaDescription": "Ballet lists Microsoft Entra directory admin role assignments, flags dormant or disabled admins by lastSignInDateTime, waits for security approval, removes approved role assignments only, and writes Teams plus SharePoint audit logs.",
+  "answer": "This automation lists privileged Microsoft Entra directory role assignments through Microsoft Graph, joins each principal with signInActivity, flags admins who are disabled or whose last sign-in is older than stale_days, builds a review packet, waits for security approval, removes only approved role assignments (never user accounts), posts a Microsoft Teams Adaptive Card audit summary, and appends rows to a SharePoint list.",
+  "faq": [
+    {
+      "q": "How do I review dormant Entra ID admin accounts before removing privileged access?",
+      "a": "Store MICROSOFT_GRAPH_TOKEN plus Microsoft Teams and SharePoint secrets, run this automation with stale_days, then approve approved_assignment_ids in Studio before any role removals run."
+    },
+    {
+      "q": "Does this automation delete user accounts?",
+      "a": "No. remove_approved_roles only deletes directory role assignments. User objects stay in Entra ID."
+    },
+    {
+      "q": "How is dormancy calculated for privileged accounts?",
+      "a": "flag_dormant_admins treats an assignment as dormant when the account is disabled, has no lastSignInDateTime, or last sign-in is older than stale_days (default 90)."
+    },
+    {
+      "q": "How is this different from stale guest review or quarterly access review?",
+      "a": "Stale guest review targets guest userType accounts. Quarterly user access review is a broader UAR across systems. This automation focuses only on directory privileged role assignments in Entra ID."
+    },
+    {
+      "q": "What Microsoft Graph permissions are required?",
+      "a": "RoleManagement.Read.Directory and RoleManagement.ReadWrite.Directory for assignments, User.Read.All and AuditLog.Read.All for signInActivity, plus Sites.ReadWrite.All and ChannelMessage.Send for audit output."
+    }
+  ],
+  "sampleOutput": "9 dormant privileged assignments reviewed, 4 role assignments approved and removed, Teams audit posted, SharePoint audit list updated with 9 rows.",
+  "setupMinutes": 30,
+  "whatYouNeed": "Microsoft Graph app with role and user read permissions, audit log read for signInActivity, Teams channel and SharePoint audit list; secrets MICROSOFT_GRAPH_TOKEN, TEAMS_TEAM_ID, TEAMS_CHANNEL_ID, SHAREPOINT_SITE_ID, SHAREPOINT_LIST_ID",
+  "failureHandling": "If Microsoft Graph fails, the error appears in run history and later steps stop. Role assignments are never removed without an approved_assignment_ids reply from security_approval.",
+  "nativeVsTemplate": "If Entra privileged identity management access reviews already cover dormant admins, use that. Use this template when you want a deterministic last-sign-in threshold, native security approval, and Teams plus SharePoint audit output by default.",
+  "related": ["entra-id-stale-guest-review", "quarterly-user-access-review", "entra-id-offboarding-access-revocation"],
+  "secrets": [
+    {
+      "name": "MICROSOFT_GRAPH_TOKEN",
+      "description": "Bearer token for Microsoft Graph with role management, user, audit log, SharePoint, and Teams channel message permissions."
+    },
+    {
+      "name": "TEAMS_TEAM_ID",
+      "description": "Microsoft Teams team ID for the dormant admin review audit channel."
+    },
+    {
+      "name": "TEAMS_CHANNEL_ID",
+      "description": "Microsoft Teams channel ID where the audit Adaptive Card is posted."
+    },
+    {
+      "name": "SHAREPOINT_SITE_ID",
+      "description": "Microsoft SharePoint site ID that hosts the audit list."
+    },
+    {
+      "name": "SHAREPOINT_LIST_ID",
+      "description": "Microsoft SharePoint list ID used to append dormant admin review audit rows."
+    }
+  ],
+  "setup": [
+    "Create an Entra ID app with RoleManagement.Read.Directory, RoleManagement.ReadWrite.Directory, User.Read.All, AuditLog.Read.All, Sites.ReadWrite.All, and ChannelMessage.Send.",
+    "Store MICROSOFT_GRAPH_TOKEN, TEAMS_TEAM_ID, TEAMS_CHANNEL_ID, SHAREPOINT_SITE_ID, and SHAREPOINT_LIST_ID as Ballet secrets.",
+    "Create a SharePoint list with columns AdminUPN, DisplayName, RoleName, LastSignIn, Decision, RoleRemoved, and ReviewedAt.",
+    "Run the automation with stale_days (default 90) and review the packet in Studio.",
+    "Confirm role removals, the Microsoft Teams audit post, and SharePoint list rows."
+  ],
+  "notes": [
+    "signInActivity requires AuditLog.Read.All. Without it, missing lastSignInDateTime is treated as dormant.",
+    "Security approval uses metaphor.waitForInput. Do not add sleep loops or polling hacks.",
+    "All Entra ID, SharePoint, and Microsoft Teams calls in this template use Microsoft Graph Custom HTTP.",
+    "Only directory role assignments are removed; user accounts are never deleted."
+  ],
+  "lastValidated": null
+}

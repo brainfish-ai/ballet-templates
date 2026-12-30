@@ -1,0 +1,97 @@
+apiVersion: metaphor.run/v1
+kind: Playbook
+metadata:
+  id: github-critical-dependabot-to-jira
+  name: GitHub critical Dependabot alerts to Jira
+  description: Collect open Dependabot alerts, filter critical and high severities, post a Slack digest, collect approval, and create Jira issues for approved critical alerts.
+spec:
+  trigger:
+    type: manual
+  inputSchema:
+    type: object
+    properties:
+      github_repos:
+        type: array
+        description: List of owner/repo repositories to scan
+        items:
+          type: string
+      slack_channel:
+        type: string
+        description: Slack channel for the Dependabot digest
+      jira_project_key:
+        type: string
+        description: Jira project key for new remediation issues
+      issue_type:
+        type: string
+        description: Jira issue type name (default Task)
+      group_by_repo:
+        type: boolean
+        description: When true, create one Jira issue per repo with all approved critical alerts grouped
+    required:
+      - github_repos
+      - slack_channel
+      - jira_project_key
+  steps:
+    - id: collect_dependabot
+      type: code
+      language: typescript
+      codeFile: steps/collect_dependabot.ts
+      description: Collect open Dependabot alerts for each GitHub repository.
+      friendlyMessage: Collecting Dependabot alerts
+      input:
+        github_repos: "{{ flow.input.github_repos }}"
+      output:
+        variable: result
+        format: json
+    - id: filter_critical
+      type: code
+      language: typescript
+      codeFile: steps/filter_critical.ts
+      description: Filter critical and high severity Dependabot alerts in deterministic code.
+      friendlyMessage: Filtering critical alerts
+      input:
+        evidence: "{{ steps.collect_dependabot.output.evidence }}"
+      output:
+        variable: result
+        format: json
+    - id: post_slack
+      type: code
+      language: typescript
+      codeFile: steps/post_slack.ts
+      description: Post a Slack digest of critical and high Dependabot alerts before ticket creation.
+      friendlyMessage: Posting Slack digest
+      input:
+        slack_channel: "{{ flow.input.slack_channel }}"
+        evidence: "{{ steps.collect_dependabot.output.evidence }}"
+        filtered: "{{ steps.filter_critical.output.filtered }}"
+      output:
+        variable: result
+        format: json
+    - id: approve_tickets
+      type: code
+      language: typescript
+      codeFile: steps/approve_tickets.ts
+      description: Collect security approval for Jira tickets with waitForInput.
+      friendlyMessage: Waiting for ticket approval
+      input:
+        filtered: "{{ steps.filter_critical.output.filtered }}"
+        jira_project_key: "{{ flow.input.jira_project_key }}"
+        group_by_repo: "{{ flow.input.group_by_repo }}"
+      output:
+        variable: result
+        format: json
+    - id: create_jira_issues
+      type: code
+      language: typescript
+      codeFile: steps/create_jira_issues.ts
+      description: Create approved Jira issues for critical Dependabot alerts via Jira REST API.
+      friendlyMessage: Creating Jira issues
+      input:
+        approval: "{{ steps.approve_tickets.output.approval }}"
+        filtered: "{{ steps.filter_critical.output.filtered }}"
+        jira_project_key: "{{ flow.input.jira_project_key }}"
+        issue_type: "{{ flow.input.issue_type }}"
+        group_by_repo: "{{ flow.input.group_by_repo }}"
+      output:
+        variable: result
+        format: json

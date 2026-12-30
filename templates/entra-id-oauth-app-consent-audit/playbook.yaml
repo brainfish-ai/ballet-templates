@@ -1,0 +1,96 @@
+apiVersion: metaphor.run/v1
+kind: Playbook
+metadata:
+  id: entra-id-oauth-app-consent-audit
+  name: Entra ID OAuth app consent audit
+  description: List OAuth2 permission grants in Microsoft Entra ID, score risky scopes, draft AI risk notes, collect approval, revoke approved grants, and notify Slack plus Teams.
+spec:
+  trigger:
+    type: manual
+  inputSchema:
+    type: object
+    properties:
+      max_grants:
+        type: number
+        description: Maximum OAuth grants to include in one review (default 75)
+      slack_channel:
+        type: string
+        description: Slack channel ID or name for the consent audit summary
+      stale_days:
+        type: number
+        description: Flag grants with consent time older than this many days when known (default 365)
+    required:
+      - slack_channel
+  steps:
+    - id: list_oauth_grants
+      type: code
+      language: typescript
+      codeFile: steps/list_oauth_grants.ts
+      description: List oauth2PermissionGrants and service principals from Microsoft Graph.
+      friendlyMessage: Listing OAuth permission grants
+      input:
+        max_grants: "{{ flow.input.max_grants }}"
+      output:
+        variable: result
+        format: json
+    - id: score_risk
+      type: code
+      language: typescript
+      codeFile: steps/score_risk.ts
+      description: Flag high-risk OAuth scopes, admin consent, and stale grants in deterministic code.
+      friendlyMessage: Scoring OAuth grant risk
+      input:
+        grants: "{{ steps.list_oauth_grants.output.grants }}"
+        principals: "{{ steps.list_oauth_grants.output.principals }}"
+        stale_days: "{{ flow.input.stale_days }}"
+      output:
+        variable: result
+        format: json
+    - id: draft_risk_notes
+      type: code
+      language: typescript
+      codeFile: steps/draft_risk_notes.ts
+      description: Ask an AI agent to draft short risk notes for flagged OAuth grants.
+      friendlyMessage: Drafting risk notes
+      input:
+        scored: "{{ steps.score_risk.output.scored }}"
+        summary: "{{ steps.score_risk.output.summary }}"
+      output:
+        variable: result
+        format: json
+    - id: approve_revocations
+      type: code
+      language: typescript
+      codeFile: steps/approve_revocations.ts
+      description: Collect security approval for OAuth grant revocations with waitForInput.
+      friendlyMessage: Waiting for revocation approval
+      input:
+        packet: "{{ steps.draft_risk_notes.output.packet }}"
+      output:
+        variable: result
+        format: json
+    - id: revoke_approved
+      type: code
+      language: typescript
+      codeFile: steps/revoke_approved.ts
+      description: Revoke only the Microsoft Entra OAuth permission grants approved by security.
+      friendlyMessage: Revoking approved grants
+      input:
+        decisions: "{{ steps.approve_revocations.output.decisions }}"
+      output:
+        variable: result
+        format: json
+    - id: notify_slack_teams
+      type: code
+      language: typescript
+      codeFile: steps/notify_slack_teams.ts
+      description: Post the OAuth consent audit summary to Slack and Microsoft Teams.
+      friendlyMessage: Notifying Slack and Teams
+      input:
+        slack_channel: "{{ flow.input.slack_channel }}"
+        packet: "{{ steps.draft_risk_notes.output.packet }}"
+        decisions: "{{ steps.approve_revocations.output.decisions }}"
+        revocations: "{{ steps.revoke_approved.output.revocations }}"
+      output:
+        variable: result
+        format: json
